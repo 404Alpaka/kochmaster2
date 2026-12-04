@@ -98,6 +98,10 @@ class RecipeImage extends StatelessWidget {
         height: height,
         width: width,
         fit: fit,
+        cacheWidth: width.isFinite
+            ? ((width * 2).round().clamp(1, 1200).toInt())
+            : null,
+        cacheHeight: ((height * 2).round().clamp(1, 1200).toInt()),
         semanticLabel: semanticLabel,
         errorBuilder: fallback,
       );

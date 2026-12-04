@@ -49,7 +49,6 @@ import 'package:flutter/services.dart'
     show Clipboard, ClipboardData, PlatformException;
 
 import '../../shopping/domain/build_shopping_list.dart';
-import '../../shopping/domain/shopping_categories.dart';
 import '../domain/pantry_recipe_matcher.dart';
 
 part 'mise_views.dart';
@@ -179,6 +178,7 @@ class _PlanningPageState extends State<PlanningPage> {
   final changedProposalDays = <int>{};
 
   String query = '';
+  int discoveryVisibleLimit = 12;
   int recipeFilter = 0;
   final recipeCategoryAnchor = GlobalKey();
   final rememberedRecipes = <String>{};
