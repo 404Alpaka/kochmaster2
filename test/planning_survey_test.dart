@@ -28,8 +28,9 @@ void main() {
         );
         await tester.pumpAndSettle();
         Future<void> tap(Finder finder, {double delta = 150}) async {
-          if (finder.evaluate().isEmpty)
+          if (finder.evaluate().isEmpty) {
             await reveal(tester, finder, delta: delta);
+          }
           await tester.ensureVisible(finder);
           await tester.pumpAndSettle();
           await tester.tap(finder);

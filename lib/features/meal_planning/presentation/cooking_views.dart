@@ -807,8 +807,9 @@ extension _CookingViews on _PlanningPageState {
                 firstDate: DateTime(2000),
                 lastDate: pantryToday,
               );
-              if (date != null && mounted)
+              if (date != null && mounted) {
                 update(() => cookingSession.cookedOn = date);
+              }
             },
           ),
         ],

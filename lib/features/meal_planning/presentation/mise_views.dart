@@ -148,7 +148,7 @@ extension _MiseViews on _PlanningPageState {
                       fit: StackFit.expand,
                       children: [
                         ...previousChildren,
-                        if (currentChild != null) currentChild,
+                        ?currentChild,
                       ],
                     ),
                     transitionBuilder: (child, animation) {
@@ -275,7 +275,7 @@ extension _MiseViews on _PlanningPageState {
               ),
               child: KeyedSubtree(
                 key: ValueKey(
-                  'bottom-action-$tab-$collectionPage-$surveyStep-$draft-${pantryPage}-${shoppingPage}-${householdPage}-${showShoppingAction}',
+                  'bottom-action-$tab-$collectionPage-$surveyStep-$draft-$pantryPage-$shoppingPage-$householdPage-$showShoppingAction',
                 ),
                 child: tab == 0 && collectionPage > 0 && openedRecipe == null
                     ? recipeCollectionActionBar()
@@ -609,11 +609,11 @@ extension _MiseViews on _PlanningPageState {
         '${amount(match.requiredQuantity)} ${match.unit == 'piece' ? 'Stück' : match.unit}';
     return switch (match.state) {
       PantryIngredientState.full =>
-        '${match.ingredient.name}: ${needed} vorhanden',
+        '${match.ingredient.name}: $needed vorhanden',
       PantryIngredientState.partial =>
-        '${match.ingredient.name}: ${amount(match.availableQuantity)} ${match.unit == 'piece' ? 'Stück' : match.unit} vorhanden, ${needed} benötigt',
+        '${match.ingredient.name}: ${amount(match.availableQuantity)} ${match.unit == 'piece' ? 'Stück' : match.unit} vorhanden, $needed benötigt',
       PantryIngredientState.missing =>
-        '${match.ingredient.name}: ${needed} benötigt, nicht vorhanden',
+        '${match.ingredient.name}: $needed benötigt, nicht vorhanden',
     };
   }
 

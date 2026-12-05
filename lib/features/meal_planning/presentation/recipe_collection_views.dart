@@ -94,8 +94,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
               ),
               selected: collectionFilters.contains(filter),
               onSelected: (_) => update(() {
-                if (!collectionFilters.add(filter))
+                if (!collectionFilters.add(filter)) {
                   collectionFilters.remove(filter);
+                }
               }),
             ),
         ],
@@ -299,12 +300,14 @@ extension _RecipeCollectionViews on _PlanningPageState {
             onSelected: (selected) => update(() {
               final values = personalRecipeDraft['categories'] as List;
               if (selected) {
-                if (['meat', 'fish'].contains(entry.key))
+                if (['meat', 'fish'].contains(entry.key)) {
                   values.removeWhere(
                     (v) => ['vegetarian', 'vegan'].contains(v),
                   );
-                if (['vegetarian', 'vegan'].contains(entry.key))
+                }
+                if (['vegetarian', 'vegan'].contains(entry.key)) {
                   values.removeWhere((v) => ['meat', 'fish'].contains(v));
+                }
                 values.add(entry.key);
               } else {
                 values.remove(entry.key);

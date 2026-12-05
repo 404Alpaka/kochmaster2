@@ -6,8 +6,9 @@ extension _AccountSync on _PlanningPageState {
 
   String accountFailure(Object error) {
     if (error is PostgrestException) {
-      if (error.message.contains('Private data cannot be shared'))
+      if (error.message.contains('Private data cannot be shared')) {
         return 'Für die gemeinsamen Planerregeln fehlt die Datenbankmigration 202611190006_planner_household_resources.sql. Bitte anwenden und den Cloudstand erneut laden.';
+      }
       var code = error.code;
       if (code == '404' || code == '400') {
         try {
@@ -175,8 +176,9 @@ extension _AccountSync on _PlanningPageState {
       offlineEditMessage();
       return;
     }
-    if (accountLoading || saving || loading || householdBusy || preparedBusy)
+    if (accountLoading || saving || loading || householdBusy || preparedBusy) {
       return;
+    }
     update(() {
       accountLoading = true;
       householdError = null;

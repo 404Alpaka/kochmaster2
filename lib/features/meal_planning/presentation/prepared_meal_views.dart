@@ -37,9 +37,10 @@ extension _PreparedMealViews on _PlanningPageState {
       }
       for (final entry in meals.entries) {
         if (entry.value.preparedMealId == stored['id'] &&
-            !entry.value.preparedConsumed)
+            !entry.value.preparedConsumed) {
           reservations[dateKey(targetWeek.add(Duration(days: entry.key)))] =
               entry.value.servings;
+        }
       }
       stored['reservations'] = reservations;
     }
@@ -187,8 +188,9 @@ extension _PreparedMealViews on _PlanningPageState {
         firstDate: DateTime(2000),
         lastDate: pantryToday,
       );
-      if (picked != null && mounted)
+      if (picked != null && mounted) {
         update(() => preparedEditor[key] = dateKey(picked));
+      }
     },
   );
   List<Widget> preparedStorageView() => [
@@ -261,8 +263,9 @@ extension _PreparedMealViews on _PlanningPageState {
               location,
               preparedEditor['location'] == location,
               () => update(() {
-                if (preparedEditor['location'] != location)
+                if (preparedEditor['location'] != location) {
                   preparedEditor['storedOn'] = dateKey(pantryToday);
+                }
                 preparedEditor['location'] = location;
               }),
             ),
@@ -381,11 +384,12 @@ extension _PreparedMealViews on _PlanningPageState {
 
   List<Widget> preparedReplanView() {
     final meal = selectedPreparedMeal;
-    if (meal == null)
+    if (meal == null) {
       return [
         proposalBack('Fertige Mahlzeiten', openPreparedMeals),
         title('Mahlzeit nicht mehr vorhanden.'),
       ];
+    }
     final date = preparedPlanDate ?? pantryToday;
     return [
       proposalBack('Fertige Mahlzeiten', () => update(() => pantryPage = 3)),
@@ -462,8 +466,9 @@ extension _PreparedMealViews on _PlanningPageState {
 
   Recipe preparedRecipe(Map<String, dynamic> meal) {
     final snapshot = meal['recipe'];
-    if (snapshot is Map)
+    if (snapshot is Map) {
       return recipeFromSnapshot(Map<String, dynamic>.from(snapshot));
+    }
     return Recipe(
       id: 'prepared-${meal['id']}',
       name: meal['name'] as String,
@@ -657,8 +662,9 @@ extension _PreparedMealViews on _PlanningPageState {
         planned.preparedConsumed ||
         planned.preparedMealId == null ||
         saving ||
-        loading)
+        loading) {
       return;
+    }
     final meal = findPreparedMeal(planned.preparedMealId!);
     if (meal == null || (meal['portions'] as num) < planned.servings) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -692,8 +698,9 @@ extension _PreparedMealViews on _PlanningPageState {
     if (yes != true ||
         !mounted ||
         plan[day]?.preparedConsumed == true ||
-        plan[day]?.preparedMealId != planned.preparedMealId)
+        plan[day]?.preparedMealId != planned.preparedMealId) {
       return;
+    }
     if (!await saveMeals({
           ...plan,
           day: PlannedMeal(
@@ -703,8 +710,9 @@ extension _PreparedMealViews on _PlanningPageState {
             preparedConsumed: true,
           ),
         }) ||
-        !mounted)
+        !mounted) {
       return;
+    }
     update(() {
       meal['portions'] = (meal['portions'] as num).toInt() - planned.servings;
       if ((meal['portions'] as int) == 0) preparedMeals.remove(meal);

@@ -76,11 +76,12 @@ class AccountBackend {
       if (path == 'logout') return http.Response('', 204, request: request);
       if (path == 'is_recipe_admin') return response(false);
       if (offline) throw http.ClientException('offline');
-      if (missing)
+      if (missing) {
         return response({
           'code': '42P01',
           'message': 'table does not exist',
         }, 404);
+      }
       if (path == 'user_preferences') {
         expect(request.url.queryParameters['user_id'], 'eq.$id');
         return response(documents[id]);
@@ -88,8 +89,9 @@ class AccountBackend {
       if (path == 'save_user_preferences') {
         expect(body['p_user'], id);
         final old = documents[id];
-        if (body['p_revision'] != (old?['revision'] ?? 0))
+        if (body['p_revision'] != (old?['revision'] ?? 0)) {
           return response({'code': '40001', 'message': 'conflict'}, 409);
+        }
         final revision = (old?['revision'] as int? ?? 0) + 1;
         documents[id] = {
           'data': jsonDecode(jsonEncode(body['p_data'])),
@@ -98,7 +100,7 @@ class AccountBackend {
         writes.add({'kind': 'private', 'user': id, ...body});
         return response(revision);
       }
-      if (path == 'household_dashboard')
+      if (path == 'household_dashboard') {
         return response([
           {
             'id': householdId,
@@ -110,23 +112,29 @@ class AccountBackend {
             'invitations': <dynamic>[],
           },
         ]);
-      if (path == 'household_state')
+      }
+      if (path == 'household_state') {
         return response({'data': shared, 'revision': stateRevision});
+      }
       if (path == 'save_household_state') {
-        if (role == 'viewer')
+        if (role == 'viewer') {
           return response({'code': '42501', 'message': 'denied'}, 403);
-        if (body['p_revision'] != stateRevision)
+        }
+        if (body['p_revision'] != stateRevision) {
           return response({'code': '40001', 'message': 'conflict'}, 409);
+        }
         shared = Map<String, dynamic>.from(body['p_data'] as Map);
         writes.add({'kind': 'shared', ...body});
         return response(++stateRevision);
       }
       if (path == 'household_week_plans') return response(sharedWeek);
       if (path == 'save_household_week') {
-        if (role == 'viewer')
+        if (role == 'viewer') {
           return response({'code': '42501', 'message': 'denied'}, 403);
-        if (body['p_revision'] != sharedWeek['revision'])
+        }
+        if (body['p_revision'] != sharedWeek['revision']) {
           return response({'code': '40001', 'message': 'conflict'}, 409);
+        }
         sharedWeek = {
           'meals': body['p_meals'],
           'checked': body['p_checked'],

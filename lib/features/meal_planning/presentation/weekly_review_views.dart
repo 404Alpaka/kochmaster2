@@ -55,10 +55,11 @@ extension _WeeklyReviewViews on _PlanningPageState {
       ).every((r) => reviewNumber(r['amount']) != null);
   String wasteSummary(Map<String, dynamic> record) {
     final rows = reviewRows(record, 'waste');
-    if (rows.isEmpty)
+    if (rows.isEmpty) {
       return record['noWaste'] == true
           ? 'Ausdrücklich kein Abfall gemeldet'
           : 'Nicht erfasst';
+    }
     final totals = <String, double>{};
     for (final r in rows) {
       final unit = r['unit'] as String;
@@ -459,7 +460,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
           'review:${dateKey(week.add(Duration(days: day)))}:${plan[day]!.recipe.id}';
       final status = (reviewDraft['statuses'] as Map)['$day'];
       cookingHistory.removeWhere((h) => h['key'] == key);
-      if (status == 'cooked')
+      if (status == 'cooked') {
         cookingHistory.add({
           'key': key,
           'date': dateKey(week.add(Duration(days: day))),
@@ -469,6 +470,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
           'savedLeftovers': 0,
           'source': 'review',
         });
+      }
     }
     update(() {
       weeklyReviews[dateKey(week)] = Map<String, dynamic>.from(
@@ -483,10 +485,12 @@ extension _WeeklyReviewViews on _PlanningPageState {
     reviewSuggestions.clear();
     reviewReasonDraft = currentReview['reason'] as String? ?? '';
     if (canSuggestFewerDays) reviewSuggestions.add('days');
-    if (reviewRows(currentReview, 'waste').isNotEmpty)
+    if (reviewRows(currentReview, 'waste').isNotEmpty) {
       reviewSuggestions.add('waste');
-    if (preparedMeals.any((m) => preparedAvailable(m) > 0))
+    }
+    if (preparedMeals.any((m) => preparedAvailable(m) > 0)) {
       reviewSuggestions.add('leftovers');
+    }
     householdPage = 13;
   });
   Widget reviewSuggestion(String key, String heading, String body) => Padding(

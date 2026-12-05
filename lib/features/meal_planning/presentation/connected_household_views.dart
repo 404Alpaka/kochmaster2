@@ -38,8 +38,9 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
     if (result == null ||
         !mounted ||
         readOnlyShared ||
-        activeHouseholdId != target)
+        activeHouseholdId != target) {
       return;
+    }
     update(() {
       householdDinerRules
         ..clear()
