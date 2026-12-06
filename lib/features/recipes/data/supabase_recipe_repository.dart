@@ -8,7 +8,7 @@ class SupabaseRecipeRepository implements RecipeRepository {
 
   @override
   Future<List<Recipe>> getAll() async {
-    final rows = await client
+    final rowsFuture = client
         .from('recipes')
         .select('*,recipe_ingredients(*,ingredients(name))')
         .eq('is_published', true)
@@ -17,17 +17,21 @@ class SupabaseRecipeRepository implements RecipeRepository {
         .limit(100)
         .timeout(const Duration(seconds: 15));
     final counts = <String, int>{};
-    try {
-      final values = await client
-          .rpc('recipe_popularity')
-          .timeout(const Duration(seconds: 2));
-      for (final value in values as List) {
-        counts[value['recipe_id'] as String] = (value['favorite_count'] as num)
-            .toInt();
-      }
-    } catch (_) {
-      // Popularity is optional. Its endpoint must not block the recipe catalog.
-    }
+    final popularityFuture = client
+        .rpc('recipe_popularity')
+        .timeout(const Duration(seconds: 2));
+    final results = await Future.wait<dynamic>([
+      rowsFuture,
+      popularityFuture
+          .then((values) {
+            for (final value in values as List) {
+              counts[value['recipe_id'] as String] =
+                  (value['favorite_count'] as num).toInt();
+            }
+          })
+          .catchError((Object _) {}),
+    ]);
+    final rows = results.first as List;
     return rows
         .map((row) => recipeFromRow(row, favoriteCount: counts[row['id']] ?? 0))
         .toList();

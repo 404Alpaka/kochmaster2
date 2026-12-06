@@ -63,10 +63,13 @@ import 'package:flutter/services.dart'
     show Clipboard, ClipboardData, PlatformException;
 
 import '../../shopping/domain/build_shopping_list.dart';
+<<<<<<< HEAD
 import '../../shopping/domain/shopping_categories.dart';
 import '../../shopping/domain/everyday_shopping.dart';
 import '../../shopping/presentation/recurring_shopping_page.dart';
 import '../../shopping/presentation/purchase_review_page.dart';
+=======
+>>>>>>> c7b8be4a1c0b17a26da168826cc2a26c505249be
 import '../domain/pantry_recipe_matcher.dart';
 import '../domain/meal_alternatives.dart';
 import 'meal_swap_page.dart';
@@ -261,6 +264,7 @@ class _PlanningPageState extends State<PlanningPage>
   final changedProposalDays = <int>{};
 
   String query = '';
+  int discoveryVisibleLimit = 12;
   int recipeFilter = 0;
   final recipeCategoryAnchor = GlobalKey();
   final rememberedRecipes = <String>{};

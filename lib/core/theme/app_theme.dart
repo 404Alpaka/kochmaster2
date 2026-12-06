@@ -2,6 +2,29 @@ import 'package:material_ui/material_ui.dart';
 
 final appThemeMode = ValueNotifier<ThemeMode>(ThemeMode.light);
 
+class _AppPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _AppPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final fade = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+    final slide = Tween<Offset>(
+      begin: const Offset(0.025, 0),
+      end: Offset.zero,
+    ).animate(fade);
+    return FadeTransition(
+      opacity: fade,
+      child: SlideTransition(position: slide, child: child),
+    );
+  }
+}
+
 class AppColors {
   static const sage = Color(0xFF245D46);
   static const terracotta = Color(0xFFB47B37);
@@ -48,6 +71,15 @@ class AppTheme {
     final text = base.textTheme.apply(bodyColor: ink, displayColor: ink);
     return base.copyWith(
       scaffoldBackgroundColor: background,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: _AppPageTransitionsBuilder(),
+          TargetPlatform.iOS: _AppPageTransitionsBuilder(),
+          TargetPlatform.macOS: _AppPageTransitionsBuilder(),
+          TargetPlatform.windows: _AppPageTransitionsBuilder(),
+          TargetPlatform.linux: _AppPageTransitionsBuilder(),
+        },
+      ),
       textTheme: text.copyWith(
         headlineMedium: text.headlineMedium?.copyWith(
           color: ink,

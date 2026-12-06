@@ -85,6 +85,7 @@ class AccountBackend {
           'message': 'table does not exist',
         }, 404);
       }
+<<<<<<< HEAD
       if (path == 'household_notifications') {
         return response(notices.where((n) => n['recipient_id'] == id).toList());
       }
@@ -98,6 +99,8 @@ class AccountBackend {
         }
         return response(null);
       }
+=======
+>>>>>>> c7b8be4a1c0b17a26da168826cc2a26c505249be
       if (path == 'user_preferences') {
         expectSync(request.url.queryParameters['user_id'], 'eq.$id');
         return response(documents[id]);

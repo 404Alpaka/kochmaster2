@@ -23,7 +23,11 @@ extension _AccountSync on _PlanningPageState {
     }
     if (error is PostgrestException) {
       if (error.message.contains('Private data cannot be shared')) {
+<<<<<<< HEAD
         return 'Für die gemeinsamen Einkaufsfunktionen fehlen Datenbank-Erweiterungen. Bitte die Migrationen bis einschließlich 202612060001_receipt_budget.sql anwenden und den Cloudstand erneut laden.';
+=======
+        return 'Für die gemeinsamen Planerregeln fehlt die Datenbankmigration 202611190006_planner_household_resources.sql. Bitte anwenden und den Cloudstand erneut laden.';
+>>>>>>> c7b8be4a1c0b17a26da168826cc2a26c505249be
       }
       var code = error.code;
       if (code == '404' || code == '400') {
@@ -269,12 +273,16 @@ extension _AccountSync on _PlanningPageState {
       offlineEditMessage();
       return;
     }
+<<<<<<< HEAD
     if (accountLoading ||
         saving ||
         loading ||
         householdBusy ||
         preparedBusy ||
         shoppingTransferBusy) {
+=======
+    if (accountLoading || saving || loading || householdBusy || preparedBusy) {
+>>>>>>> c7b8be4a1c0b17a26da168826cc2a26c505249be
       return;
     }
     update(() {

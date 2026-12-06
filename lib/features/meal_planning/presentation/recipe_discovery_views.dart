@@ -32,6 +32,7 @@ extension _RecipeDiscovery on _PlanningPageState {
                     tooltip: 'Suche löschen',
                     onPressed: () => update(() {
                       query = '';
+                      discoveryVisibleLimit = 12;
                       searchController.clear();
                     }),
                     icon: const Icon(Icons.close),
@@ -49,7 +50,10 @@ extension _RecipeDiscovery on _PlanningPageState {
               vertical: 13,
             ),
           ),
-          onChanged: (value) => update(() => query = value),
+          onChanged: (value) => update(() {
+            query = value;
+            discoveryVisibleLimit = 12;
+          }),
         ),
       ],
     ),
@@ -122,7 +126,10 @@ extension _RecipeDiscovery on _PlanningPageState {
                 ),
                 initialValue: recipeFilter,
                 onSelected: (value) {
-                  update(() => recipeFilter = value);
+                  update(() {
+                    recipeFilter = value;
+                    discoveryVisibleLimit = 12;
+                  });
                 },
                 itemBuilder: (context) => [
                   for (final (value, label, icon) in [
@@ -198,6 +205,7 @@ extension _RecipeDiscovery on _PlanningPageState {
     final colors = Theme.of(context).colorScheme;
     void select() => update(() {
       recipeFilter = key == 'favorites' ? 2 : 0;
+      discoveryVisibleLimit = 12;
       recipeCategory =
           key == 'favorites' || key == 'all' || recipeCategory == key
           ? null
@@ -330,6 +338,7 @@ extension _RecipeDiscovery on _PlanningPageState {
     if (selection != null && mounted) {
       update(() {
         recipeFilter = 0;
+        discoveryVisibleLimit = 12;
         recipeCategory = selection == 'all' ? null : selection;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -383,6 +392,9 @@ extension _RecipeDiscovery on _PlanningPageState {
         final value = b.favoriteCount.compareTo(a.favoriteCount);
         return value == 0 ? a.name.compareTo(b.name) : value;
       });
+    final remainingRecipes = filtered
+        .where((recipe) => recipeFilter != 0 || recipe.id != featured?.id)
+        .toList();
     return [
       Row(
         children: [
@@ -428,6 +440,7 @@ extension _RecipeDiscovery on _PlanningPageState {
               searchController.clear();
               recipeCategory = null;
               recipeFilter = 0;
+              discoveryVisibleLimit = 12;
             }),
             child: const Text('Zurücksetzen'),
           ),
@@ -456,15 +469,22 @@ extension _RecipeDiscovery on _PlanningPageState {
         section('Beliebte Rezepte'),
         recipeGrid(popular.take(4).toList()),
       ],
-      if (recipeFilter != 0 && filtered.isNotEmpty || filtered.length > 1) ...[
+      if ((recipeFilter != 0 && filtered.isNotEmpty) ||
+          filtered.length > 1) ...[
         gap(20),
         if (recipeFilter == 0)
           section(searching ? 'Weitere Treffer' : 'Weitere Rezepte'),
-        recipeGrid(
-          filtered
-              .where((recipe) => recipeFilter != 0 || recipe.id != featured?.id)
-              .toList(),
-        ),
+        recipeGrid(remainingRecipes.take(discoveryVisibleLimit).toList()),
+        if (remainingRecipes.length > discoveryVisibleLimit) ...[
+          gap(12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: () => update(() => discoveryVisibleLimit += 12),
+              child: const Text('Weitere Rezepte laden'),
+            ),
+          ),
+        ],
       ],
       gap(18),
       Text(

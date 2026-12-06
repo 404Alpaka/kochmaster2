@@ -127,6 +127,7 @@ extension _MiseViews on _PlanningPageState {
                 ),
               Expanded(
                 child: Builder(
+<<<<<<< HEAD
                   builder: (contentContext) => ListView(
                     controller: weekOverviewActive
                         ? weekOverviewScrollController
@@ -208,14 +209,113 @@ extension _MiseViews on _PlanningPageState {
                           loadError!,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: loadWeek,
-                          child: const Text('Wochenplan erneut laden'),
-                        ),
+=======
+                  builder: (contentContext) => AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder: (currentChild, previousChildren) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ...previousChildren,
+                        ?currentChild,
                       ],
-                    ],
+                    ),
+                    transitionBuilder: (child, animation) {
+                      final fade = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOut,
+                      );
+                      final slide = Tween<Offset>(
+                        begin: const Offset(0.018, 0),
+                        end: Offset.zero,
+                      ).animate(fade);
+                      return FadeTransition(
+                        opacity: fade,
+                        child: SlideTransition(position: slide, child: child),
+                      );
+                    },
+                    child: ListView(
+                      key: ValueKey(
+                        'mise-page-$tab-${dateKey(week)}-${openedRecipe?.id ?? 'overview'}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage',
+                      ),
+                      padding: EdgeInsets.fromLTRB(
+                        22,
+                        recipeDiscoveryActive ? 10 : 18,
+                        22,
+                        28 + MediaQuery.paddingOf(contentContext).bottom,
+                      ),
+                      children: [
+                        if (cookingSession.page > 0) ...cookingFlow(),
+                        if (cookingSession.page == 0) ...[
+                          if (tab == 5) ...homeView(),
+                          if (tab == 0)
+                            ...openedRecipe == null
+                                ? collectionPage == 0
+                                      ? recipeView()
+                                      : recipeCollectionFlow()
+                                : recipeDetail(openedRecipe!),
+                          if (readOnlyShared && tab >= 1 && tab <= 3)
+                            ...sharedReadOnlyFlow(),
+                          if (!readOnlyShared &&
+                              cloudOffline &&
+                              tab >= 1 &&
+                              tab <= 2)
+                            ...offlinePlanningFlow(),
+                          if (!readOnlyPlanning && tab == 1) ...[
+                            weekPicker(),
+                            gap(16),
+                            if (nextWeekHints.containsKey(dateKey(week))) ...[
+                              surveyCard(
+                                'Deine Wünsche für diese Woche',
+                                nextWeekHints[dateKey(week)]!['note']
+                                        as String? ??
+                                    '',
+                                color: AppColors.softGreen,
+                              ),
+                              gap(14),
+                              if (nextWeekHints[dateKey(
+                                    week,
+                                  )]!['checkPrepared'] ==
+                                  true) ...[
+                                recipeAction(
+                                  'Vorhandene Mahlzeiten prüfen →',
+                                  false,
+                                  openPreparedMeals,
+                                ),
+                                gap(14),
+                              ],
+                            ],
+                            ...planningFlow(),
+                          ],
+                          if (!readOnlyPlanning && tab == 2) ...pantryFlow(),
+                          if (!readOnlyShared && tab == 3) ...shoppingFlow(),
+                          if (tab == 4) ...householdFlow(),
+                        ],
+                        gap(24),
+                        if (tab != 0 &&
+                            tab != 5 &&
+                            !(tab == 2 && pantryPage == 0) &&
+                            !(tab == 3 &&
+                                (shoppingPage == 0 || showingShoppingList)) &&
+                            !(tab == 4 && householdPage == 0))
+                          storageStatus(),
+                        if (saving) const LinearProgressIndicator(),
+                        if (loadError != null) ...[
+                          Text(
+                            loadError!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+>>>>>>> c7b8be4a1c0b17a26da168826cc2a26c505249be
+                          ),
+                          TextButton(
+                            onPressed: loadWeek,
+                            child: const Text('Wochenplan erneut laden'),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -232,6 +332,7 @@ extension _MiseViews on _PlanningPageState {
         children: [
           if (cookingSession.page > 0) cookingActionBar(),
           if (cookingSession.page == 0) ...[
+<<<<<<< HEAD
             if (pantryOverviewActive) pantryListDock(),
             if (realShoppingActive && !readOnlyPlanning) shoppingListDock(),
             if (weekOverviewActive && plan.isNotEmpty)
@@ -258,6 +359,42 @@ extension _MiseViews on _PlanningPageState {
                 householdPage < 14 &&
                 (householdDemoJoined || householdPage >= 5))
               householdActionBar(),
+=======
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              switchInCurve: Curves.easeOut,
+              switchOutCurve: Curves.easeIn,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SizeTransition(
+                  sizeFactor: animation,
+                  alignment: Alignment.bottomCenter,
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(
+                key: ValueKey(
+                  'bottom-action-$tab-$collectionPage-$surveyStep-$draft-$pantryPage-$shoppingPage-$householdPage-$showShoppingAction',
+                ),
+                child: tab == 0 && collectionPage > 0 && openedRecipe == null
+                    ? recipeCollectionActionBar()
+                    : !readOnlyPlanning && showPlanningAction
+                    ? planningActionBar()
+                    : !readOnlyPlanning && showProposalAction
+                    ? proposalActionBar()
+                    : !readOnlyShared && tab == 3 && showShoppingAction
+                    ? shoppingActionBar()
+                    : !readOnlyPlanning && tab == 2 && pantryPage != 0
+                    ? pantryActionBar()
+                    : tab == 4 &&
+                          householdPage > 0 &&
+                          householdPage < 14 &&
+                          (householdDemoJoined || householdPage >= 5)
+                    ? householdActionBar()
+                    : const SizedBox.shrink(),
+              ),
+            ),
+>>>>>>> c7b8be4a1c0b17a26da168826cc2a26c505249be
           ],
           AppBottomNavigation(selectedTab: tab, onSelect: selectTab),
         ],
@@ -563,6 +700,26 @@ extension _MiseViews on _PlanningPageState {
     semanticLabel: 'Rezeptbild für ${recipe.name}',
   );
 
+<<<<<<< HEAD
+=======
+  String _pantryMatchLabel(PantryIngredientMatch match) {
+    String amount(double value) => value
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.0+$'), '')
+        .replaceAll('.', ',');
+    final needed =
+        '${amount(match.requiredQuantity)} ${match.unit == 'piece' ? 'Stück' : match.unit}';
+    return switch (match.state) {
+      PantryIngredientState.full =>
+        '${match.ingredient.name}: $needed vorhanden',
+      PantryIngredientState.partial =>
+        '${match.ingredient.name}: ${amount(match.availableQuantity)} ${match.unit == 'piece' ? 'Stück' : match.unit} vorhanden, $needed benötigt',
+      PantryIngredientState.missing =>
+        '${match.ingredient.name}: $needed benötigt, nicht vorhanden',
+    };
+  }
+
+>>>>>>> c7b8be4a1c0b17a26da168826cc2a26c505249be
   List<Widget> recipeDetail(Recipe recipe) {
     Widget action(
       String label,
