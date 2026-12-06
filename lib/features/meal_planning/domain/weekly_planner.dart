@@ -1,4 +1,5 @@
 import '../../recipes/domain/recipe.dart';
+import '../../recipes/domain/recipe_quality.dart';
 import 'planning_resources.dart';
 import 'planning_diner.dart';
 
@@ -81,6 +82,7 @@ class WeeklyPlanner {
     bool allowRepeats = false,
   }) =>
       isDinnerRecipe(recipe) &&
+      !inspectRecipeQuality(recipe).hasBlockingIssues &&
       recipe.ingredients.isNotEmpty &&
       (profile.diners.isEmpty || profile.diners.any((d) => d.participates)) &&
       profile.diners

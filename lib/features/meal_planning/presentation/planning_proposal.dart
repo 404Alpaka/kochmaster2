@@ -254,12 +254,12 @@ extension _PlanningProposal on _PlanningPageState {
 
   Widget proposalActionBar() {
     final replacing = swappingDay != null && draft != null;
-    final confirmed = draft == null && proposalConfirmed;
+    final confirmed = draft == null && plan.isNotEmpty;
     final label = replacing
         ? 'Dieses Gericht übernehmen'
         : confirmed
         ? 'Einkaufsliste öffnen'
-        : 'Wochenplan bestätigen';
+        : 'Wochenplan übernehmen';
     final hint = replacing
         ? 'Heute keine Lust ≠ grundsätzlich nicht mögen.'
         : confirmed
@@ -296,12 +296,14 @@ extension _PlanningProposal on _PlanningPageState {
                   label: Text(label, textAlign: TextAlign.center),
                 ),
               ),
-              gap(8),
-              Text(
-                hint,
-                textAlign: TextAlign.center,
-                style: muted.copyWith(fontSize: 12),
-              ),
+              if (!confirmed) ...[
+                gap(8),
+                Text(
+                  hint,
+                  textAlign: TextAlign.center,
+                  style: muted.copyWith(fontSize: 12),
+                ),
+              ],
             ],
           ),
         ),
@@ -310,18 +312,11 @@ extension _PlanningProposal on _PlanningPageState {
   }
 
   List<Widget> proposalView() => [
-    Row(
-      children: [
-        Expanded(
-          child: proposalBack('Präferenzen ändern', () async {
-            if (await editFoodPreferences() && mounted && !editingPlan) {
-              createProposal();
-            }
-          }),
-        ),
-        Text('Vorschlag', style: muted),
-      ],
-    ),
+    proposalBack('Präferenzen ändern', () async {
+      if (await editFoodPreferences() && mounted && !editingPlan) {
+        createProposal();
+      }
+    }),
     if (editingPlan)
       proposalBack(
         'Bearbeiten abbrechen',
@@ -330,90 +325,101 @@ extension _PlanningProposal on _PlanningPageState {
           swappingDay = null;
         }),
       ),
-    gap(14),
-    title('Deine Woche. Dein Mix.'),
-    ExpansionTile(
-      title: const Text('Warum diese Gerichte?'),
-      childrenPadding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          plannerResult == null
-              ? 'Diese Auswahl stammt aus deinem bestehenden Plan oder deiner eigenen Auswahl. Beim Bestätigen werden geänderte Tage gegen deine aktuellen festen Regeln geprüft.'
-              : 'Zuerst gelten feste Ausschlüsse, Kochzeit und die 30-Tage-Pause. Danach werden passende Wochenkombinationen nach Geschmack, Abwechslung und verlässlich erfassten Vorräten verglichen. Budgetangaben sind eigene Schätzungen; fehlende Preise bleiben unbekannt.',
-        ),
-      ],
-    ),
-    gap(5),
+    gap(8),
+    title(editingPlan ? 'Deinen Plan bearbeiten' : 'Dein Wochenvorschlag'),
+    gap(6),
     Text(
       '${displayDate(week)} – ${displayDate(week.add(const Duration(days: 6)))} · ${draft!.length} Abendessen',
       style: muted,
     ),
-    gap(14),
+    gap(12),
     surveyCard(
-      '$diet · $servings Personen · ${maxMinutes == 0 ? 'flexible Kochzeit' : 'bis $maxMinutes Min.'}',
+      '$servings Personen · ${diet == 'Ohne Einschränkung' ? 'Alles' : diet} · ${maxMinutes == 0 ? 'flexible Kochzeit' : 'bis $maxMinutes Min.'}',
       exclusions.isEmpty
-          ? 'Keine festen Ausschlüsse angegeben.'
-          : '${exclusions.join(', ')} ausgeschlossen.\nNur Rezepte mit geprüften Zutaten- und Allergendaten.',
+          ? 'Tausche einzelne Gerichte oder übernimm deinen Vorschlag direkt.'
+          : '${exclusions.join(', ')} ausgeschlossen. Nur Rezepte mit passenden geprüften Angaben.',
       color: AppColors.softGreen,
     ),
     gap(14),
-    if (activeHousehold != null)
-      TextButton(
-        onPressed: () async {
-          await editPlanningDiners();
-          if (mounted && !readOnlyPlanning) {
-            createProposal(allowRepeats: allowPlanRepeats);
-          }
-        },
-        child: const Text('Mitessende & feste Regeln'),
+    if (!editingPlan && draft!.length < planningDayIndices.length) ...[
+      Text(
+        'Für ${planningDayIndices.length - draft!.length} ${planningDayIndices.length - draft!.length == 1 ? 'Tag fehlt' : 'Tage fehlen'} noch ein passender Vorschlag.',
+        style: muted,
       ),
-    TextButton(
-      onPressed: readOnlyPlanning
-          ? null
-          : () async {
-              if (await editPlannerResources() && mounted) {
+      gap(12),
+    ],
+    for (final day
+        in editingPlan ? List.generate(7, (i) => i) : planningDayIndices) ...[
+      proposalDay(day),
+      gap(12),
+    ],
+    if (!editingPlan && draft!.length < planningDayIndices.length) ...[
+      surveyCard(
+        'Freie Tage bleiben flexibel.',
+        'Nicht jeder Tag hat einen passenden Vorschlag. Wähle selbst ein Gericht oder lass den Tag frei. Deine festen Ausschlüsse bleiben bestehen.',
+        color: AppColors.cream,
+      ),
+      gap(12),
+    ],
+    ExpansionTile(
+      title: const Text('Weitere Einstellungen'),
+      tilePadding: EdgeInsets.zero,
+      children: [
+        for (final warning in plannerResult?.warnings ?? <String>[]) ...[
+          surveyCard('Hinweis zur Auswahl', warning, color: AppColors.cream),
+          gap(10),
+        ],
+        ListTile(
+          title: const Text('Warum diese Gerichte?'),
+          subtitle: Text(
+            plannerResult == null
+                ? 'Deine eigene Auswahl. Geänderte Tage werden beim Übernehmen gegen deine aktuellen festen Regeln geprüft.'
+                : 'Deine Ausschlüsse und Kochzeit gelten zuerst. Danach zählen Geschmack, Abwechslung und passende Vorräte. Fehlende Preise bleiben unbekannt.',
+          ),
+        ),
+        if (activeHousehold != null)
+          TextButton(
+            onPressed: () async {
+              await editPlanningDiners();
+              if (mounted && !readOnlyPlanning) {
                 createProposal(allowRepeats: allowPlanRepeats);
               }
             },
-      child: const Text('Vorräte & Budgetpassung'),
+            child: const Text('Mitessende & feste Regeln'),
+          ),
+        TextButton(
+          onPressed: readOnlyPlanning
+              ? null
+              : () async {
+                  if (await editPlannerResources() && mounted) {
+                    createProposal(allowRepeats: allowPlanRepeats);
+                  }
+                },
+          child: const Text('Vorräte & Budgetpassung'),
+        ),
+        TextButton(
+          onPressed: () {
+            plannerSeed++;
+            createProposal(allowRepeats: allowPlanRepeats);
+          },
+          child: const Text('Neue Kombination · passende Tage behalten'),
+        ),
+        Text(
+          'Mit „Beibehalten“ bleibt ein Gericht bei einer neuen Kombination erhalten.',
+          style: muted,
+        ),
+        if (!editingPlan && draft!.length < planningDayIndices.length) ...[
+          TextButton(
+            onPressed: () => createProposal(allowRepeats: true),
+            child: const Text('30-Tage-Pause nur für diesen Plan aufheben'),
+          ),
+          TextButton(
+            onPressed: () => editFoodPreferences(),
+            child: const Text('Kochzeit und Vorgaben ändern'),
+          ),
+        ],
+      ],
     ),
-    TextButton(
-      onPressed: () {
-        plannerSeed++;
-        createProposal(allowRepeats: allowPlanRepeats);
-      },
-      child: const Text('Neue Kombination · passende Tage behalten'),
-    ),
-    Text(
-      'Schon passend? Mit „Passt“ bleibt der Tag bei einer neuen Kombination fixiert. Ansonsten tausche das Gericht oder lass den Tag frei.',
-      style: muted,
-    ),
-    gap(14),
-    for (final warning in plannerResult?.warnings ?? <String>[]) ...[
-      surveyCard('Hinweis zur Auswahl', warning, color: AppColors.cream),
-      gap(10),
-    ],
-    if (!editingPlan && draft!.length < planningDays) ...[
-      TextButton(
-        onPressed: () => createProposal(allowRepeats: true),
-        child: const Text('30-Tage-Pause nur für diesen Plan aufheben'),
-      ),
-      TextButton(
-        onPressed: () => editFoodPreferences(),
-        child: const Text('Kochzeit und Vorgaben ändern'),
-      ),
-      surveyCard(
-        'Freie Tage bleiben flexibel.',
-        'Nicht jeder Tag hat einen Vorschlag. Du kannst ein Gericht auswählen oder den Tag frei lassen. Deine festen Ausschlüsse bleiben bestehen.',
-        color: AppColors.cream,
-      ),
-      gap(14),
-    ],
-    for (
-      var day = editingPlan ? 0 : startDay;
-      day < (editingPlan ? 7 : startDay + planningDays);
-      day++
-    ) ...[proposalDay(day), gap(14)],
   ];
 
   Widget proposalDay(int day) {
@@ -421,138 +427,157 @@ extension _PlanningProposal on _PlanningPageState {
     final accepted = acceptedDays.contains(day);
     return panel(
       Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Text(
                   '${_PlanningPageState.days[day]} · ${displayDate(week.add(Duration(days: day)))}',
-                  style: muted.copyWith(fontSize: 13),
+                  style: muted,
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                meal == null
-                    ? 'Frei'
-                    : accepted
-                    ? '✓ Passt'
-                    : 'Offen',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: accepted ? AppColors.sage : AppColors.muted,
+              if (accepted)
+                const Tooltip(
+                  message: 'Bei neuer Kombination beibehalten',
+                  child: Icon(Icons.push_pin_outlined, size: 18),
+                ),
+              IconButton(
+                key: ValueKey('proposal-options-$day'),
+                tooltip: 'Weitere Optionen für ${_PlanningPageState.days[day]}',
+                onPressed: () => update(() {
+                  if (!proposalExpandedDays.add(day)) {
+                    proposalExpandedDays.remove(day);
+                  }
+                }),
+                icon: Icon(
+                  proposalExpandedDays.contains(day)
+                      ? Icons.expand_less
+                      : Icons.more_horiz,
                 ),
               ),
             ],
           ),
-          gap(8),
-          Text(
-            meal?.recipe.name ?? 'Tag bleibt frei',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          if (meal != null) ...[
-            gap(8),
-            Text(mealDescription(meal.recipe, meal.servings), style: muted),
-            if (plannerResult?.recipes[day]?.id == meal.recipe.id) ...[
-              gap(6),
-              Text(
-                plannerResult!.reasons[day]!.join(' · '),
-                style: muted.copyWith(fontSize: 12),
-              ),
-            ],
-            gap(6),
-            Text(
-              recipeOrigin(meal.recipe),
-              style: const TextStyle(fontSize: 13, color: AppColors.sage),
-            ),
-          ],
-          gap(10),
-          DropdownButtonFormField<int>(
-            initialValue:
-                dayTimeLimits[dateKey(week.add(Duration(days: day)))] ??
-                maxMinutes,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Kochzeit für diesen Tag',
-            ),
-            items: [
-              for (final limit in <int>{
-                maxMinutes,
-                0,
-                15,
-                30,
-                45,
-                60,
-              }.toList()..sort())
-                DropdownMenuItem(
-                  value: limit,
-                  child: Text(limit == 0 ? 'Flexibel' : 'Bis $limit Min.'),
-                ),
-            ],
-            onChanged: (v) {
-              update(
-                () =>
-                    dayTimeLimits[dateKey(week.add(Duration(days: day)))] = v!,
-              );
-              savePreferences();
-            },
-          ),
-          gap(10),
-          if (meal?.preparedMealId == null)
-            SwitchListTile(
-              key: ValueKey('leftovers-$day'),
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Für 2 kochen, einen Tag länger essen'),
-              subtitle: const Text(
-                'Portionen werden verdoppelt, damit am nächsten Tag Reste bleiben.',
-              ),
-              value: meal?.eatLeftoversNextDay ?? false,
-              onChanged: saving
-                  ? null
-                  : (value) => toggleLeftoversNextDay(day, value),
-            ),
-          gap(10),
-          Row(
-            children: [
-              if (meal != null) ...[
-                Expanded(
-                  child: dayAction(
-                    'Passt',
-                    accepted,
-                    () => update(() {
-                      if (!acceptedDays.add(day)) acceptedDays.remove(day);
-                    }),
+          gap(4),
+          if (meal != null)
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: recipePhoto(meal.recipe, height: 64),
                   ),
                 ),
-                const SizedBox(width: 6),
-              ],
-              Expanded(
-                child: dayAction(
-                  meal == null ? 'Gericht wählen' : 'Anderes Gericht',
-                  false,
-                  () => swapProposal(day),
-                ),
-              ),
-              if (meal != null) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: KeyedSubtree(
-                    key: ValueKey('proposal-free-$day'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        meal.recipe.name,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      gap(4),
+                      Text(
+                        mealDescription(meal.recipe, meal.servings),
+                        style: muted,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(
+              'Tag bleibt frei',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          gap(12),
+          OutlinedButton.icon(
+            onPressed: saving ? null : () => swapProposal(day),
+            icon: const Icon(Icons.swap_horiz, size: 18),
+            label: Text(meal == null ? 'Gericht wählen' : 'Tauschen'),
+          ),
+          if (proposalExpandedDays.contains(day)) ...[
+            gap(10),
+            if (meal?.preparedMealId == null)
+              SwitchListTile(
+                key: ValueKey('leftovers-$day'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Für 2 kochen, einen Tag länger essen'),
+                subtitle: const Text(
+                  'Portionen werden verdoppelt, damit am nächsten Tag Reste bleiben.',
+                ),
+                value: meal?.eatLeftoversNextDay ?? false,
+                onChanged: saving
+                    ? null
+                    : (value) => toggleLeftoversNextDay(day, value),
+              ),
+            gap(10),
+            DropdownButtonFormField<int>(
+              initialValue:
+                  dayTimeLimits[dateKey(week.add(Duration(days: day)))] ??
+                  maxMinutes,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Kochzeit für diesen Tag',
+              ),
+              items: [
+                for (final limit in (<int>{
+                  maxMinutes,
+                  0,
+                  15,
+                  30,
+                  45,
+                  60,
+                }.toList()..sort()))
+                  DropdownMenuItem(
+                    value: limit,
+                    child: Text(limit == 0 ? 'Flexibel' : 'Bis $limit Min.'),
+                  ),
+              ],
+              onChanged: (value) {
+                update(
+                  () => dayTimeLimits[dateKey(week.add(Duration(days: day)))] =
+                      value!,
+                );
+                savePreferences();
+              },
+            ),
+            if (meal != null) ...[
+              gap(10),
+              Row(
+                children: [
+                  Expanded(
                     child: dayAction(
-                      'Tag freilassen',
-                      false,
+                      'Beibehalten',
+                      accepted,
                       () => update(() {
-                        draft!.remove(day);
-                        acceptedDays.remove(day);
-                        changedProposalDays.add(day);
+                        if (!acceptedDays.add(day)) acceptedDays.remove(day);
                       }),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: ValueKey('proposal-free-$day'),
+                      child: dayAction(
+                        'Tag freilassen',
+                        false,
+                        () => update(() {
+                          draft!.remove(day);
+                          acceptedDays.remove(day);
+                          changedProposalDays.add(day);
+                        }),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
+          ],
         ],
       ),
       padding: const EdgeInsets.all(16),
@@ -800,10 +825,6 @@ extension _PlanningProposal on _PlanningPageState {
 
   Future<void> confirmProposal() async {
     if (saving || loading || loadError != null || draft == null) return;
-    if (widget.client != null && widget.user == null) {
-      await account();
-      return;
-    }
     final next = Map<int, PlannedMeal>.from(draft!);
     final proposedDraft = draft;
     final scope = activeHouseholdId;

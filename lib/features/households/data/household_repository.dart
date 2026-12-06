@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:supabase/supabase.dart';
 
 import '../../account_data/data/account_data_repository.dart';
 import '../../meal_planning/data/weekly_plan_repository.dart';
 import '../../recipes/domain/recipe.dart';
+import '../domain/household_merge.dart';
 
 class ConnectedHousehold {
   ConnectedHousehold.fromJson(Map<String, dynamic> row)
@@ -33,6 +36,15 @@ String householdRoleLabel(String role) => switch (role) {
 class HouseholdRepository {
   HouseholdRepository(this.client);
   final SupabaseClient client;
+  final _states = <String, AccountDocument>{};
+  AccountDocument? savedState(String id) => _states[id];
+  void adoptState(String id, AccountDocument value) {
+    _states[id] = AccountDocument(
+      jsonDecode(jsonEncode(value.data)) as Map<String, dynamic>,
+      value.revision,
+    );
+  }
+
   Future<dynamic> call(String name, [Map<String, dynamic>? params]) =>
       client.rpc(name, params: params).timeout(const Duration(seconds: 20));
   Future<List<ConnectedHousehold>> list() async =>
@@ -70,6 +82,15 @@ class HouseholdRepository {
   }
 
   Future<AccountDocument> loadState(String id) async {
+    final result = await readState(id);
+    _states[id] = AccountDocument(
+      jsonDecode(jsonEncode(result.data)) as Map<String, dynamic>,
+      result.revision,
+    );
+    return result;
+  }
+
+  Future<AccountDocument> readState(String id) async {
     final row = await client
         .from('household_state')
         .select('data,revision')
@@ -86,11 +107,33 @@ class HouseholdRepository {
     String id,
     Map<String, dynamic> data,
     int revision,
-  ) async => (await call('save_household_state', {
-    'p_household': id,
-    'p_data': data,
-    'p_revision': revision,
-  }) as num).toInt();
+  ) async {
+    var pending = data;
+    var expected = revision;
+    var base = _states[id];
+    for (var attempt = 0; ; attempt++) {
+      try {
+        final next = (await call('save_household_state', {
+          'p_household': id,
+          'p_data': pending,
+          'p_revision': expected,
+        }) as num).toInt();
+        _states[id] = AccountDocument(pending, next);
+        return next;
+      } on PostgrestException catch (error) {
+        if (error.code != '40001' ||
+            attempt >= 2 ||
+            base == null ||
+            base.revision != expected) {
+          rethrow;
+        }
+        final remote = await readState(id);
+        pending = mergeHouseholdData(base.data, pending, remote.data);
+        expected = remote.revision;
+        base = remote;
+      }
+    }
+  }
 }
 
 class HouseholdWeeklyPlanRepository implements WeeklyPlanRepository {
@@ -98,8 +141,22 @@ class HouseholdWeeklyPlanRepository implements WeeklyPlanRepository {
   final SupabaseClient client;
   final String householdId;
   final revisions = <String, int>{};
+  final _bases = <String, WeeklyPlan>{};
+  WeeklyPlan? savedPlan(DateTime week) => _bases[dateKey(week)];
+  void adoptWeek(DateTime week, WeeklyPlan value, int revision) {
+    _bases[dateKey(week)] = WeeklyPlan.fromJson(value.toJson(), const []);
+    revisions[dateKey(week)] = revision;
+  }
+
   @override
   Future<WeeklyPlan> load(DateTime week, List<Recipe> recipes) async {
+    final result = await read(week, recipes);
+    revisions[dateKey(week)] = result.$2;
+    _bases[dateKey(week)] = result.$1;
+    return result.$1;
+  }
+
+  Future<(WeeklyPlan, int)> read(DateTime week, List<Recipe> recipes) async {
     final key = dateKey(week);
     final row = await client
         .from('household_week_plans')
@@ -108,8 +165,10 @@ class HouseholdWeeklyPlanRepository implements WeeklyPlanRepository {
         .eq('week_start', key)
         .maybeSingle()
         .timeout(const Duration(seconds: 15));
-    revisions[key] = (row?['revision'] as num?)?.toInt() ?? 0;
-    return row == null ? WeeklyPlan() : WeeklyPlan.fromJson(row, recipes);
+    return (
+      row == null ? WeeklyPlan() : WeeklyPlan.fromJson(row, recipes),
+      (row?['revision'] as num?)?.toInt() ?? 0,
+    );
   }
 
   @override
@@ -118,19 +177,34 @@ class HouseholdWeeklyPlanRepository implements WeeklyPlanRepository {
     if (!revisions.containsKey(key)) {
       throw StateError('Wochenplan zuerst laden.');
     }
-    final value = plan.toJson();
-    final revision = await client
-        .rpc(
-          'save_household_week',
-          params: {
-            'p_household': householdId,
-            'p_week': key,
-            'p_meals': value['meals'],
-            'p_checked': value['checked'],
-            'p_revision': revisions[key],
-          },
-        )
-        .timeout(const Duration(seconds: 20));
-    revisions[key] = (revision as num).toInt();
+    var pending = plan;
+    var expected = revisions[key]!;
+    var base = _bases[key]!;
+    for (var attempt = 0; ; attempt++) {
+      try {
+        final value = pending.toJson();
+        final revision = await client
+            .rpc(
+              'save_household_week',
+              params: {
+                'p_household': householdId,
+                'p_week': key,
+                'p_meals': value['meals'],
+                'p_checked': value['checked'],
+                'p_revision': expected,
+              },
+            )
+            .timeout(const Duration(seconds: 20));
+        revisions[key] = (revision as num).toInt();
+        _bases[key] = WeeklyPlan.fromJson(pending.toJson(), const []);
+        return;
+      } on PostgrestException catch (error) {
+        if (error.code != '40001' || attempt >= 2) rethrow;
+        final remote = await read(week, const []);
+        pending = mergeHouseholdWeek(base, pending, remote.$1);
+        base = remote.$1;
+        expected = remote.$2;
+      }
+    }
   }
 }

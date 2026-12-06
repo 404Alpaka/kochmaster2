@@ -230,3 +230,59 @@ Zutaten-IDs haben dabei Vorrang vor abweichenden Produktnamen.
 
 Prüfung: `flutter test test/quantity_consistency_test.dart test/quantity_flow_test.dart`.
 Eine zusätzliche Datenbankmigration ist nicht nötig.
+
+## Zutaten ersetzen und mit dem Einkauf tauschen
+
+„Zutat sinnvoll ersetzen“ in der Rezeptansicht und „Zutat ersetzen“ am geplanten
+Gericht zeigen eine kleine, regelbasierte Auswahl kulinarisch vergleichbarer
+Alternativen, skalierte Mengen, den freien Bestand und Zubereitungshinweise.
+Aktuell abgedeckt sind Pastaformen, Brokkoli/Blumenkohl, Zucchini/Aubergine,
+Spinat/Mangold, Zwiebel- und Paprikavarianten, Champignons sowie Speiseöle. Ungeeignete
+Back- und Rohkostanwendungen werden ausgeschlossen. Ernährungsregeln und
+Haushaltsvorgaben gelten auch nach dem Tausch; unbekannte Allergenangaben bleiben
+unbekannt. Bei Pasta werden mögliche Eier und Gluten konservativ berücksichtigt.
+Zutatenverweise in Kochschritten bleiben erhalten, freie Zutatennamen werden
+ersetzt und der Zubereitungshinweis wird am angepassten Rezept gespeichert.
+Der Katalog bleibt unverändert. Ein Zutatentausch am geplanten Gericht passt
+dessen Einkaufsbedarf an; die Rezeptansicht kann anschließend eingeplant werden.
+
+„Gericht tauschen“ im Wochenplan bietet ausschließlich Rezepte an,
+deren vollständige Mengen für die geplanten Portionen durch eingekaufte Zutaten
+und gültige Vorräte gedeckt sind. Falls nötig, werden passende Zutatenalternativen
+offen angezeigt. Für übrige ungekochte Wochengerichte und Menüs benötigte Mengen
+werden vorher reserviert. Abgehakte, noch nicht in den Vorrat übertragene Käufe
+zählen genau einmal. Bereits verbrauchte Käufe, abgelaufene Vorräte, mehrdeutige
+Zutatennamen und unbekannte Packungsinhalte begründen keine Verfügbarkeit.
+Explizite Löffel- und Gewürzmengen zählen nur in derselben Einheit; es wird
+weder ein Packungsinhalt noch eine Umrechnung von Löffeln in Milliliter angenommen.
+
+Beim Gerichtetausch wird der vorherige Einkaufsbedarf als `shopping_snapshot`
+am Planplatz in den bestehenden JSON-Daten gespeichert. Einkaufsmengen und
+Häkchen bleiben dadurch auch bei wiederholtem Tausch und nach einem Neustart
+erhalten. Kochen und Reservierungen verwenden die tatsächlichen Zutaten des
+Ersatzrezepts. Eine ausdrücklich geänderte Portionszahl oder ein separater
+Zutatentausch berechnet den Bedarf wieder aus dem angepassten Rezept.
+Vor dem Speichern werden Bestand, Vorgaben und Planplatz erneut geprüft;
+Abbrechen oder ein Speicherfehler ändern den bisherigen Plan nicht.
+
+Prüfung: `flutter test test/meal_adaptation_test.dart test/meal_adaptation_flow_test.dart`.
+Diese Erweiterung benötigt keine Datenbankmigration.
+
+## Kompakte Wochenansicht
+
+Die Planseite zeigt eine Datumsnavigation mit auswählbaren Wochentagen und
+genau eine große Karte für das ausgewählte Gericht. „Jetzt kochen“ ist die
+Hauptaktion; „Gericht tauschen“ verwendet den bestehenden Einkauf. Die übrigen
+geplanten Tage erscheinen als kompakte Zeilen. Eine Auswahl bringt die große
+Gerichtskarte wieder in den sichtbaren Bereich. Der Einkaufszugang steht einmal
+fest über der unteren Navigation.
+
+„Gericht anpassen“ öffnet ein Menü mit Portionen, Zutatenersatz, Mitkochen für
+morgen und Planung pro Person. Änderungen werden über die bestehenden
+Speicherwege gesichert; Speicherfehler bleiben sichtbar. Das Entfernen eines
+Gerichts benötigt eine Bestätigung. Das Stiftsymbol neben „Deine Woche“ öffnet
+weiterhin den vollständigen Wochenentwurf. Bei einer leeren Woche bleiben
+Planerstellung, Vorwochenübernahme, Rezeptideen und Gäste & Menüs erreichbar.
+
+Layout- und Bedienprüfung: `flutter test test/week_overview_test.dart`.
+Vorschauen: `flutter test --dart-define=CAPTURE_UX=true test/ux_visual_test.dart`.

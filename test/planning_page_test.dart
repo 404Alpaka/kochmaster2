@@ -51,6 +51,23 @@ void main() {
     home: PlanningPage(recipes: recipes, isDemo: false, store: store),
   );
 
+  test(
+    'Restmodus für einen zusätzlichen Esstag wird gespeichert und geladen',
+    () {
+      final plan = WeeklyPlan(
+        meals: {0: PlannedMeal(recipes.first, 4, eatLeftoversNextDay: true)},
+      );
+
+      final restored = WeeklyPlan.fromJson(
+        jsonDecode(jsonEncode(plan.toJson())) as Map<String, dynamic>,
+        recipes,
+      );
+
+      expect(restored.meals[0]!.servings, 4);
+      expect(restored.meals[0]!.eatLeftoversNextDay, isTrue);
+    },
+  );
+
   testWidgets(
     'Plan und Einkauf überleben Neuaufbau und Wochenwechsel; Portionen skalieren',
     (tester) async {
@@ -76,7 +93,7 @@ void main() {
       await tester.tap(find.text('Montag'));
       await tester.pumpAndSettle();
       expect(store.rows.length, 1);
-      await tester.tap(find.text('Korb'));
+      await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
       if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
         await tester.tap(find.text('Selbst einkaufen').last);
@@ -87,11 +104,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(tomato);
       await tester.pumpAndSettle();
+      await reveal(tester, tomato);
       expect(tester.widget<CheckboxListTile>(tomato).value, isTrue);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(app(store));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Korb'));
+      await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
       if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
         await tester.tap(find.text('Selbst einkaufen').last);
@@ -99,6 +117,7 @@ void main() {
       }
       await reveal(tester, tomato);
       await tester.pumpAndSettle();
+      await reveal(tester, tomato);
       expect(tester.widget<CheckboxListTile>(tomato).value, isTrue);
       await reveal(tester, find.byTooltip('Nächste Woche'), delta: -150);
       await tester.pumpAndSettle();
@@ -112,13 +131,9 @@ void main() {
       await reveal(tester, find.text('Mo'));
       await tester.tap(find.text('Mo'));
       await tester.pumpAndSettle();
-      final increase = find.byKey(const ValueKey('increase-0'));
-      await reveal(tester, increase);
-      await tester.pumpAndSettle();
-      await tester.tap(increase);
-      await tester.pumpAndSettle();
-      expect(find.text('3 Portionen'), findsOneWidget);
-      await tester.tap(find.text('Korb'));
+      await adjustPlannedServings(tester, 0, 1);
+      expect(find.textContaining('3 Portionen'), findsOneWidget);
+      await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
       if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
         await tester.tap(find.text('Selbst einkaufen').last);
@@ -126,8 +141,9 @@ void main() {
       }
       await reveal(tester, tomato);
       await tester.pumpAndSettle();
+      await reveal(tester, tomato);
       expect(tester.widget<CheckboxListTile>(tomato).value, isFalse);
-      expect(find.text('450.0 g'), findsOneWidget);
+      expect(find.text('450 g'), findsOneWidget);
     },
   );
 
@@ -142,7 +158,7 @@ void main() {
       store.fail = true;
       await tester.pumpWidget(app(store));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Korb'));
+      await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
       if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
         await tester.tap(find.text('Selbst einkaufen').last);
@@ -153,6 +169,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(tomato);
       await tester.pumpAndSettle();
+      await reveal(tester, tomato);
       expect(tester.widget<CheckboxListTile>(tomato).value, isFalse);
       await reveal(tester, find.text('Nicht gespeichert'), delta: -150);
       expect(find.text('Nicht gespeichert'), findsOneWidget);
@@ -171,7 +188,7 @@ void main() {
     );
     await tester.pumpWidget(app(store));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Korb'));
+    await tester.tap(find.text('Einkauf'));
     await tester.pumpAndSettle();
     if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
       await tester.tap(find.text('Selbst einkaufen').last);
@@ -182,6 +199,7 @@ void main() {
     await reveal(tester, tomato);
     await tester.tap(tomato);
     await tester.pumpAndSettle();
+    await reveal(tester, tomato);
     expect(tester.widget<CheckboxListTile>(tomato).value, isFalse);
     final calls = store.saveCalls;
     store.conflict = false;
@@ -204,6 +222,7 @@ void main() {
     await tester.tap(tomato);
     await tester.pumpAndSettle();
     expect(store.saveCalls, calls + 1);
+    await reveal(tester, tomato);
     expect(tester.widget<CheckboxListTile>(tomato).value, isTrue);
     expect((store.rows[dateKey(week)]!['meals'] as List).single['servings'], 3);
   });
@@ -218,7 +237,7 @@ void main() {
       );
       await tester.pumpWidget(app(store));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Korb'));
+      await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
       if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
         await tester.tap(find.text('Selbst einkaufen').last);
@@ -229,6 +248,7 @@ void main() {
       store.loseResponse = true;
       await tester.tap(tomato);
       await tester.pumpAndSettle();
+      await reveal(tester, tomato);
       expect(tester.widget<CheckboxListTile>(tomato).value, isFalse);
       expect(store.rows.values.single['checked'], isNotEmpty);
       final calls = store.saveCalls;
@@ -243,6 +263,7 @@ void main() {
       expect(find.text('Speicherstand unklar'), findsOneWidget);
       await tester.tap(find.byTooltip('Gespeicherten Wochenplan neu laden'));
       await tester.pumpAndSettle();
+      await reveal(tester, tomato);
       await reveal(tester, tomato);
       expect(tester.widget<CheckboxListTile>(tomato).value, isTrue);
     },

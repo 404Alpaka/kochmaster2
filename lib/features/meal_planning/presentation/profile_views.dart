@@ -17,6 +17,7 @@ extension _ProfileViews on _PlanningPageState {
   bool get profileBusy =>
       dataActionBusy ||
       preparedBusy ||
+      shoppingTransferBusy ||
       accountPending > 0 ||
       accountLoading ||
       householdBusy ||
@@ -350,11 +351,11 @@ extension _ProfileViews on _PlanningPageState {
     padding: const EdgeInsets.only(top: 24, bottom: 10),
     child: Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w700,
         letterSpacing: 1,
-        color: AppColors.muted,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     ),
   );
@@ -386,7 +387,7 @@ extension _ProfileViews on _PlanningPageState {
                     entries[i].$1,
                     color: entries[i].$3 == null
                         ? AppColors.muted
-                        : AppColors.sage,
+                        : Theme.of(context).colorScheme.primary,
                     size: 24,
                   ),
                   const SizedBox(width: 16),
@@ -433,7 +434,7 @@ extension _ProfileViews on _PlanningPageState {
         : Icons.check;
     final statusColor = accountError != null
         ? AppColors.terracotta
-        : AppColors.sage;
+        : Theme.of(context).colorScheme.primary;
     Widget saved() => Tooltip(
       message: accountConnected
           ? 'Kontodaten aktualisieren'
@@ -476,11 +477,11 @@ extension _ProfileViews on _PlanningPageState {
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: AppColors.sage,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   child: Text(
                     String.fromCharCode(profileName.runes.first).toUpperCase(),
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                     ),
@@ -507,15 +508,15 @@ extension _ProfileViews on _PlanningPageState {
                         overflow: TextOverflow.ellipsis,
                         style: muted.copyWith(fontSize: 13),
                       ),
-                      gap(3),
-                      Text(
-                        widget.user == null
-                            ? 'Kundennummer: nicht vergeben'
-                            : 'Kundennummer: ${widget.user!.id}',
-                        maxLines: compact ? 2 : 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted.copyWith(fontSize: 12),
-                      ),
+                      if (widget.user != null) ...[
+                        gap(3),
+                        Text(
+                          'Kundennummer: ${widget.user!.id}',
+                          maxLines: compact ? 2 : 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: muted.copyWith(fontSize: 12),
+                        ),
+                      ],
                       if (compact) ...[gap(4), saved()],
                     ],
                   ),
@@ -540,7 +541,7 @@ extension _ProfileViews on _PlanningPageState {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: AppColors.softGreen,
+              color: Theme.of(context).colorScheme.primaryContainer,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -575,8 +576,10 @@ extension _ProfileViews on _PlanningPageState {
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: (activeHousehold != null) == shared
-                                  ? AppColors.sage
-                                  : AppColors.muted,
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -672,144 +675,198 @@ extension _ProfileViews on _PlanningPageState {
     ),
   );
 
-  List<Widget> profileView() => [
-    Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Profil', style: Theme.of(context).textTheme.headlineMedium),
-            gap(18),
-            profileSummary(),
-            profileSectionLabel('PLANUNGSBEREICH'),
-            profilePlanningArea(),
-            profileSectionLabel('MEINE EINSTELLUNGEN'),
-            profileMenuGroup([
-              (
-                Icons.restaurant_outlined,
-                'Essenspräferenzen',
-                readOnlyPlanning ? null : () => editFoodPreferences(),
-              ),
-              (
-                Icons.block_outlined,
-                'Ausschlüsse & Abneigungen',
-                readOnlyPlanning ? null : () => householdGo(7),
-              ),
-            ]),
-            profileSectionLabel('MEHR'),
-            profileMenuGroup([
-              (
-                Icons.bar_chart_outlined,
-                'Wochenrückblick',
-                readOnlyPlanning ? null : () => householdGo(11),
-              ),
-              (
-                Icons.edit_note_outlined,
-                admin ? 'Rezepte verwalten' : 'Meine Rezepte',
-                () {
-                  if (admin) {
-                    manageRecipes();
-                  } else {
-                    selectTab(0);
-                    showRecipeCollection();
+  Widget profileSignIn() => Container(
+    key: const ValueKey('profile-sign-in-card'),
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(24),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Deine Küche auf allen Geräten',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        gap(5),
+        Text(
+          'Auf allen Geräten weiterplanen.',
+          style: muted,
+        ),
+        gap(14),
+        FilledButton.icon(
+          key: const ValueKey('profile-sign-in'),
+          onPressed: profileBusy ? null : account,
+          icon: const Icon(Icons.login, size: 20),
+          label: const Text(
+            'Anmelden oder registrieren',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget profileSignOut() => OutlinedButton.icon(
+    onPressed: profileBusy
+        ? null
+        : () async {
+            if (!accountConnected || await flushAccountData()) await signOut();
+          },
+    icon: const Icon(Icons.logout, size: 19),
+    label: const Text('Abmelden'),
+  );
+
+  List<Widget> profileView() {
+    final planning = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        profileSectionLabel('PLANUNGSBEREICH'),
+        profilePlanningArea(),
+        profileSectionLabel('MEINE EINSTELLUNGEN'),
+        profileMenuGroup([
+          (
+            Icons.restaurant_outlined,
+            'Essenspräferenzen',
+            readOnlyPlanning ? null : () => editFoodPreferences(),
+          ),
+          (
+            Icons.block_outlined,
+            'Ausschlüsse & Abneigungen',
+            readOnlyPlanning ? null : () => householdGo(7),
+          ),
+          (
+            Icons.bar_chart_outlined,
+            'Wochenrückblick',
+            readOnlyPlanning ? null : () => householdGo(11),
+          ),
+          (
+            Icons.edit_note_outlined,
+            admin ? 'Rezepte verwalten' : 'Meine Rezepte',
+            () {
+              if (admin) {
+                manageRecipes();
+              } else {
+                selectTab(0);
+                showRecipeCollection();
+              }
+            },
+          ),
+          (
+            Icons.palette_outlined,
+            appThemeMode.value == ThemeMode.dark
+                ? 'Hellmodus verwenden'
+                : 'Dunkelmodus verwenden',
+            () {
+              final dark = appThemeMode.value != ThemeMode.dark;
+              appThemeMode.value = dark ? ThemeMode.dark : ThemeMode.light;
+              writeSession('mise-theme-mode', dark ? 'dark' : 'light');
+            },
+          ),
+        ]),
+      ],
+    );
+    final accountSettings = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.user != null) ...[
+          profileSectionLabel('MEIN KONTO'),
+          profileMenuGroup([
+            (
+              Icons.person_outline,
+              'Kontoprofil bearbeiten',
+              profileBusy || cloudOffline ? null : editAccountProfile,
+            ),
+            (
+              Icons.email_outlined,
+              'E-Mail-Adresse ändern',
+              profileBusy || cloudOffline ? null : changeAccountEmail,
+            ),
+            (
+              Icons.password_outlined,
+              'Passwort ändern',
+              profileBusy || cloudOffline ? null : changeAccountPassword,
+            ),
+          ]),
+        ],
+        profileSectionLabel('DATEN & DATENSCHUTZ'),
+        profileMenuGroup([
+          (
+            Icons.download_outlined,
+            'Meine Daten exportieren',
+            profileBusy || cloudOffline ? null : exportAccountData,
+          ),
+          (
+            Icons.delete_sweep_outlined,
+            'Lokale App-Daten entfernen',
+            profileBusy ? null : clearLocalData,
+          ),
+          if (accountConnected)
+            (
+              Icons.cloud_off_outlined,
+              'Meine Cloud-Daten zurücksetzen',
+              profileBusy || cloudOffline ? null : resetCloudData,
+            ),
+          if (accountConnected)
+            (
+              Icons.person_remove_outlined,
+              'Konto endgültig löschen',
+              profileBusy || cloudOffline ? null : deleteOwnAccount,
+            ),
+          if (!accountConnected && widget.client == null)
+            (
+              Icons.people_outline,
+              'Haushalts-Demo ansehen',
+              () => householdGo(15),
+            ),
+        ]),
+        if (widget.user != null && widget.client != null) ...[
+          gap(20),
+          profileSignOut(),
+        ],
+      ],
+    );
+    return [
+      Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              title('Profil'),
+              gap(5),
+              Text('Deine Planung, Vorlieben und dein Konto.', style: muted),
+              gap(18),
+              if (widget.user == null && widget.client != null) ...[
+                profileSignIn(),
+                gap(12),
+              ],
+              profileSummary(),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth >= 760) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 3, child: planning),
+                        const SizedBox(width: 24),
+                        Expanded(flex: 2, child: accountSettings),
+                      ],
+                    );
                   }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [planning, accountSettings],
+                  );
                 },
               ),
-            ]),
-            profileSectionLabel('MEIN KONTO'),
-            profileMenuGroup([
-              if (widget.user != null)
-                (
-                  Icons.person_outline,
-                  'Kontoprofil bearbeiten',
-                  profileBusy || cloudOffline ? null : editAccountProfile,
-                ),
-              if (widget.user != null)
-                (
-                  Icons.email_outlined,
-                  'E-Mail-Adresse ändern',
-                  profileBusy || cloudOffline ? null : changeAccountEmail,
-                ),
-              if (widget.user != null)
-                (
-                  Icons.password_outlined,
-                  'Passwort ändern',
-                  profileBusy || cloudOffline ? null : changeAccountPassword,
-                ),
-              (
-                Icons.palette_outlined,
-                appThemeMode.value == ThemeMode.dark
-                    ? 'Hellmodus verwenden'
-                    : 'Dunkelmodus verwenden',
-                () {
-                  final dark = appThemeMode.value != ThemeMode.dark;
-                  appThemeMode.value = dark ? ThemeMode.dark : ThemeMode.light;
-                  writeSession('mise-theme-mode', dark ? 'dark' : 'light');
-                },
-              ),
-            ]),
-            profileSectionLabel('DATEN & DATENSCHUTZ'),
-            profileMenuGroup([
-              (
-                Icons.download_outlined,
-                'Meine Daten exportieren',
-                profileBusy || cloudOffline ? null : exportAccountData,
-              ),
-              (
-                Icons.delete_sweep_outlined,
-                'Lokale App-Daten entfernen',
-                profileBusy ? null : clearLocalData,
-              ),
-              if (accountConnected)
-                (
-                  Icons.cloud_off_outlined,
-                  'Meine Cloud-Daten zurücksetzen',
-                  profileBusy || cloudOffline ? null : resetCloudData,
-                ),
-              if (accountConnected)
-                (
-                  Icons.person_remove_outlined,
-                  'Konto endgültig löschen',
-                  profileBusy || cloudOffline ? null : deleteOwnAccount,
-                ),
-              if (!accountConnected && widget.client == null)
-                (
-                  Icons.people_outline,
-                  'Haushalts-Demo ansehen',
-                  () => householdGo(15),
-                ),
-            ]),
-            gap(22),
-            if (widget.user != null && widget.client != null)
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFFB13727),
-                  side: const BorderSide(color: Color(0xFFB13727)),
-                  minimumSize: const Size(0, 52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                onPressed: profileBusy
-                    ? null
-                    : () async {
-                        if (!accountConnected || await flushAccountData()) {
-                          await signOut();
-                        }
-                      },
-                child: const Text('Abmelden'),
-              )
-            else if (widget.client != null)
-              FilledButton(
-                onPressed: account,
-                child: const Text('Anmelden oder registrieren'),
-              ),
-            gap(12),
-          ],
+              gap(12),
+            ],
+          ),
         ),
       ),
-    ),
-  ];
+    ];
+  }
 }

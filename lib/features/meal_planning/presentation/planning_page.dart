@@ -9,6 +9,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/quantities.dart';
+import '../../../core/local_store.dart';
+import '../../../core/pantry_reminders.dart';
+import '../../../core/web_push.dart';
+import '../../../core/household_device_notices.dart';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import '../../../core/connection_failure.dart';
 import '../data/offline_cache.dart';
 import 'app_bottom_navigation.dart';
@@ -17,6 +24,7 @@ import 'recipe_category_icon.dart';
 
 import '../../recipes/data/admin_recipe_repository.dart';
 import '../../recipes/data/supabase_recipe_repository.dart';
+import '../../recipes/data/recipe_link_importer.dart';
 import '../../recipes/presentation/admin_recipes_page.dart';
 import '../../recipes/presentation/recipe_editor_page.dart';
 
@@ -44,29 +52,55 @@ import '../../account_data/data/account_data_repository.dart';
 import '../../account_data/data/account_data_management_repository.dart';
 import '../../account_data/data/account_data_exporter.dart';
 import '../../households/data/household_repository.dart';
+import '../../households/data/household_live_source.dart';
+import '../../households/data/household_pending_write.dart';
+import '../../households/domain/household_merge.dart';
+import '../../households/presentation/household_notices_page.dart';
+import '../../households/data/household_wishes_repository.dart';
+import '../../households/presentation/household_wishes_page.dart';
 
 import 'package:flutter/services.dart'
     show Clipboard, ClipboardData, PlatformException;
 
 import '../../shopping/domain/build_shopping_list.dart';
 import '../../shopping/domain/shopping_categories.dart';
+import '../../shopping/domain/everyday_shopping.dart';
+import '../../shopping/presentation/recurring_shopping_page.dart';
+import '../../shopping/presentation/purchase_review_page.dart';
 import '../domain/pantry_recipe_matcher.dart';
+import '../domain/meal_alternatives.dart';
+import 'meal_swap_page.dart';
+import '../../recipes/presentation/ingredient_replacement_page.dart';
+import '../../cooking_assistant/domain/cooking_conversation.dart';
+import '../../cooking_assistant/presentation/cooking_assistant_page.dart';
+import '../../guest_menus/domain/menu_event.dart';
+import '../../guest_menus/domain/menu_reuse.dart';
+import '../../guest_menus/domain/menu_leftovers.dart';
+import '../../guest_menus/data/household_menu_repository.dart';
+import '../../guest_menus/data/menu_demo_recipes.dart';
+import '../../guest_menus/presentation/menu_events_page.dart';
 
 part 'mise_views.dart';
 part 'home_views.dart';
 part 'profile_views.dart';
 part 'data_management_views.dart';
 part 'week_action_card.dart';
+part 'week_overview.dart';
 part 'recipe_discovery_views.dart';
 part 'account_sync.dart';
 part 'offline_views.dart';
+part 'offline_edit_views.dart';
 part 'connected_household_views.dart';
 part 'planning_survey.dart';
 part 'planning_budget_demo.dart';
 part 'planning_proposal.dart';
 part 'shopping_views.dart';
+part 'shopping_list_views.dart';
 part 'pantry_views.dart';
+part 'pantry_overview_views.dart';
 part 'receipt_import_views.dart';
+part 'receipt_budget_views.dart';
+part 'week_template_views.dart';
 part 'household_views.dart';
 part 'household_rules.dart';
 part 'cooking_views.dart';
@@ -74,6 +108,15 @@ part 'prepared_meal_views.dart';
 part 'recipe_collection_views.dart';
 part 'weekly_review_views.dart';
 part 'recipe_admin_actions.dart';
+part 'onboarding_state.dart';
+part 'shopping_everyday_views.dart';
+part 'pantry_reminder_views.dart';
+part 'household_wish_views.dart';
+part 'cooking_assistant_views.dart';
+part 'guest_menu_views.dart';
+part 'guest_menu_extensions.dart';
+part 'meal_adaptation_views.dart';
+part 'household_live_views.dart';
 
 class PlanningPage extends StatefulWidget {
   const PlanningPage({
@@ -84,12 +127,18 @@ class PlanningPage extends StatefulWidget {
     this.user,
     this.store,
     this.adminRepository,
+    this.recipeLinkImporter,
+    this.menuRepository,
+    this.liveSource,
     this.dataExporter = const AccountDataExporter(),
   });
   final SupabaseClient? client;
   final User? user;
   final WeeklyPlanRepository? store;
   final AdminRecipeRepository? adminRepository;
+  final RecipeLinkImporter? recipeLinkImporter;
+  final HouseholdMenuRepository? menuRepository;
+  final HouseholdLiveSource? liveSource;
   final AccountDataExporter dataExporter;
   final List<Recipe> recipes;
   final bool isDemo;
@@ -97,7 +146,8 @@ class PlanningPage extends StatefulWidget {
   State<PlanningPage> createState() => _PlanningPageState();
 }
 
-class _PlanningPageState extends State<PlanningPage> {
+class _PlanningPageState extends State<PlanningPage>
+    with WidgetsBindingObserver {
   List<Recipe>? refreshedCatalog;
   bool admin = false;
   bool adminActionBusy = false;
@@ -119,8 +169,19 @@ class _PlanningPageState extends State<PlanningPage> {
   String recipeImportText = '';
   String recipeImportSource = '';
   bool recipeImportLinkMode = false;
+  bool recipeImportLoading = false;
+  String? recipeLoadedFrom;
   bool importedPreview = false;
   final plan = <int, PlannedMeal>{};
+  final menuEvents = <MenuEvent>[];
+  final sharedMenuEvents = <MenuEvent>[];
+  final menuTemplates = <MenuTemplate>[];
+  HouseholdMenuRepository? connectedMenuRepository;
+  String? sharedMenuError;
+  bool sharedMenusReady = false;
+  bool menuBusy = false;
+  String? menuLoadError;
+  Object? unreadableMenuData;
   final checked = <(String, String)>{};
   static const days = [
     'Montag',
@@ -155,8 +216,29 @@ class _PlanningPageState extends State<PlanningPage> {
   int planningDays = 7;
   int maxMinutes = 30;
   int startDay = 0;
+  Set<int>? selectedPlanningDays;
+  List<int> get planningDayIndices =>
+      (selectedPlanningDays ??
+              {
+                for (
+                  var day = startDay;
+                  day < startDay + planningDays && day < 7;
+                  day++
+                )
+                  day,
+              })
+          .toList()
+        ..sort();
+  bool shoppingUseStock = false;
+  bool shoppingShowCompleted = false;
+  bool recipeShowPreparation = false;
+  bool draftStorageReady = false;
+  String? lastDraftJson;
+  String? loadedDraftKey;
+  Map<String, dynamic>? pendingGuestPlan;
   Map<int, PlannedMeal>? draft;
   final acceptedDays = <int>{};
+  final proposalExpandedDays = <int>{};
   PlannerResult? plannerResult;
   int plannerSeed = 0;
   bool allowPlanRepeats = false;
@@ -185,6 +267,7 @@ class _PlanningPageState extends State<PlanningPage> {
   final favoriteRecipes = <String>{};
   final hiddenRecipes = <String>{};
   int selectedDay = DateTime.now().weekday - 1;
+  final weekOverviewScrollController = ScrollController();
   double budget = 75;
   double? planBudget;
   bool planBudgetInitialized = false;
@@ -197,7 +280,19 @@ class _PlanningPageState extends State<PlanningPage> {
   String? reviewError;
   String reviewReasonDraft = '';
   final weeklyExpenses = <String, double>{};
-  double? get expenses => weeklyExpenses[dateKey(week)];
+  final receiptExpenses = <String, Map<String, dynamic>>{};
+  final weekTemplates = <Map<String, dynamic>>[];
+  bool receiptRecordExpense = false;
+  String receiptExpenseAmount = '';
+  DateTime? receiptExpenseWeek;
+  double? get expenses {
+    final manual = weeklyExpenses[dateKey(week)];
+    final receipts = receiptExpensesForWeek;
+    return manual == null && receipts.isEmpty
+        ? null
+        : (manual ?? 0) + receiptExpenseTotal;
+  }
+
   set expenses(double? value) {
     if (value == null) {
       weeklyExpenses.remove(dateKey(week));
@@ -234,6 +329,7 @@ class _PlanningPageState extends State<PlanningPage> {
   String householdName = 'Zuhause';
   String preferences = 'Noch keine Vorlieben hinterlegt';
   String pantryFilter = 'Alle';
+  bool pantryShowAllUrgent = false;
   final localWeekCache = <String, WeeklyPlan>{};
   bool preparedBusy = false;
   String? selectedPreparedId;
@@ -249,6 +345,10 @@ class _PlanningPageState extends State<PlanningPage> {
   final shoppingCategories = <String, String>{};
   final shoppingPackageSizes = <String, double>{};
   final shoppingTransfers = <String>{};
+  final recurringShoppingItems = <RecurringShoppingItem>[];
+  final recurringWeekLists = <String, List<RecurringShoppingItem>>{};
+  final shoppingPurchaseLedger = <String, double>{};
+  bool shoppingTransferBusy = false;
   List<Map<String, dynamic>> receiptDraft = [];
   bool receiptResolved = false;
   bool receiptIsDemo = true;
@@ -304,10 +404,17 @@ class _PlanningPageState extends State<PlanningPage> {
   String get cookingProgressKey =>
       'kochmaster-cooking-progress-${widget.user?.id ?? 'guest'}-${activeHouseholdId ?? 'private'}';
 
-  void update(VoidCallback change) => setState(change);
+  void update(VoidCallback change) {
+    setState(change);
+    if (draftStorageReady) savePlanningDraft();
+  }
 
   Map<String, dynamic> preferencesData() => {
     'activeHouseholdId': activeHouseholdId,
+    'menuEvents': menuLoadError == null
+        ? menuEvents.map((e) => e.toJson()).toList()
+        : unreadableMenuData,
+    'menuTemplates': menuTemplates.map((t) => t.toJson()).toList(),
     'rememberedRecipes': rememberedRecipes.toList(),
     'favoriteRecipes': favoriteRecipes.toList(),
     'hiddenRecipes': hiddenRecipes.toList(),
@@ -315,6 +422,8 @@ class _PlanningPageState extends State<PlanningPage> {
     'planBudgetInitialized': planBudgetInitialized,
     'budget': budget,
     'weeklyExpenses': weeklyExpenses,
+    'receiptExpenses': receiptExpenses,
+    'weekTemplates': weekTemplates,
     'weeklyReviews': weeklyReviews,
     'nextWeekHints': nextWeekHints,
     'cookingHistory': cookingHistory,
@@ -351,6 +460,14 @@ class _PlanningPageState extends State<PlanningPage> {
     'shoppingCategories': shoppingCategories,
     'shoppingPackageSizes': shoppingPackageSizes,
     'shoppingTransfers': shoppingTransfers.toList(),
+    'recurringShoppingItems': recurringShoppingItems
+        .map((e) => e.toJson())
+        .toList(),
+    'recurringWeekLists': {
+      for (final e in recurringWeekLists.entries)
+        e.key: e.value.map((i) => i.toJson()).toList(),
+    },
+    'shoppingPurchaseLedger': shoppingPurchaseLedger,
     'importedReceiptIds': importedReceiptIds.toList(),
     'personalRecipes': personalRecipes,
     'cookedEntries': cookingSession.cookedEntries.toList(),
@@ -362,17 +479,19 @@ class _PlanningPageState extends State<PlanningPage> {
       'days': planningDays,
       'minutes': maxMinutes,
       'startDay': startDay,
+      'selectedDays': selectedPlanningDays?.toList(),
     },
   };
 
   void savePreferences() {
+    unawaited(syncPantryReminders());
     final data = preferencesData();
     if (!accountConnected) {
       writeSession(preferencesKey, jsonEncode(data));
       return;
     }
     if (cloudOffline) {
-      offlineEditMessage();
+      accountSaveTail = saveOfflinePreferences(data);
       return;
     }
     if (!accountReady || accountLoading || accountError != null) return;
@@ -390,6 +509,20 @@ class _PlanningPageState extends State<PlanningPage> {
   }
 
   void applyPreferences(Map<String, dynamic> data) {
+    weekTemplates
+      ..clear()
+      ..addAll(
+        (data['weekTemplates'] as List? ?? []).map(
+          (row) => Map<String, dynamic>.from(row as Map),
+        ),
+      );
+    receiptExpenses
+      ..clear()
+      ..addAll({
+        for (final entry in (data['receiptExpenses'] as Map? ?? {}).entries)
+          entry.key as String: Map<String, dynamic>.from(entry.value as Map),
+      });
+    restoreMenuEvents(data);
     rememberedRecipes.clear();
     selfChosenRecipes
       ..clear()
@@ -514,6 +647,11 @@ class _PlanningPageState extends State<PlanningPage> {
     planningDays = (survey['days'] as int? ?? 7).clamp(1, 7);
     maxMinutes = survey['minutes'] as int? ?? 30;
     startDay = (survey['startDay'] as int? ?? 0).clamp(0, 6);
+    selectedPlanningDays = (survey['selectedDays'] as List?)
+        ?.whereType<int>()
+        .where((day) => day >= 0 && day < 7)
+        .toSet();
+    if (selectedPlanningDays?.isEmpty == true) selectedPlanningDays = null;
     cookingSession.cookedEntries.addAll(
       List<String>.from(data['cookedEntries'] as List? ?? []),
     );
@@ -559,27 +697,87 @@ class _PlanningPageState extends State<PlanningPage> {
     shoppingTransfers.addAll(
       List<String>.from(data['shoppingTransfers'] as List? ?? []),
     );
+    recurringShoppingItems
+      ..clear()
+      ..addAll(
+        (data['recurringShoppingItems'] as List? ?? []).map(
+          (r) => RecurringShoppingItem.fromJson(
+            Map<String, dynamic>.from(r as Map),
+          ),
+        ),
+      );
+    recurringWeekLists
+      ..clear()
+      ..addAll(
+        (data['recurringWeekLists'] as Map? ?? {}).map(
+          (key, rows) => MapEntry(
+            key as String,
+            (rows as List)
+                .map(
+                  (r) => RecurringShoppingItem.fromJson(
+                    Map<String, dynamic>.from(r as Map),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      );
+    shoppingPurchaseLedger
+      ..clear()
+      ..addAll(
+        (data['shoppingPurchaseLedger'] as Map? ?? {}).map(
+          (k, v) => MapEntry(k as String, (v as num).toDouble()),
+        ),
+      );
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    liveRefreshTimer?.cancel();
+    unawaited(liveSource?.dispose());
+    unawaited(PantryReminders.sync(reminderScope, const [], false));
     cookingSession.ticker?.cancel();
     unawaited(CookingRuntime.disableKeepScreenOn());
     searchController.dispose();
+    weekOverviewScrollController.dispose();
     super.dispose();
   }
 
   DateTime week = mondayOf(DateTime.now());
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(syncPantryReminders());
+      scheduleHouseholdRefresh();
+      if (mounted) update(() {});
+    }
+  }
+
   bool loading = false;
   bool saving = false;
   String? loadError;
   String? saveError;
   bool weekConflict = false;
+  HouseholdWeekConflict? sharedWeekConflict;
+  HouseholdLiveSource? liveSource;
+  String liveHouseholds = '';
+  Timer? liveRefreshTimer;
+  bool liveRefreshing = false, liveRefreshPending = false;
+  int householdEditEpoch = 0;
+  bool retrySharedWhenOnline = false;
+  HouseholdPendingWriteStore get pendingHouseholdWrites =>
+      HouseholdPendingWriteStore(widget.client!.rest.url, widget.user!.id);
+  String? liveSyncError, householdNoticesError;
+  bool householdNoticesReady = false;
+  List<HouseholdNotice> householdNotices = [];
+  final seenHouseholdNotices = <String>{};
   bool weekSaveUncertain = false;
   bool saved = false;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final invitation = Uri.base.queryParameters['household_invite'];
     if (invitation != null) {
       writeSession('mise-pending-household-invite', invitation);
@@ -660,16 +858,21 @@ class _PlanningPageState extends State<PlanningPage> {
           ..addAll(
             normalizeCheckedItems(
               result.meals.values,
-              result.checked,
-              additionalItems: pantryShoppingItems,
+              result.checksForMenuAmounts(menuCheckedAmounts),
+              additionalItems: shoppingAdditionalItems,
             ),
           );
         weekConflict = false;
+        sharedWeekConflict = null;
         weekSaveUncertain = false;
         draft = null;
         proposalConfirmed = false;
         swappingDay = null;
+        proposalExpandedDays.clear();
       });
+      restorePlanningDraft();
+      ensureRecurringWeek();
+      unawaited(syncPantryReminders());
     } catch (error) {
       if (mounted) {
         final missingRevision =
@@ -688,15 +891,31 @@ class _PlanningPageState extends State<PlanningPage> {
   }
 
   Future<void> account() async {
+    if (widget.user == null) prepareGuestPlanHandoff();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => AccountPage(client: widget.client!),
       ),
     );
+    if (mounted && widget.client?.auth.currentUser == null) {
+      writeSession(guestPlanHandoffKey, null);
+    }
   }
 
   Future<void> signOut() async {
     try {
+      if (browserPushDevice.isNotEmpty) {
+        try {
+          await widget.client!
+              .from('household_push_subscriptions')
+              .delete()
+              .eq('user_id', widget.user!.id)
+              .eq('device', browserPushDevice);
+        } catch (_) {
+          /* Browser revocation also invalidates an unreachable endpoint. */
+        }
+        await unsubscribeBrowserPush();
+      }
       await widget.client!.auth.signOut();
     } catch (_) {
       if (mounted) {
@@ -725,10 +944,11 @@ class _PlanningPageState extends State<PlanningPage> {
       saving = true;
       saveError = null;
     });
+    householdEditEpoch++;
     final normalizedChecked = normalizeCheckedItems(
       nextPlan.values,
       nextChecked,
-      additionalItems: pantryShoppingItems,
+      additionalItems: shoppingAdditionalItems,
     );
     try {
       if (cloudOffline) {
@@ -738,30 +958,50 @@ class _PlanningPageState extends State<PlanningPage> {
         await offlineCache.saveWeek(
           week,
           offlineScope,
-          WeeklyPlan(meals: nextPlan, checked: normalizedChecked),
-          extras: pantryShoppingItems,
+          WeeklyPlan(
+            meals: nextPlan,
+            checked: normalizedChecked,
+            checkedMenuAmounts: menuCheckedAmounts,
+          ),
+          extras: shoppingAdditionalItems,
         );
       }
       await weekRepository?.save(
         week,
-        WeeklyPlan(meals: nextPlan, checked: normalizedChecked),
+        WeeklyPlan(
+          meals: nextPlan,
+          checked: normalizedChecked,
+          checkedMenuAmounts: menuCheckedAmounts,
+        ),
       );
       if (weekRepository != null) {
-        await cacheWeekSafely(
-          WeeklyPlan(meals: nextPlan, checked: normalizedChecked),
-        );
+        final actual =
+            sharedWeekRepository?.savedPlan(week) ??
+            WeeklyPlan(
+              meals: nextPlan,
+              checked: normalizedChecked,
+              checkedMenuAmounts: menuCheckedAmounts,
+            );
+        await cacheWeekSafely(actual);
       }
       if (!mounted) return false;
+      final actual =
+          sharedWeekRepository?.savedPlan(week) ??
+          WeeklyPlan(
+            meals: nextPlan,
+            checked: normalizedChecked,
+            checkedMenuAmounts: menuCheckedAmounts,
+          );
       setState(() {
         saved = true;
         plan
           ..clear()
-          ..addAll(nextPlan);
+          ..addAll(actual.meals);
         checked
           ..clear()
-          ..addAll(normalizedChecked);
+          ..addAll(actual.checked);
       });
-      syncPreparedReservations(week, nextPlan);
+      syncPreparedReservations(week, actual.meals);
       savePreferences();
       return true;
     } catch (error) {
@@ -773,10 +1013,14 @@ class _PlanningPageState extends State<PlanningPage> {
       if (mounted) {
         setState(() {
           weekSaveUncertain = error is TimeoutException;
+          sharedWeekConflict = error is HouseholdWeekConflict ? error : null;
           weekConflict =
               weekSaveUncertain ||
+              error is HouseholdWeekConflict ||
               (error is PostgrestException && error.code == '40001');
-          saveError = weekSaveUncertain
+          saveError = error is HouseholdWeekConflict
+              ? 'Gleichzeitige Änderungen an ${error.days.map((d) => days[d]).join(', ')}. Vergleiche beide Vorschläge und wähle, was bleiben soll.'
+              : weekSaveUncertain
               ? 'Die Datenbank hat nicht rechtzeitig geantwortet. Ob die Änderung gespeichert wurde, ist noch unklar. Lade den Wochenplan erneut, bevor du weitere Änderungen speicherst.'
               : weekConflict
               ? 'Dieser Wochenplan wurde auf einem anderen Gerät oder in einem anderen Tab geändert. Deine Änderung wurde nicht gespeichert. Lade den aktuellen Wochenplan über den Aktualisieren-Knopf und führe deine Änderung danach erneut aus.'
@@ -797,6 +1041,7 @@ class _PlanningPageState extends State<PlanningPage> {
       return false;
     } finally {
       if (mounted) setState(() => saving = false);
+      if (mounted && liveRefreshPending) scheduleHouseholdRefresh();
     }
   }
 
@@ -808,7 +1053,7 @@ class _PlanningPageState extends State<PlanningPage> {
         builder: (context) => AlertDialog(
           title: const Text('Woche wechseln?'),
           content: const Text(
-            'Dein unbestätigter Vorschlag wird verworfen. Bereits gespeicherte Wochenpläne bleiben erhalten.',
+            'Dein Entwurf bleibt auf diesem Gerät gespeichert. Du kannst ihn in dieser Woche später fortsetzen.',
           ),
           actions: [
             TextButton(
@@ -828,6 +1073,7 @@ class _PlanningPageState extends State<PlanningPage> {
     localWeekCache[dateKey(week)] = WeeklyPlan(
       meals: Map<int, PlannedMeal>.from(plan),
       checked: Set<(String, String)>.from(checked),
+      checkedMenuAmounts: menuCheckedAmounts,
     );
     setState(() {
       week = DateTime(week.year, week.month, week.day + delta * 7);
@@ -858,7 +1104,7 @@ class _PlanningPageState extends State<PlanningPage> {
   }
 
   Future<void> addRecipe(Recipe recipe, {int? portions}) async {
-    if (cloudOffline) {
+    if (readOnlyPlanEdits) {
       offlineEditMessage();
       return;
     }
@@ -868,10 +1114,6 @@ class _PlanningPageState extends State<PlanningPage> {
           content: Text('Dieser Haushalt ist für dich nur lesbar.'),
         ),
       );
-      return;
-    }
-    if (widget.client != null && widget.user == null) {
-      await account();
       return;
     }
     if (saving || loading || loadError != null) return;
@@ -936,7 +1178,7 @@ class _PlanningPageState extends State<PlanningPage> {
       plan.values,
       next.values,
       checked,
-      additionalItems: pantryShoppingItems,
+      additionalItems: shoppingAdditionalItems,
     ),
   );
 
@@ -962,12 +1204,7 @@ class _PlanningPageState extends State<PlanningPage> {
       }
     }
     final next = Map<int, PlannedMeal>.from(plan)
-      ..[day] = PlannedMeal(
-        meal.recipe,
-        meal.servings + delta,
-        preparedMealId: meal.preparedMealId,
-        eatLeftoversNextDay: meal.eatLeftoversNextDay,
-      );
+      ..[day] = meal.withServings(meal.servings + delta);
     await saveMeals(next);
   }
 
@@ -978,6 +1215,7 @@ class _PlanningPageState extends State<PlanningPage> {
     tab = 0;
     openedRecipe = recipe;
     detailServings = recipe.servings;
+    recipeShowPreparation = false;
   });
 
   @override

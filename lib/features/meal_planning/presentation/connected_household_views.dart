@@ -38,8 +38,9 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
     if (result == null ||
         !mounted ||
         readOnlyShared ||
-        activeHouseholdId != target)
+        activeHouseholdId != target) {
       return;
+    }
     update(() {
       householdDinerRules
         ..clear()
@@ -379,6 +380,8 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
       gap(16),
     ],
     if (activeHousehold != null) ...[
+      householdWishesButton(),
+      gap(12),
       recipeAction('Mitessende & feste Regeln', false, editPlanningDiners),
       gap(16),
       section(activeHousehold!.name),

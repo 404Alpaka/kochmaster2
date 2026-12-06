@@ -1,31 +1,30 @@
 part of 'planning_page.dart';
 
 extension _ShoppingViews on _PlanningPageState {
-  String shoppingStockLabel(PantryIngredientMatch match) {
-    if (match.availableQuantity <= 0) {
-      return 'Kein vergleichbarer Vorrat erfasst';
-    }
-    return 'Vorrat: ${amountLabel(match.availableQuantity, match.unit)} · Noch nötig: ${amountLabel(match.missingQuantity, match.unit)}';
-  }
+  Widget shoppingWeekPicker() => weekPicker(compact: true);
 
   Future<void> copyShoppingList() async {
-    final items = shoppingBasketItems;
-    final stock = compareShoppingPantry(items, pantry, pantryToday);
     final text = StringBuffer(
       'Einkaufsliste · ${displayDate(week)} – ${displayDate(week.add(const Duration(days: 6)))}\n',
     );
-    for (var i = 0; i < items.length; i++) {
-      final item = items[i];
+    for (final entry in currentShoppingPurchases.where(
+      (entry) => entry.quantity > 0,
+    )) {
+      final item = entry.item;
       text.writeln(
-        '${checked.contains((item.ingredientId, item.unit)) ? '[x]' : '[ ]'} ${item.name} · ${amountLabel(item.quantity, item.unit)}',
+        '${checked.contains((item.ingredientId, item.unit)) ? '[x]' : '[ ]'} ${item.name} · ${purchaseLabel(entry)}',
       );
-      if (stock[i].availableQuantity > 0) {
-        text.writeln('    ${shoppingStockLabel(stock[i])}');
+      if (entry.stockQuantity > 0) {
+        text.writeln(
+          '    ${amountLabel(item.quantity, item.unit)} benötigt · ${amountLabel(entry.stockQuantity, item.unit)} vorhanden',
+        );
       }
     }
-    text.writeln(
-      'Vorrat heute: Haltbarkeit vor Verwendung prüfen. Mengen wurden nicht automatisch abgezogen.',
-    );
+    if (shoppingUseStock) {
+      text.writeln(
+        'Vergleichbare Vorräte sind abgezogen. Bestand und Haltbarkeit vor Verwendung prüfen.',
+      );
+    }
     try {
       await Clipboard.setData(ClipboardData(text: text.toString()));
       if (!mounted) return;
@@ -44,6 +43,134 @@ extension _ShoppingViews on _PlanningPageState {
         ),
       );
     }
+  }
+
+  List<ShoppingPurchase> get currentShoppingPurchases => shoppingPurchases(
+    items: shoppingBasketItems,
+    recipeDemand: buildShoppingList(
+      plan.values,
+      additionalItems: menuShoppingItems,
+    ),
+    pantry: pantry,
+    today: pantryToday,
+    useStock: shoppingUseStock,
+  );
+
+  Future<void> addShoppingItem() async {
+    final form = GlobalKey<FormState>();
+    var name = '';
+    var amount = '1';
+    var unit = 'Stück';
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Artikel hinzufügen'),
+        content: SingleChildScrollView(
+          child: Form(
+            key: form,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  autofocus: true,
+                  decoration: const InputDecoration(labelText: 'Artikel'),
+                  onChanged: (value) => name = value.trim(),
+                  validator: (_) =>
+                      name.isEmpty ? 'Bitte einen Artikel eingeben.' : null,
+                ),
+                TextFormField(
+                  initialValue: amount,
+                  decoration: const InputDecoration(labelText: 'Menge'),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  onChanged: (value) => amount = value,
+                  validator: (_) =>
+                      normalizeQuantity(
+                            double.tryParse(amount.replaceAll(',', '.')) ?? 0,
+                            unit,
+                            allowUnknown: true,
+                          ) ==
+                          null
+                      ? 'Bitte eine positive Menge eingeben.'
+                      : null,
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: unit,
+                  decoration: const InputDecoration(labelText: 'Einheit'),
+                  items: [
+                    for (final value in [
+                      'Stück',
+                      'g',
+                      'kg',
+                      'ml',
+                      'l',
+                      'Packung',
+                    ])
+                      DropdownMenuItem(value: value, child: Text(value)),
+                  ],
+                  onChanged: (value) => unit = value!,
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (form.currentState!.validate()) Navigator.pop(context, true);
+            },
+            child: const Text('Hinzufügen'),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true || !mounted || readOnlyPlanning || saving || loading) {
+      return;
+    }
+    final normalized = normalizeQuantity(
+      double.parse(amount.replaceAll(',', '.')),
+      unit,
+      allowUnknown: true,
+    )!;
+    final before = shoppingBasketItems;
+    final matches = recipes
+        .expand((r) => r.ingredients)
+        .where((i) => i.name.trim().toLowerCase() == name.toLowerCase())
+        .map((i) => i.ingredientId)
+        .toSet();
+    final extra = mergeIngredientAmounts([
+      ...pantryShoppingItems,
+      IngredientAmount(
+        matches.length == 1 ? matches.single : 'manual:${name.toLowerCase()}',
+        name,
+        normalized.$1,
+        normalized.$2,
+      ),
+    ]);
+    final after = buildShoppingList(
+      plan.values,
+      additionalItems: [
+        ...menuShoppingItems,
+        ...extra,
+        ...recurringAmounts(recurringThisWeek, dateKey(week)),
+      ],
+    );
+    final nextChecked = retainCheckedQuantities(before, after, checked);
+    if (!await persist(Map<int, PlannedMeal>.from(plan), nextChecked) ||
+        !mounted) {
+      return;
+    }
+    update(() {
+      pantryShoppingItems
+        ..clear()
+        ..addAll(extra);
+    });
+    savePreferences();
   }
 
   static const _markets = [
@@ -82,11 +209,12 @@ extension _ShoppingViews on _PlanningPageState {
       !shoppingExample && shoppingBasketItems.isNotEmpty && shoppingPage != 2;
 
   bool get showShoppingAction =>
+      shoppingExample &&
       !showingShoppingList &&
       shoppingPage != 1 &&
       (shoppingPage != 0 || cartHasItems);
 
-  List<Widget> shoppingFlow() => showingShoppingList
+  List<Widget> shoppingFlow() => !shoppingExample && shoppingPage != 2
       ? selfShoppingView()
       : switch (shoppingPage) {
           1 => selfShoppingView(),
@@ -95,7 +223,7 @@ extension _ShoppingViews on _PlanningPageState {
         };
 
   List<IngredientAmount> get shoppingBasketItems =>
-      buildShoppingList(plan.values, additionalItems: pantryShoppingItems);
+      buildShoppingList(plan.values, additionalItems: shoppingAdditionalItems);
 
   bool get cartHasItems => shoppingExample || shoppingBasketItems.isNotEmpty;
   bool get cartIsExample => shoppingExample;
@@ -206,7 +334,7 @@ extension _ShoppingViews on _PlanningPageState {
         shoppingBasketIllustration(),
         gap(30),
         const Text(
-          'Dein Korb ist noch leer',
+          'Deine Einkaufsliste ist noch leer',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
         ),
@@ -222,7 +350,7 @@ extension _ShoppingViews on _PlanningPageState {
           child: FilledButton(
             onPressed: () => selectTab(1),
             child: Text(
-              'Zum Wochenplan',
+              'Wochenplan erstellen',
               style: Theme.of(context).textTheme.labelLarge
                   ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
             ),
@@ -236,6 +364,12 @@ extension _ShoppingViews on _PlanningPageState {
           }),
           child: const Text('Beispiel-Vergleich ansehen'),
         ),
+        OutlinedButton.icon(
+          onPressed: readOnlyPlanning ? null : addShoppingItem,
+          icon: const Icon(Icons.add),
+          label: const Text('Artikel hinzufügen'),
+        ),
+        recurringShoppingButton(),
       ] else ...[
         gap(16),
         Container(

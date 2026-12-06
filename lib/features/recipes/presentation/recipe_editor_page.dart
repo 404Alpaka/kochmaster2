@@ -10,6 +10,8 @@ import '../data/admin_recipe_repository.dart';
 import '../data/ingredient_suggestions.dart';
 import '../data/recipe_image_uploader.dart';
 import '../domain/recipe.dart';
+import '../domain/recipe_quality.dart';
+import 'recipe_quality_panel.dart';
 import 'recipe_image.dart';
 import 'ingredient_search_sheet.dart';
 import '../../../core/theme/app_theme.dart';
@@ -85,6 +87,31 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
   bool catalogReady = false;
   bool busy = false;
   String? error;
+  RecipeQualityReport? qualityReport;
+  RecipeQualityReport checkQuality() => inspectRecipeQuality(
+    Recipe(
+      id: widget.existing?.recipe.id ?? 'draft',
+      name: name.text.trim(),
+      minutes: int.tryParse(minutes.text) ?? 0,
+      servings: int.tryParse(servings.text) ?? 0,
+      ingredients: [
+        for (final row in rows)
+          IngredientAmount(
+            row.id ?? row.key,
+            ingredientLabel(row),
+            amount(row.amount.text) ?? 0,
+            row.unit,
+            stepKey: row.key,
+          ),
+      ],
+      steps: encodedSteps()
+          .split('\n')
+          .map((step) => step.trim())
+          .where((step) => step.isNotEmpty)
+          .toList(),
+      verifiedDiets: diets,
+    ),
+  );
   @override
   void initState() {
     super.initState();
@@ -190,6 +217,14 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
   Future<void> save() async {
     if (busy || pickingPhoto) return;
     if (!form.currentState!.validate()) return;
+    final report = checkQuality();
+    if (report.hasBlockingIssues) {
+      setState(() {
+        qualityReport = report;
+        error = 'Bitte die markierten Rezeptangaben ergänzen.';
+      });
+      return;
+    }
     if (name.text.trim().isEmpty ||
         positiveInteger(minutes.text, 1440) != null ||
         positiveInteger(servings.text, 100) != null ||
@@ -1461,6 +1496,17 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
                           'Bereit zum Teilen?',
                           'Speichere einen Entwurf oder gib das Rezept für den Katalog frei.',
                           [
+                            OutlinedButton.icon(
+                              onPressed: busy
+                                  ? null
+                                  : () => setState(
+                                      () => qualityReport = checkQuality(),
+                                    ),
+                              icon: const Icon(Icons.fact_check_outlined),
+                              label: const Text('Rezeptprüfung starten'),
+                            ),
+                            if (qualityReport != null)
+                              RecipeQualityPanel(report: qualityReport!),
                             SwitchListTile(
                               title: const Text('Veröffentlicht'),
                               subtitle: const Text(

@@ -146,350 +146,6 @@ extension _PantryViews on _PlanningPageState {
     ),
   );
 
-  String pantryExpiryBadge(Map<String, dynamic> item) {
-    final days = daysUntilDue(item);
-    if (days == null) return 'Datum ergänzen';
-    if (days < 0) return 'Datum prüfen';
-    if (days == 0) return 'Heute';
-    if (days == 1) return 'Morgen';
-    return '$days Tage';
-  }
-
-  Widget pantryProductTile(
-    Map<String, dynamic> item, {
-    bool showLocation = false,
-  }) {
-    final urgent = daysUntilDue(item) != null && daysUntilDue(item)! <= 2;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => editPantryProduct(item: item),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item['name'] as String,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        '${item['amount']}${showLocation ? ' · ${item['location']}' : ''}',
-                        style: muted.copyWith(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: urgent
-                        ? const Color(0xFFF6E7CD)
-                        : AppColors.softGreen,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Text(
-                    pantryExpiryBadge(item),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: urgent ? const Color(0xFF80501D) : AppColors.sage,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<Widget> pantryView() {
-    final empty = pantry.isEmpty && preparedMeals.isEmpty;
-    final visible = pantry
-        .where(
-          (item) => pantryFilter == 'Alle' || item['location'] == pantryFilter,
-        )
-        .toList();
-    final urgent =
-        visible
-            .where(
-              (item) => daysUntilDue(item) != null && daysUntilDue(item)! <= 2,
-            )
-            .toList()
-          ..sort((a, b) => daysUntilDue(a)!.compareTo(daysUntilDue(b)!));
-    final normal = visible.where((item) => !urgent.contains(item)).toList();
-    Widget heading(String label, {bool urgent = false}) => Padding(
-      padding: const EdgeInsets.only(top: 12, bottom: 8),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          letterSpacing: .4,
-          color: urgent ? const Color(0xFF995007) : AppColors.muted,
-        ),
-      ),
-    );
-    return [
-      title('Dein Vorrat'),
-      gap(4),
-      Text('Weniger wegwerfen. Mehr draus machen.', style: muted),
-      gap(12),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: () => update(() {
-            pantrySuggestionPortions = servings;
-            pantryPage = 6;
-          }),
-          icon: const Icon(Icons.restaurant_menu_outlined),
-          label: const Text('Was kann ich kochen?'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-        ),
-      ),
-      if (empty) ...[
-        gap(62),
-        emptyPantryIllustration(),
-        gap(30),
-        const Text(
-          'Dein Vorrat ist noch leer',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
-        ),
-        gap(10),
-        Text(
-          'Erfasse deine Einkäufe und sieh, was bald abläuft.',
-          textAlign: TextAlign.center,
-          style: muted.copyWith(fontSize: 14),
-        ),
-        gap(30),
-        SizedBox(
-          height: 56,
-          child: FilledButton(
-            onPressed: receiptCaptureInfo,
-            child: Text(
-              'Kassenbon scannen',
-              style: Theme.of(context).textTheme.labelLarge
-                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ),
-        gap(12),
-        SizedBox(
-          height: 52,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              side: const BorderSide(color: AppColors.sage),
-            ),
-            onPressed: barcodeInfo,
-            child: const Text('Barcode scannen'),
-          ),
-        ),
-        gap(12),
-        SizedBox(
-          height: 48,
-          child: OutlinedButton.icon(
-            onPressed: () => importReceiptFile(),
-            icon: const Icon(Icons.file_upload_outlined),
-            label: const Text('Bon importieren · PDF oder Bild'),
-          ),
-        ),
-        TextButton(
-          onPressed: pasteReceiptText,
-          child: const Text('Bontext einfügen'),
-        ),
-        gap(18),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: 6,
-          children: [
-            TextButton(
-              onPressed: addPantryItem,
-              child: const Text('Manuell hinzufügen'),
-            ),
-            TextButton(
-              onPressed: startReceiptDemo,
-              child: const Text('Beispiel-Bon ausprobieren'),
-            ),
-          ],
-        ),
-      ] else ...[
-        gap(16),
-        if (urgentPantry.isNotEmpty) ...[
-          Material(
-            color: const Color(0xFFF6E7CD),
-            borderRadius: BorderRadius.circular(18),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => update(() {
-                pantryPage = 2;
-                leftoverRecipeIndex = 0;
-              }),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${urgentPantry.length} ${urgentPantry.length == 1 ? 'Zutat läuft' : 'Zutaten laufen'} bald ab',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF75430E),
-                      ),
-                    ),
-                    gap(3),
-                    const Text(
-                      'Passende Resterezepte entdecken →',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF75430E)),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          gap(16),
-        ],
-        LayoutBuilder(
-          builder: (context, constraints) => Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final label in ['Alle', 'Kühlschrank', 'Trocken', 'Gekocht'])
-                SizedBox(
-                  width:
-                      (constraints.maxWidth - 24) *
-                      (label == 'Alle'
-                          ? .19
-                          : label == 'Kühlschrank'
-                          ? .31
-                          : .25),
-                  child: Material(
-                    color: pantryFilter == label
-                        ? AppColors.sage
-                        : Theme.of(context).colorScheme.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
-                      side: BorderSide(
-                        color: pantryFilter == label
-                            ? AppColors.sage
-                            : const Color(0xFFD8DED2),
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => update(() => pantryFilter = label),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: pantryFilter == label
-                                    ? Colors.white
-                                    : Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Text(
-                              '${label == 'Alle'
-                                  ? pantry.length + preparedMeals.length
-                                  : label == 'Gekocht'
-                                  ? preparedMeals.length
-                                  : pantry.where((p) => p['location'] == label).length}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: pantryFilter == label
-                                    ? Colors.white
-                                    : Theme.of(context).colorScheme.onSurface,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        gap(8),
-        if (urgent.isNotEmpty) ...[
-          heading('BALD ABLAUFEND', urgent: true),
-          for (final item in urgent)
-            pantryProductTile(item, showLocation: true),
-        ],
-        for (final location in ['Kühlschrank', 'Trocken'])
-          if (normal.any((item) => item['location'] == location)) ...[
-            heading(location.toUpperCase()),
-            for (final item in normal.where(
-              (item) => item['location'] == location,
-            ))
-              pantryProductTile(item),
-          ],
-        if (pantryFilter == 'Alle' || pantryFilter == 'Gekocht') ...[
-          if (preparedMeals.isNotEmpty) heading('GEKOCHT'),
-          for (final meal in preparedMeals) ...[
-            Material(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(16),
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                title: Text(
-                  meal['name'] as String,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  '${meal['portions']} Portionen · ${meal['location']}',
-                  style: muted,
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: openPreparedMeals,
-              ),
-            ),
-            gap(8),
-          ],
-        ],
-        if (visible.isEmpty &&
-            (pantryFilter != 'Alle' && pantryFilter != 'Gekocht' ||
-                preparedMeals.isEmpty)) ...[
-          gap(20),
-          Text('Hier ist noch Platz. Füge neue Vorräte hinzu.', style: muted),
-        ],
-        gap(84),
-      ],
-    ];
-  }
-
   List<PantryRecipeMatch> pantryRecipeMatches() {
     final result = const PantryRecipeMatcher().match(
       recipes: eligibleRecipes,
@@ -510,7 +166,10 @@ extension _PantryViews on _PlanningPageState {
   }
 
   Future<void> addMissingIngredients(PantryRecipeMatch match) async {
-    if (saving || loading || readOnlyShared || accountLoading ||
+    if (saving ||
+        loading ||
+        readOnlyShared ||
+        accountLoading ||
         (accountConnected && (!accountReady || accountError != null))) {
       return;
     }
@@ -524,7 +183,10 @@ extension _PantryViews on _PlanningPageState {
       if (!requiredMissing.isFinite || requiredMissing <= 0) continue;
 
       var alreadyListed = 0.0;
-      for (final item in buildShoppingList(plan.values, additionalItems: extra)) {
+      for (final item in buildShoppingList(
+        plan.values,
+        additionalItems: [...extra, ...menuShoppingItems],
+      )) {
         if (item.ingredientId != missing.ingredient.ingredientId) continue;
         if (item.unit == canonicalQuantityUnit(missing.unit)) {
           alreadyListed += item.quantity;
@@ -537,9 +199,11 @@ extension _PantryViews on _PlanningPageState {
       if (toAdd <= 0) continue;
 
       changed = true;
-      final existingIndex = extra.indexWhere((item) =>
-          item.ingredientId == missing.ingredient.ingredientId &&
-          item.unit == canonicalQuantityUnit(missing.unit));
+      final existingIndex = extra.indexWhere(
+        (item) =>
+            item.ingredientId == missing.ingredient.ingredientId &&
+            item.unit == canonicalQuantityUnit(missing.unit),
+      );
       if (existingIndex >= 0) {
         final existing = extra[existingIndex];
         extra[existingIndex] = IngredientAmount(
@@ -560,14 +224,22 @@ extension _PantryViews on _PlanningPageState {
       }
     }
     if (changed) {
-      final after = buildShoppingList(plan.values, additionalItems: extra);
+      final after = buildShoppingList(
+        plan.values,
+        additionalItems: [...extra, ...menuShoppingItems],
+      );
       final nextChecked = retainCheckedQuantities(before, after, checked);
-      if ((nextChecked.length != checked.length || !nextChecked.containsAll(checked)) &&
+      if ((nextChecked.length != checked.length ||
+              !nextChecked.containsAll(checked)) &&
           !await persist(Map<int, PlannedMeal>.from(plan), nextChecked)) {
         return;
       }
       if (!mounted) return;
-      update(() => pantryShoppingItems..clear()..addAll(extra));
+      update(
+        () => pantryShoppingItems
+          ..clear()
+          ..addAll(extra),
+      );
       savePreferences();
     }
     ScaffoldMessenger.of(context).showSnackBar(
@@ -575,199 +247,12 @@ extension _PantryViews on _PlanningPageState {
         content: Text(
           match.missingCount == 0
               ? 'Dieses Rezept ist bereits vollständig.'
-              : changed ? 'Fehlmengen wurden zum Korb hinzugefügt.'
+              : changed
+              ? 'Fehlmengen wurden zum Korb hinzugefügt.'
               : 'Die Fehlmengen stehen bereits auf deiner Einkaufsliste.',
         ),
       ),
     );
-  }
-
-  List<Widget> pantryRecipeSuggestionsView() {
-    final matches = pantryRecipeMatches();
-    return [
-      proposalBack('Zurück zum Vorrat', () => update(() => pantryPage = 0)),
-      gap(14),
-      title('Was kann ich kochen?'),
-      gap(8),
-      Text(
-        pantry.isEmpty
-            ? 'Dein Vorrat ist leer.'
-            : 'Vorschläge aus deinem Vorrat für $pantrySuggestionPortions Personen.',
-        style: muted,
-      ),
-      if (pantry.isEmpty) ...[
-        gap(18),
-        surveyCard(
-          'Noch keine Zutaten erfasst',
-          'Füge Lebensmittel hinzu, um passende Rezepte zu berechnen.',
-          color: AppColors.cream,
-        ),
-        gap(12),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: addPantryItem,
-            icon: const Icon(Icons.add),
-            label: const Text('Lebensmittel hinzufügen'),
-          ),
-        ),
-      ] else ...[
-        gap(16),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '$pantrySuggestionPortions Personen',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-            IconButton(
-              tooltip: 'Weniger Portionen',
-              onPressed: pantrySuggestionPortions > 1
-                  ? () => update(() => pantrySuggestionPortions--)
-                  : null,
-              icon: const Icon(Icons.remove),
-            ),
-            IconButton(
-              tooltip: 'Mehr Portionen',
-              onPressed: pantrySuggestionPortions < 30
-                  ? () => update(() => pantrySuggestionPortions++)
-                  : null,
-              icon: const Icon(Icons.add),
-            ),
-          ],
-        ),
-        gap(10),
-        Wrap(
-          spacing: 6,
-          runSpacing: 8,
-          children: [
-            for (final entry in const [
-              (0, 'Alle Vorschläge'),
-              (1, 'Sofort kochbar'),
-              (2, 'Maximal 2 Zutaten fehlen'),
-            ])
-              FilterChip(
-                label: Text(entry.$2),
-                selected: pantrySuggestionFilter == entry.$1,
-                onSelected: (_) =>
-                    update(() => pantrySuggestionFilter = entry.$1),
-              ),
-          ],
-        ),
-        gap(8),
-        DropdownButtonFormField<int>(
-          initialValue: pantrySuggestionMaxMinutes,
-          decoration: const InputDecoration(
-            labelText: 'Maximale Zubereitungszeit',
-          ),
-          items: const [
-            DropdownMenuItem(value: 0, child: Text('Alle Zeiten')),
-            DropdownMenuItem(value: 15, child: Text('Bis 15 Minuten')),
-            DropdownMenuItem(value: 30, child: Text('Bis 30 Minuten')),
-            DropdownMenuItem(value: 45, child: Text('Bis 45 Minuten')),
-            DropdownMenuItem(value: 60, child: Text('Bis 60 Minuten')),
-          ],
-          onChanged: (value) =>
-              update(() => pantrySuggestionMaxMinutes = value ?? 0),
-        ),
-        gap(16),
-        if (matches.isEmpty)
-          surveyCard(
-            'Keine passenden Rezepte',
-            'Passe die Filter an oder ergänze weitere Vorräte.',
-            color: AppColors.cream,
-          ),
-        for (final match in matches)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                detailServings = pantrySuggestionPortions;
-                details(match.recipe);
-                pantryPage = 0;
-              },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
-                    ),
-                    child: recipePhoto(match.recipe, height: 180),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                match.recipe.name,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ),
-                            if (match.immediatelyCookable)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.softGreen,
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: const Text(
-                                  'Sofort kochbar',
-                                  style: TextStyle(
-                                    color: AppColors.sage,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        gap(8),
-                        Text(
-                          '${match.recipe.minutes} Minuten · ${match.percentage} % Zutaten vorhanden',
-                          style: muted,
-                        ),
-                        gap(4),
-                        Text(
-                          match.missingCount == 0
-                              ? 'Alle Zutaten vorhanden'
-                              : '${match.missingCount} ${match.missingCount == 1 ? 'Zutat fehlt' : 'Zutaten fehlen'}',
-                          style: TextStyle(
-                            color: match.missingCount == 0
-                                ? AppColors.sage
-                                : AppColors.terracotta,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (match.missingCount > 0) ...[
-                          gap(12),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              onPressed: () => addMissingIngredients(match),
-                              child: const Text(
-                                'Fehlende Zutaten zur Einkaufsliste',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    ];
   }
 
   Future<void> editPantryProduct({
@@ -775,6 +260,7 @@ extension _PantryViews on _PlanningPageState {
     bool receipt = false,
     Map<String, dynamic>? initial,
   }) async {
+    if (!receipt && pantryActionsBlocked) return;
     var name = (item ?? initial)?['name'] as String? ?? '';
     var ingredientId = (item ?? initial)?['ingredientId'] as String?;
     final ingredientOptions = {...planningIngredientOptions};
@@ -852,15 +338,14 @@ extension _PantryViews on _PlanningPageState {
                     isExpanded: true,
                     initialValue: location,
                     decoration: const InputDecoration(labelText: 'Lagerort'),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'Kühlschrank',
-                        child: Text('Kühlschrank'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Trocken',
-                        child: Text('Trocken'),
-                      ),
+                    items: [
+                      for (final value in <String>{
+                        'Kühlschrank',
+                        'Gefrierfach',
+                        'Trocken',
+                        location,
+                      })
+                        DropdownMenuItem(value: value, child: Text(value)),
                     ],
                     onChanged: (v) => location = v ?? location,
                   ),
@@ -917,6 +402,7 @@ extension _PantryViews on _PlanningPageState {
       ),
     );
     if (!mounted || result == null) return;
+    if (!receipt && pantryActionsBlocked) return;
     update(() {
       if (result == 'delete') {
         (receipt ? receiptDraft : pantry).remove(item);
@@ -938,6 +424,7 @@ extension _PantryViews on _PlanningPageState {
   void startReceiptDemo() => update(() {
     pantryPage = 1;
     receiptIsDemo = true;
+    receiptRecordExpense = false;
     receiptSource = 'Beispiel-Bon';
     receiptFingerprint = null;
     receiptResolved = false;
@@ -977,6 +464,7 @@ extension _PantryViews on _PlanningPageState {
       receiptDraft.where((item) => item['selected'] != false).toList();
   bool get receiptCanImport =>
       selectedReceiptItems.isNotEmpty &&
+      (!receiptRecordExpense || validReceiptExpense != null) &&
       (receiptIsDemo
           ? receiptResolved || !receiptDraft.any((p) => p['uncertain'] == true)
           : receiptResolved);
@@ -1059,6 +547,7 @@ extension _PantryViews on _PlanningPageState {
         ),
       ),
     gap(12),
+    if (!receiptIsDemo) ...[receiptBudgetReview(), gap(12)],
     CheckboxListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(
@@ -1092,6 +581,19 @@ extension _PantryViews on _PlanningPageState {
     }
     final count = selectedReceiptItems.length;
     update(() {
+      if (receiptRecordExpense &&
+          !receiptIsDemo &&
+          receiptFingerprint != null) {
+        receiptExpenses.putIfAbsent(
+          receiptFingerprint!,
+          () => {
+            'id': receiptFingerprint!,
+            'week': dateKey(receiptExpenseWeek ?? week),
+            'amountCents': validReceiptExpense!,
+            'source': receiptSource,
+          },
+        );
+      }
       for (final raw in selectedReceiptItems) {
         final item = Map<String, dynamic>.from(raw)
           ..removeWhere(
@@ -1273,6 +775,7 @@ extension _PantryViews on _PlanningPageState {
   }
 
   Widget pantryActionBar() {
+    if (pantryPage == 6) return pantryListDock();
     if (pantryPage >= 3) return preparedActionBar();
     final receipt = pantryPage == 1;
     final recipe = selectedLeftover;

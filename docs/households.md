@@ -63,9 +63,12 @@ aufrufbar; stattdessen den Code in einer dort erreichbaren App eingeben.
 
 ## Synchronisierung und Grenzen
 
-Jeder Start lädt den Cloudstand. Die Aktualisieren-Schaltfläche unter Haushalt
-beim Planungsbereich lädt ihn
-auch während der Nutzung; es gibt noch kein Echtzeit-Abonnement.
+Jeder Start lädt den Cloudstand. Zusätzlich gleichen Realtime-Ereignisse und
+regelmäßige Nachprüfungen gemeinsame Daten automatisch ab. Änderungen an
+unterschiedlichen Tagen und unabhängigen Haushaltsdaten werden bei einem
+Versionskonflikt zusammengeführt; Konflikte am selben Tag bleiben zur Auswahl.
+Details, Benachrichtigungen und erforderliche Migration:
+[Live-Abgleich und Rezeptmeldungen](household-live.md).
 Änderungen werden nacheinander gespeichert und als laufend, gespeichert oder
 fehlgeschlagen angezeigt. Kontodokument, Haushaltsdokument und gemeinsamer
 Wochenplan besitzen Versionsnummern. Veraltete Schreibzugriffe werden mit

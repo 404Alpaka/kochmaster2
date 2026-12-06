@@ -1,3 +1,5 @@
+import 'scroll_helpers.dart';
+
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -64,20 +66,11 @@ void main() {
       WeeklyPlan(meals: {0: PlannedMeal(recipes.last, 4)}),
     );
     await open(tester, store);
-    expect(find.text('Diese Woche'), findsOneWidget);
+    expect(find.byKey(const ValueKey('week-range')), findsOneWidget);
     await tester.tap(find.byTooltip('Nächste Woche'));
     await tester.pumpAndSettle();
-    expect(find.text('Nächste Woche'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('increase-0')),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('increase-0')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('increase-0')));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('week-range')), findsOneWidget);
+    await adjustPlannedServings(tester, 0, 1);
     expect(
       WeeklyPlan.fromJson(
         store.rows[dateKey(next)]!,
@@ -108,11 +101,11 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Diese Woche'), findsOneWidget);
+    expect(find.byKey(const ValueKey('week-range')), findsOneWidget);
     await tester.tap(find.byTooltip('Nächste Woche'));
     await tester.pumpAndSettle();
     expect(find.text(recipes.last.name), findsWidgets);
-    await tester.tap(find.text('Woche auswählen'));
+    await tester.tap(find.byTooltip('Woche auswählen'));
     await tester.pumpAndSettle();
     expect(find.byType(DatePickerDialog), findsOneWidget);
     await tester.tap(find.text('Abbrechen'));
@@ -131,35 +124,35 @@ void main() {
       WeeklyPlan(meals: {0: PlannedMeal(recipes.last, 3)}),
     );
     await open(tester, store);
-    await tester.tap(find.text('Woche auswählen'));
+    await tester.tap(find.byTooltip('Woche auswählen'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '01/11/2027');
     await tester.tap(find.text('Woche öffnen'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('11.1.2027 – 17.1.2027'), findsOneWidget);
+    expect(find.textContaining('11. Jan. – 17. Jan. 2027'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Wochenplan bearbeiten'),
+      find.byTooltip('Wochenplan bearbeiten'),
       150,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Wochenplan bearbeiten'));
+    await tester.tap(find.byTooltip('Wochenplan bearbeiten'));
     await tester.pumpAndSettle();
-    expect(find.text('Woche auswählen'), findsOneWidget);
+    expect(find.byTooltip('Woche auswählen'), findsOneWidget);
     await tester.tap(find.byTooltip('Nächste Woche'));
     await tester.pumpAndSettle();
     expect(find.text('Woche wechseln?'), findsOneWidget);
     await tester.tap(find.text('Hier bleiben'));
     await tester.pumpAndSettle();
-    expect(find.text('Wochenplan bestätigen'), findsOneWidget);
+    expect(find.text('Wochenplan übernehmen'), findsOneWidget);
     await tester.tap(find.byTooltip('Nächste Woche'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Woche wechseln'));
     await tester.pumpAndSettle();
     expect(find.text('Wochenplan erstellen'), findsOneWidget);
-    expect(find.textContaining('18.1.2027 – 24.1.2027'), findsWidgets);
+    expect(find.textContaining('18. Jan. – 24. Jan. 2027'), findsWidgets);
     expect(store.rows[dateKey(target)], isNotNull);
     expect(store.rows[dateKey(DateTime(2027, 1, 18))], isNull);
     expect(tester.takeException(), isNull);
@@ -193,7 +186,7 @@ void main() {
     expect(find.text('Wochenplan erstellen'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('week-primary-action')));
     await tester.pumpAndSettle();
-    expect(find.text('Essenspräferenzen'), findsOneWidget);
+    expect(find.text('Dein erster Plan'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -208,7 +201,8 @@ void main() {
     );
     await tester.tap(find.text('Wochenplan erstellen'));
     await tester.pumpAndSettle();
-    expect(find.text('Essenspräferenzen'), findsOneWidget);
+    expect(find.text('Dein erster Plan'), findsOneWidget);
+    await reveal(tester, find.widgetWithText(ChoiceChip, 'Vegetarisch'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Vegetarisch'));
     await tester.pumpAndSettle();
     expect(
@@ -230,7 +224,7 @@ void main() {
       WeeklyPlan(meals: {today: PlannedMeal(recipes.first, 2)}),
     );
     await open(tester, store);
-    expect(find.text('Heute auf dem Teller'), findsOneWidget);
+    expect(find.textContaining('Heute ·'), findsOneWidget);
     expect(find.text('Jetzt kochen'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('week-primary-action')));
     await tester.pumpAndSettle();
@@ -300,7 +294,7 @@ void main() {
       expect(find.text('Kochvorgang fortsetzen'), findsOneWidget);
       expect(
         find.text(
-          'Schritt 2 von ${recipes.first.steps.length} · ${recipes.first.name}',
+          'Schritt 2 von ${recipes.first.steps.length}',
         ),
         findsOneWidget,
       );
@@ -400,7 +394,7 @@ void main() {
       -150,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.textContaining('auf dem Teller'), findsOneWidget);
+    expect(find.byKey(const ValueKey('week-meal-card')), findsOneWidget);
     await tester.ensureVisible(
       find.byKey(const ValueKey('week-primary-action')),
     );

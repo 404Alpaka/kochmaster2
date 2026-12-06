@@ -11,14 +11,7 @@ Iterable<IngredientAmount> _plannedIngredients(
 ) sync* {
   for (final meal in meals) {
     if (meal.preparedMealId != null) continue;
-    for (final item in meal.recipe.ingredients) {
-      yield IngredientAmount(
-        item.ingredientId,
-        item.name,
-        item.quantity * meal.servings / meal.recipe.servings,
-        item.unit,
-      );
-    }
+    yield* meal.shoppingIngredients;
   }
 }
 

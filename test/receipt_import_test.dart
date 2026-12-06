@@ -35,6 +35,8 @@ void main() {
         await account.settleAccount(tester);
         await tester.tap(find.text('Vorrat'));
         await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+        await tester.pumpAndSettle();
         await reveal(tester, find.text('Bontext einfügen'));
         await tester.tap(find.text('Bontext einfügen'));
         await tester.pumpAndSettle();
@@ -61,6 +63,10 @@ void main() {
         expect(stock.single['name'], 'JOGHURT');
         expect(stock.single['sourceReceiptIds'], hasLength(1));
         expect(data['importedReceiptIds'], hasLength(1));
+        final expenseLedger =
+            (shared ? backend.shared : data)['receiptExpenses'] as Map;
+        expect(expenseLedger, hasLength(1));
+        expect((expenseLedger.values.single as Map)['amountCents'], 129);
         expect(backend.documents[account.accountB], isNull);
         if (shared) {
           expect(data['pantry'], isEmpty);
@@ -85,6 +91,8 @@ void main() {
         ),
       );
       await tester.tap(find.text('Vorrat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Vorrat hinzufügen'));
       await tester.pumpAndSettle();
       await reveal(tester, find.text('Bontext einfügen'));
       await tester.tap(find.text('Bontext einfügen'));

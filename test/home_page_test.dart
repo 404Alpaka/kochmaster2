@@ -1,3 +1,4 @@
+import 'scroll_helpers.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -52,12 +53,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Hallo, Fabian!'), findsOneWidget);
-      expect(find.text('Wochenplan'), findsOneWidget);
-      expect(find.text('Kochen starten'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('Kochen starten')).dy,
-        greaterThan(tester.getBottomLeft(find.text('Wochenplan')).dy),
-      );
+      expect(find.text('Dein erster Wochenplan'), findsOneWidget);
+      expect(find.text('Kochen starten'), findsNothing);
+      expect(find.byKey(const ValueKey('home-browse-recipes')), findsOneWidget);
       expect(tester.takeException(), isNull);
       if (width == 390 && const bool.fromEnvironment('CAPTURE_DESIGN')) {
         await tester.runAsync(() async {
@@ -73,7 +71,7 @@ void main() {
       }
       expect(find.text('Haushalt'), findsNothing);
       expect(find.text('Hallo, Fabian!'), findsOneWidget);
-      await tester.tap(find.text('Wochenplan'));
+      await tester.tap(find.text('Plan'));
       await tester.pumpAndSettle();
       expect(find.text('Hallo, Fabian!'), findsNothing);
       await tester.tap(find.text('Start'));
@@ -84,7 +82,7 @@ void main() {
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Dein Rezept des Tages'),
+        find.text('Ideen für heute'),
         150,
         scrollable: find.byType(Scrollable).first,
       );
@@ -95,12 +93,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Jetzt kochen'), findsOneWidget);
       expect(find.text('Nicht mehr vorschlagen'), findsNothing);
-      expect(find.widgetWithText(TextButton, 'Ausblenden'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.byTooltip('Mehr Portionen'),
-        160,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await reveal(tester, find.text('Notizen & weitere Aktionen'));
+      expect(find.text('Notizen & weitere Aktionen'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Ausblenden'), findsNothing);
+      await reveal(tester, find.byTooltip('Mehr Portionen'), delta: -160);
       expect(find.byTooltip('Mehr Portionen'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

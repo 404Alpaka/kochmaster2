@@ -451,17 +451,10 @@ extension _RecipeDiscovery on _PlanningPageState {
         ),
       if (featured != null && recipeFilter == 0)
         recipeCard(featured, featured: true),
-      if (!searching) ...[
+      if (!searching && popular.isNotEmpty) ...[
         gap(26),
         section('Beliebte Rezepte'),
-        if (popular.isEmpty)
-          panel(
-            Text(
-              'Hier erscheinen Rezepte, die besonders häufig als Favorit gespeichert wurden. Es liegen noch keine Favoritenzahlen vor.',
-              style: muted,
-            ),
-          ),
-        if (popular.isNotEmpty) recipeGrid(popular.take(4).toList()),
+        recipeGrid(popular.take(4).toList()),
       ],
       if (recipeFilter != 0 && filtered.isNotEmpty || filtered.length > 1) ...[
         gap(20),

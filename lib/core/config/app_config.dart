@@ -1,6 +1,9 @@
 /// Public client configuration. Authorization is enforced by Supabase RLS.
 /// Override these values with --dart-define for another environment.
 abstract final class AppConfig {
+  static const publicAppUrl = String.fromEnvironment('PUBLIC_APP_URL');
+  static const householdPushEnabled = bool.fromEnvironment('HOUSEHOLD_PUSH_ENABLED');
+  static const nativeAuthRedirectUrl = 'mise://auth-callback/';
   static const useDemo = bool.fromEnvironment('USE_DEMO');
   static const url = String.fromEnvironment(
     'SUPABASE_URL',

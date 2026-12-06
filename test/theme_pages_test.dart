@@ -51,7 +51,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        for (final tab in ['Start', 'Rezepte', 'Plan', 'Vorrat', 'Korb']) {
+        for (final tab in ['Start', 'Rezepte', 'Plan', 'Vorrat', 'Einkauf']) {
           await tester.tap(find.text(tab).last);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: tab);

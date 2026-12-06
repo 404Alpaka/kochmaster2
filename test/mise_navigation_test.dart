@@ -22,8 +22,7 @@ void main() {
     await tester.tap(find.text('Vorrat'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await reveal(tester, find.text('Manuell hinzufügen'));
-    await tester.tap(find.text('Manuell hinzufügen'));
+    await tester.tap(find.byKey(const ValueKey('pantry-add-item')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.enterText(find.byType(TextFormField).at(0), 'Tomaten');
@@ -41,6 +40,13 @@ void main() {
     await reveal(tester, find.text('Essenspräferenzen'));
     await tester.tap(find.text('Essenspräferenzen'));
     await tester.pumpAndSettle();
+    final enableBudget = find.widgetWithText(
+      SwitchListTile,
+      'Budget festlegen',
+    );
+    await reveal(tester, enableBudget);
+    await tester.tap(enableBudget);
+    await tester.pumpAndSettle();
     final budget = find.byKey(const ValueKey('food-preferences-budget'));
     await reveal(tester, budget);
     await tester.enterText(budget, '90');
@@ -53,7 +59,7 @@ void main() {
     expect(tester.widget<TextFormField>(budget).controller!.text, '90,00');
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Korb'));
+    await tester.tap(find.text('Einkauf'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Dein Einkauf'), findsOneWidget);

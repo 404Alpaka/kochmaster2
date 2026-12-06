@@ -14,7 +14,7 @@ Recipe recipe(
   minutes: minutes,
   servings: 2,
   ingredients: const [IngredientAmount('spinach', 'Spinat', 100, 'g')],
-  steps: const [],
+  steps: const ['Spinat in der Pfanne garen.'],
   primarySide: side,
   verifiedAllergens: allergens,
   verifiedDiets: diets,
@@ -169,7 +169,7 @@ void main() {
       activeMinutes: 10,
       servings: 2,
       ingredients: const [IngredientAmount('a', 'A', 1, 'g')],
-      steps: const [],
+      steps: const ['Die Zutaten in der Pfanne garen.'],
     );
     expect(
       planner.eligible(
@@ -197,7 +197,7 @@ void main() {
       minutes: 20,
       servings: 2,
       ingredients: const [IngredientAmount('a', 'A', 1, 'g')],
-      steps: const [],
+      steps: const ['Die Zutaten in der Pfanne garen.'],
       flavors: const {'mild'},
     );
     final catalog = [for (var i = 0; i < 4; i++) flavored('$i')];

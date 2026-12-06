@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import 'household_live_stub.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:kochmaster/app/kochmaster_app.dart';
 import 'package:kochmaster/core/local_store.dart';
@@ -41,7 +44,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Montag'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Korb').last);
+      await tester.tap(find.text('Einkauf').last);
       await tester.pumpAndSettle();
       final noodles = find.widgetWithText(CheckboxListTile, 'Nudeln');
       await reveal(tester, noodles);
@@ -51,11 +54,12 @@ void main() {
       await _restartStore();
       await tester.pumpWidget(const KochmasterApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Korb').last);
+      await tester.tap(find.text('Einkauf').last);
       await tester.pumpAndSettle();
       await reveal(tester, noodles);
+      await reveal(tester, noodles);
       expect(tester.widget<CheckboxListTile>(noodles).value, isTrue);
-      expect(find.text('200.0 g'), findsOneWidget);
+      expect(find.text('200 g'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );
@@ -100,6 +104,7 @@ void main() {
                 isDemo: false,
                 client: client,
                 user: client.auth.currentUser,
+                liveSource: PassiveHouseholdLiveSource(),
                 store: store,
               ),
             ),
@@ -120,27 +125,33 @@ void main() {
         expect(find.textContaining('gespeicherter Stand'), findsOneWidget);
         await tester.tap(find.text('Plan').last);
         await tester.pumpAndSettle();
-        expect(find.text('Wochenplan bearbeiten'), findsNothing);
+        expect(find.byTooltip('Wochenplan bearbeiten'), findsOneWidget);
         await tester.tap(find.text('Vorrat').last);
         await tester.pumpAndSettle();
+        await reveal(
+          tester,
+          find.text(shared ? 'Haushaltsreis' : 'Privater Reis'),
+        );
         expect(
           find.text(shared ? 'Haushaltsreis' : 'Privater Reis'),
           findsOneWidget,
         );
-        await tester.tap(find.text('Korb').last);
+        await tester.tap(find.text('Einkauf').last);
         await tester.pumpAndSettle();
         final noodles = find.widgetWithText(CheckboxListTile, 'Nudeln');
         await reveal(tester, noodles);
         await tester.tap(noodles);
         await tester.pumpAndSettle();
+        await reveal(tester, noodles);
         expect(tester.widget<CheckboxListTile>(noodles).value, isTrue);
         expect(store.saveCalls, 0);
         expect(backend.writes, isEmpty);
         await tester.pumpWidget(const SizedBox());
         await _restartStore();
         await mount();
-        await tester.tap(find.text('Korb').last);
+        await tester.tap(find.text('Einkauf').last);
         await tester.pumpAndSettle();
+        await reveal(tester, noodles);
         await reveal(tester, noodles);
         expect(tester.widget<CheckboxListTile>(noodles).value, isTrue);
         final remote = WeeklyPlan(

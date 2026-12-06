@@ -1,5 +1,13 @@
 const _callbackFields = {'code', 'error', 'error_code', 'error_description'};
 
+bool isNativeAuthCallback(Uri uri) =>
+    uri.scheme == 'mise' &&
+    uri.host == 'auth-callback' &&
+    uri.userInfo.isEmpty &&
+    !uri.hasPort &&
+    (uri.path.isEmpty || uri.path == '/') &&
+    (uri.queryParametersAll['code']?.length ?? 0) <= 1;
+
 Map<String, String> _fragmentParameters(Uri uri) {
   try {
     return Uri.splitQueryString(uri.fragment);

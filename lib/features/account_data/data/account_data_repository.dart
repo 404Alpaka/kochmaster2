@@ -46,6 +46,9 @@ const sharedAccountKeys = {
   'shoppingCategories',
   'shoppingPackageSizes',
   'shoppingTransfers',
+  'recurringShoppingItems',
+  'recurringWeekLists',
+  'shoppingPurchaseLedger',
   'householdDinerRules',
   'recipeCostEstimates',
   'budgetCostClass',
@@ -58,6 +61,7 @@ const sharedAccountKeys = {
   'preferences',
   'survey',
   'weeklyExpenses',
+  'receiptExpenses',
   'weeklyReviews',
   'nextWeekHints',
   'cookingHistory',
@@ -65,7 +69,9 @@ const sharedAccountKeys = {
 };
 Map<String, dynamic> sharedAccountData(Map<String, dynamic> data) => {
   for (final key in sharedAccountKeys)
-    if (data.containsKey(key)) key: data[key],
+    if (data.containsKey(key) &&
+        !(key == 'receiptExpenses' && (data[key] as Map? ?? {}).isEmpty))
+      key: data[key],
 };
 Map<String, dynamic> privateAccountData(
   Map<String, dynamic> current,

@@ -17,7 +17,7 @@ class AppBottomNavigation extends StatelessWidget {
     (0, 'Rezepte', Icons.menu_book_outlined, Icons.menu_book_rounded),
     (1, 'Plan', Icons.calendar_month_outlined, Icons.calendar_month_rounded),
     (2, 'Vorrat', Icons.kitchen_outlined, Icons.kitchen_rounded),
-    (3, 'Korb', Icons.shopping_cart_outlined, Icons.shopping_cart_rounded),
+    (3, 'Einkauf', Icons.shopping_cart_outlined, Icons.shopping_cart_rounded),
   ];
 
   @override

@@ -8,6 +8,8 @@ import 'package:kochmaster/core/theme/app_theme.dart';
 import 'package:kochmaster/features/meal_planning/presentation/planning_page.dart';
 import 'package:kochmaster/features/recipes/data/demo_recipe_repository.dart';
 
+import 'scroll_helpers.dart';
+
 void main() {
   for (final width in [320.0, 390.0, 1280.0]) {
     testWidgets('Leerer und gefüllter Vorrat bei $width', (tester) async {
@@ -47,9 +49,12 @@ void main() {
       await tester.tap(find.text('Vorrat'));
       await tester.pumpAndSettle();
       expect(find.text('Dein Vorrat ist noch leer'), findsOneWidget);
-      expect(find.text('Kassenbon scannen'), findsOneWidget);
-      expect(find.text('Barcode scannen'), findsOneWidget);
-      expect(find.byTooltip('Vorrat hinzufügen'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('pantry-add-item')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.text('Bon scannen oder importieren'), findsOneWidget);
+      expect(find.byTooltip('Vorrat hinzufügen'), findsOneWidget);
       Future<void> snapshot(String state) async {
         if (!capture || width != 390) return;
         await tester.runAsync(() async {
@@ -88,8 +93,7 @@ void main() {
       await tester.tap(find.text('7 Produkte zum Vorrat hinzufügen'));
       await tester.pumpAndSettle();
       expect(find.text('Dein Vorrat ist noch leer'), findsNothing);
-      expect(find.text('3 Zutaten laufen bald ab'), findsOneWidget);
-      expect(find.text('BALD ABLAUFEND'), findsOneWidget);
+      expect(find.text('Bald verbrauchen'), findsOneWidget);
       expect(find.text('Babyspinat'), findsOneWidget);
       expect(find.text('Morgen'), findsOneWidget);
       expect(find.byTooltip('Vorrat hinzufügen'), findsOneWidget);
@@ -97,12 +101,16 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
       await snapshot('filled');
-      await tester.tap(find.text('Trocken'));
+      final dryFilter = find.widgetWithText(ChoiceChip, 'Trocken');
+      await reveal(tester, dryFilter);
+      await tester.tap(dryFilter);
       await tester.pumpAndSettle();
       expect(find.text('Basmatireis'), findsOneWidget);
       expect(find.text('Babyspinat'), findsNothing);
-      expect(find.text('BALD ABLAUFEND'), findsNothing);
-      await tester.tap(find.text('Gekocht'));
+      expect(find.text('Bald verbrauchen'), findsNothing);
+      final cookedFilter = find.widgetWithText(ChoiceChip, 'Gekocht');
+      await reveal(tester, cookedFilter);
+      await tester.tap(cookedFilter);
       await tester.pumpAndSettle();
       expect(
         find.text('Hier ist noch Platz. Füge neue Vorräte hinzu.'),

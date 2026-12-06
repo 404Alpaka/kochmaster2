@@ -47,9 +47,9 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Korb'));
+      await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
-      expect(find.text('Dein Korb ist noch leer'), findsOneWidget);
+      expect(find.text('Deine Einkaufsliste ist noch leer'), findsOneWidget);
       expect(find.text('Gesamt'), findsNothing);
       Future<void> snapshot(String state) async {
         if (!const bool.fromEnvironment('CAPTURE_DESIGN') || width != 390) {
@@ -68,11 +68,11 @@ void main() {
       }
 
       await snapshot('empty');
-      await reveal(tester, find.text('Zum Wochenplan'));
-      await tester.tap(find.text('Zum Wochenplan'));
+      await reveal(tester, find.text('Wochenplan erstellen'));
+      await tester.tap(find.text('Wochenplan erstellen'));
       await tester.pumpAndSettle();
       expect(find.text('Deine Woche'), findsOneWidget);
-      await tester.tap(find.text('Korb'));
+      await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
       await reveal(tester, find.text('Beispiel-Vergleich ansehen'));
       await tester.tap(find.text('Beispiel-Vergleich ansehen'));
@@ -114,13 +114,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Korb'));
+    await tester.tap(find.text('Einkauf'));
     await tester.pumpAndSettle();
-    expect(find.text('Dein Korb ist noch leer'), findsNothing);
-    expect(find.text('Deine Einkaufsliste'), findsOneWidget);
+    expect(find.text('Deine Einkaufsliste ist noch leer'), findsNothing);
+    expect(find.text('Dein Einkauf'), findsOneWidget);
     expect(find.text('Supermarktvergleich'), findsNothing);
     expect(find.text('Preis offen'), findsNothing);
-    final item = find.byType(CheckboxListTile).first;
+    final item = find.widgetWithText(CheckboxListTile, recipe.ingredients.first.name);
     await reveal(tester, item);
     await tester.tap(item);
     await tester.pumpAndSettle();
@@ -133,13 +133,14 @@ void main() {
     expect(find.byType(CheckboxListTile), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Deine Einkaufsliste'), findsOneWidget);
+    expect(find.text('Dein Einkauf'), findsOneWidget);
+    await reveal(tester, item);
     await reveal(tester, item);
     expect(tester.widget<CheckboxListTile>(item).value, isTrue);
     expect(store.saveCalls, 1);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Dein Alltag. Gut geplant.'), findsOneWidget);
+    expect(find.text('mise.'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

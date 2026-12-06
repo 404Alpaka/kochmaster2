@@ -9,6 +9,12 @@ Logout. Die Supabase-E-Mail-Bestätigung bleibt aktiv. Nach Bestätigung kann ma
 sich in der App anmelden. Passwörter werden nur an Supabase Auth übermittelt,
 nicht in unseren Tabellen oder im Browserspeicher abgelegt.
 
+Im Gastprofil steht „Anmelden oder registrieren“ als erste Karte über den
+Gastinformationen und den Planungseinstellungen. Der Einstieg ist auch auf
+schmalen Ansichten mit großer Schrift ohne Scrollen erreichbar. Angemeldete
+Personen sehen dort ihre Kontoinformationen; die Einstellungen sind nach
+Planung, persönlichen Einstellungen, Konto und Datenschutz gebündelt.
+
 ## Registrierung und Kundennummer
 
 Die Registrierung verlangt Vorname, Nachname, E-Mail-Adresse, Passwort und

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/admin_recipe_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import 'recipe_editor_page.dart';
+import '../domain/recipe_quality.dart';
+import 'recipe_quality_panel.dart';
 import 'recipe_image.dart';
 
 class AdminRecipesPage extends StatefulWidget {
@@ -97,6 +99,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
 
   Widget recipeCard(AdminRecipe entry) {
     final recipe = entry.recipe;
+    final quality = inspectRecipeQuality(recipe);
     final label = entry.deleted
         ? 'Im Papierkorb'
         : entry.published
@@ -208,6 +211,26 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
                   ],
                 ),
                 const SizedBox(height: 18),
+                if (quality.issues.isNotEmpty)
+                  TextButton.icon(
+                    icon: const Icon(Icons.fact_check_outlined, size: 18),
+                    label: Text('${quality.issues.length} Prüfhinweise'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: Text(recipe.name),
+                        content: SingleChildScrollView(
+                          child: RecipeQualityPanel(report: quality),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Schließen'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 Row(
                   children: [
                     Expanded(

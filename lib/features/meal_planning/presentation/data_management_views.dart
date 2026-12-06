@@ -149,12 +149,43 @@ extension _DataManagementViews on _PlanningPageState {
       preferencesKey,
       'mise-pending-household-invite',
     ]);
+    draftStorageReady = false;
+    await LocalStore.instance.removePrefix(
+      'mise-draft:${Uri.encodeComponent(widget.client?.rest.url ?? (widget.isDemo ? 'demo' : 'local'))}:${widget.user?.id ?? 'guest'}:',
+    );
+    final handoff = readGuestPlanHandoff();
+    if (handoff != null) {
+      await removeSessionValues([guestPlanHandoffKey]);
+    }
+    pendingGuestPlan = null;
+    await LocalStore.instance.removePrefix(cookingAssistantPrefix);
+    await LocalStore.instance.removePrefix(menuDraftPrefix);
+    await LocalStore.instance.removePrefix(menuCookingPrefix);
+    await LocalStore.instance.removePrefix(menuLeftoverAccountPrefix);
+    if (accountConnected) {
+      await LocalStore.instance.removePrefix(pendingHouseholdWrites.prefix);
+    }
+    if (accountConnected) {
+      await LocalStore.instance.write(householdDeviceNoticeKey, null);
+    }
+    final reminderPrefix =
+        '${Uri.encodeComponent(widget.client?.rest.url ?? 'local')}:${widget.user?.id ?? 'guest'}:';
+    await LocalStore.instance.removePrefix(
+      'mise-pantry-reminders:$reminderPrefix',
+    );
+    await LocalStore.instance.removePrefix(
+      'mise-pantry-notice:$reminderPrefix',
+    );
+    await PantryReminders.sync(reminderScope, const [], false);
     await offlineCache.clear();
   }
 
   void resetVisiblePersonalData() {
     update(() {
       applyPreferences(copyAccountData(defaultAccountData));
+      sharedMenuEvents.clear();
+      sharedMenusReady = false;
+      sharedMenuError = null;
       localWeekCache.clear();
       plan.clear();
       checked.clear();
@@ -200,12 +231,39 @@ extension _DataManagementViews on _PlanningPageState {
                   dateKey(week): WeeklyPlan(
                     meals: Map<int, PlannedMeal>.from(plan),
                     checked: Set<(String, String)>.from(checked),
+                    checkedMenuAmounts: menuCheckedAmounts,
                   ),
                 }.entries)
                   {'week_start': entry.key, ...entry.value.toJson()},
               ],
             };
       if (!mounted) return;
+      data['local_cooking_assistant'] = cookingAssistantExport();
+      data['local_menu_drafts'] = menuDraftExport();
+      data['local_menu_cooking'] = menuCookingExport();
+      data['local_menu_leftover_drafts'] = {
+        for (final key in LocalStore.instance.keys.where(
+          (k) => k.startsWith(menuLeftoverAccountPrefix),
+        ))
+          key.substring(menuLeftoverAccountPrefix.length): LocalStore.instance
+              .read(key),
+      };
+      if (accountConnected && menuRepository != null) {
+        final sharedMenus = <Map<String, dynamic>>[];
+        for (final household in connectedHouseholds) {
+          try {
+            for (final menu in await menuRepository!.load(household.id)) {
+              sharedMenus.add({
+                'household_id': household.id,
+                'menu': menu.toJson(),
+              });
+            }
+          } on PostgrestException catch (error) {
+            if (!['42P01', 'PGRST205'].contains(error.code)) rethrow;
+          }
+        }
+        data['household_menu_events'] = sharedMenus;
+      }
       await widget.dataExporter.save(data, origin);
     });
   }
@@ -218,7 +276,7 @@ extension _DataManagementViews on _PlanningPageState {
         title: 'Lokale App-Daten entfernen?',
         description: accountConnected
             ? 'Die lokale Kopie deiner Daten und dein Kochfortschritt werden auf diesem Gerät entfernt. Du wirst hier abgemeldet. Deine Cloud-Daten und sämtliche Haushaltsdaten bleiben erhalten. Beim nächsten Anmelden werden deine Cloud-Daten wieder geladen.'
-            : 'Deine Gastdaten, Favoriten, eigenen Rezepte, Vorräte, Wochenpläne und der Kochfortschritt werden auf diesem Gerät entfernt. Exportiere sie vorher, wenn du sie behalten möchtest.',
+            : 'Deine Gastdaten, Favoriten, eigenen Rezepte, Menüs, Vorräte, Wochenpläne und der Kochfortschritt werden auf diesem Gerät entfernt. Exportiere sie vorher, wenn du sie behalten möchtest.',
         button: 'Vom Gerät entfernen',
       ),
     );
@@ -242,7 +300,7 @@ extension _DataManagementViews on _PlanningPageState {
       context: context,
       builder: (_) => const _DataActionConfirmation(
         title: 'Persönliche Cloud-Daten zurücksetzen?',
-        description: 'Deine persönlichen Favoriten, eigenen Rezepte, Vorräte, Einstellungen, Rückblicke und alle privaten Wochenpläne werden auf allen Geräten zurückgesetzt. Dein Konto, dein Kontoprofil und gemeinsame Haushaltsdaten bleiben erhalten. Diese Aktion lässt sich nicht rückgängig machen. Exportiere deine Daten bei Bedarf vorher.',
+        description: 'Deine persönlichen Favoriten, eigenen Rezepte, Menüs, Vorräte, Einstellungen, Rückblicke und alle privaten Wochenpläne werden auf allen Geräten zurückgesetzt. Dein Konto, dein Kontoprofil und gemeinsame Haushaltsdaten bleiben erhalten. Diese Aktion lässt sich nicht rückgängig machen. Exportiere deine Daten bei Bedarf vorher.',
         phrase: 'ZURÜCKSETZEN',
         button: 'Cloud-Daten zurücksetzen',
       ),
@@ -266,7 +324,7 @@ extension _DataManagementViews on _PlanningPageState {
       context: context,
       builder: (_) => const _DataActionConfirmation(
         title: 'Konto endgültig löschen?',
-        description: 'Dein Konto, dein Kontoprofil und alle persönlichen Cloud-Daten einschließlich deiner privaten Wochenpläne werden unwiderruflich gelöscht. Du verlässt deine gemeinsamen Haushalte; deren Daten bleiben für die anderen Mitglieder bestehen. Haushalte, in denen nur du Mitglied bist, werden ebenfalls gelöscht. Bestätige die Löschung mit deinem aktuellen Passwort.',
+        description: 'Dein Konto, dein Kontoprofil und alle persönlichen Cloud-Daten einschließlich deiner Menüs und privaten Wochenpläne werden unwiderruflich gelöscht. Du verlässt deine gemeinsamen Haushalte; deren Daten bleiben für die anderen Mitglieder bestehen. Haushalte, in denen nur du Mitglied bist, werden ebenfalls gelöscht. Bestätige die Löschung mit deinem aktuellen Passwort.',
         phrase: 'LÖSCHEN',
         passwordRequired: true,
         button: 'Konto endgültig löschen',

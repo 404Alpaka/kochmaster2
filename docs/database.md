@@ -47,6 +47,10 @@ in dieser Reihenfolge ausführen:
 | `202611190003_recipe_photo_uploads.sql` | Öffentlicher Rezeptbildspeicher mit Größen-/Formatgrenzen und Uploadrecht für Rezept-Admins |
 | `202611190004_more_recipe_categories.sql` | Zehn weitere Rezeptkategorien; vorhandene Zuordnungen und Schutz vor widersprüchlichen Ernährungskategorien bleiben erhalten |
 | `202611250001_account_data_management.sql` | Persönlicher Dateiexport, privates Zurücksetzen mit Versionsschutz und geschützte Kontolöschung; siehe [Datenverwaltung](data-management.md) |
+| `202612020001_everyday_features.sql` | Gemeinsame Einkaufsfelder, Übernahmeprotokoll, Rezeptwünsche und Stimmen mit RLS |
+| `202612040001_household_menu_events.sql` | Gemeinsame Menüs, Varianten und Aufgaben mit RLS und Versionsvergleich; siehe [Menüplanung](guest-menus.md) |
+| `202612050001_quick_swap_catalog.sql` | 16 schnelle Abendessen mit gemeinsamem Einkauf und drei gegen den geprüften Inhalt abgesicherte Ernährungsprüfungen; siehe [Tauschgerichte](quick-swap-catalog.md) |
+| `202612050002_household_live_notifications.sql` | Geschützte Postfächer für Rezeptänderungen, persönlicher Export und Realtime-Freigaben; siehe [Live-Abgleich](household-live.md) |
 
 Bei bestehenden Projekten zuerst prüfen, welche Migrationen bereits angewendet
 wurden. Die Dateien sind keine beliebig wiederholbaren Setup-Skripte.

@@ -40,8 +40,16 @@ void main() {
       if (const bool.fromEnvironment('CAPTURE_DESIGN')) {
         await tester.runAsync(() async {
           final context = tester.element(find.byType(Scaffold).first);
-          await precacheImage(const AssetImage('assets/images/pasta.jpg'), context);
-          if (context.mounted) await precacheImage(const AssetImage('assets/images/rice.jpg'), context);
+          await precacheImage(
+            const AssetImage('assets/images/pasta.jpg'),
+            context,
+          );
+          if (context.mounted) {
+            await precacheImage(
+              const AssetImage('assets/images/rice.jpg'),
+              context,
+            );
+          }
         });
         await tester.pumpAndSettle();
         await tester.runAsync(() async {
@@ -65,7 +73,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(details);
       await tester.pumpAndSettle();
-      expect(find.text('Entdecken'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Rezepte'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
       await reveal(tester, find.byTooltip('Mehr Portionen'));
       await tester.pumpAndSettle();
@@ -75,7 +83,7 @@ void main() {
       await reveal(tester, find.text('So kommt es auf den Tisch'));
       expect(find.text('So kommt es auf den Tisch'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      final add = find.text('Zum Wochenplan hinzufügen');
+      final add = find.widgetWithText(OutlinedButton, 'Einplanen');
       await reveal(tester, add);
       await tester.pumpAndSettle();
       await tester.tap(add);
@@ -84,8 +92,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Plan').last);
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('1 von 7 Tagen'));
-      expect(find.text('1 von 7 Tagen'), findsOneWidget);
+      await reveal(tester, find.text('1 von 7 Tagen geplant'));
+      expect(find.text('1 von 7 Tagen geplant'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -1,0 +1,5 @@
+[functions.recipe-import]
+verify_jwt = false
+
+[functions.household-push]
+verify_jwt = false

@@ -4,11 +4,13 @@ import '../../../core/local_store.dart';
 import '../../recipes/domain/recipe.dart';
 import '../../shopping/domain/build_shopping_list.dart';
 import 'weekly_plan_repository.dart';
+import '../../households/domain/household_merge.dart';
 
 class CachedWeek {
   CachedWeek(this.data);
   final Map<String, dynamic> data;
   bool get pending => data['pending'] == true;
+  bool get planEdits => data['plan_edits'] == true;
   WeeklyPlan get plan => WeeklyPlan.fromJson(
     Map<String, dynamic>.from(data['plan'] as Map),
     const [],
@@ -17,13 +19,15 @@ class CachedWeek {
 
   (WeeklyPlan, int) reconcile(
     WeeklyPlan remote,
-    List<IngredientAmount> currentExtras,
-  ) {
+    List<IngredientAmount> currentExtras, {
+    Map<(String, String), double> currentMenuAmounts = const {},
+  }) {
     final base = WeeklyPlan.fromJson(
       Map<String, dynamic>.from(data['base'] as Map),
       const [],
     );
     final local = plan;
+    if (planEdits) return (mergeHouseholdWeek(base, local, remote), 0);
     final extras = (data['extras'] as List? ?? [])
         .map(
           (value) => IngredientAmount(
@@ -41,7 +45,7 @@ class CachedWeek {
     );
     final localChecks = normalizeCheckedItems(
       local.meals.values,
-      local.checked,
+      local.checksForMenuAmounts(currentMenuAmounts),
       additionalItems: extras,
     );
     final touched = oldChecks
@@ -58,7 +62,7 @@ class CachedWeek {
     final safe = retainCheckedQuantities(before, after, touched);
     final merged = normalizeCheckedItems(
       remote.meals.values,
-      remote.checked,
+      remote.checksForMenuAmounts(currentMenuAmounts),
       additionalItems: currentExtras,
     );
     for (final key in safe) {
@@ -69,7 +73,11 @@ class CachedWeek {
       }
     }
     return (
-      WeeklyPlan(meals: remote.meals, checked: merged),
+      WeeklyPlan(
+        meals: remote.meals,
+        checked: merged,
+        checkedMenuAmounts: currentMenuAmounts,
+      ),
       touched.length - safe.length,
     );
   }
@@ -100,6 +108,19 @@ class OfflineCache {
   Map<String, dynamic>? readAccount() => _read('${prefix}account');
   Future<void> saveAccount(Map<String, dynamic> data) =>
       store.write('${prefix}account', jsonEncode(data), optimistic: false);
+  Map<String, dynamic>? readAccountEdit(String scope) =>
+      _read('${prefix}account-edit:${Uri.encodeComponent(scope)}');
+  Future<void> saveAccountEdit(String scope, Map<String, dynamic> edit) =>
+      store.write(
+        '${prefix}account-edit:${Uri.encodeComponent(scope)}',
+        jsonEncode(edit),
+        optimistic: false,
+      );
+  Future<void> clearAccountEdit(String scope) => store.write(
+    '${prefix}account-edit:${Uri.encodeComponent(scope)}',
+    null,
+    optimistic: false,
+  );
 
   CachedWeek? readWeek(DateTime week, String scope) {
     try {
@@ -119,6 +140,7 @@ class OfflineCache {
     String scope,
     WeeklyPlan plan, {
     bool pending = false,
+    bool planEdits = false,
     List<IngredientAmount> extras = const [],
   }) {
     final previous = pending ? readWeek(week, scope) : null;
@@ -128,6 +150,7 @@ class OfflineCache {
         'version': 1,
         'saved_at': DateTime.now().toUtc().toIso8601String(),
         'pending': pending,
+        'plan_edits': pending && (planEdits || previous?.planEdits == true),
         'plan': plan.toJson(),
         'base':
             previous?.data['base'] ?? previous?.data['plan'] ?? plan.toJson(),

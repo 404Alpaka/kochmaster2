@@ -28,8 +28,9 @@ void main() {
         );
         await tester.pumpAndSettle();
         Future<void> tap(Finder finder, {double delta = 150}) async {
-          if (finder.evaluate().isEmpty)
+          if (finder.evaluate().isEmpty) {
             await reveal(tester, finder, delta: delta);
+          }
           await tester.ensureVisible(finder);
           await tester.pumpAndSettle();
           await tester.tap(finder);
@@ -42,14 +43,14 @@ void main() {
         expect(find.byType(FoodPreferencesPage), findsOneWidget);
         await tap(find.widgetWithText(ChoiceChip, 'Vegetarisch'));
         await tap(find.widgetWithText(FilterChip, 'Erdnüsse'));
-        await tap(find.text('Präferenzen übernehmen'));
+        await tap(find.text('Vorschlag ansehen'));
         expect(find.textContaining('0 Abendessen'), findsOneWidget);
         expect(store.saveCalls, 0);
         await tap(find.text('Präferenzen ändern'), delta: -150);
-        await tap(find.widgetWithText(ChoiceChip, 'Ohne Einschränkung'));
+        await tap(find.widgetWithText(ChoiceChip, 'Alles'));
         await tap(find.widgetWithText(FilterChip, 'Erdnüsse'));
         await tap(find.text('Präferenzen übernehmen'));
-        expect(find.text('Deine Woche. Dein Mix.'), findsOneWidget);
+        expect(find.text('Dein Wochenvorschlag'), findsOneWidget);
         expect(
           find.text('Dein Budget gilt für die geplanten Abendessen.'),
           findsNothing,
@@ -58,17 +59,31 @@ void main() {
           find.text('Deine Vorgaben bleiben deine Vorgaben.'),
           findsNothing,
         );
-        await tap(find.text('Wochenplan bestätigen'));
+        await tap(find.text('Wochenplan übernehmen'));
         final key = dateKey(mondayOf(DateTime.now()));
-        expect(WeeklyPlan.fromJson(store.rows[key]!, recipes).meals.length, 2);
-        await tap(find.text('Wochenplan bearbeiten'));
-        await tap(find.byKey(const ValueKey('proposal-free-0')));
+        final expectedMeals = DateTime.now().weekday == 7 ? 1 : 2;
+        expect(
+          WeeklyPlan.fromJson(store.rows[key]!, recipes).meals.length,
+          expectedMeals,
+        );
+        await tap(find.byTooltip('Wochenplan bearbeiten'));
+        await tap(
+          find.byKey(ValueKey('proposal-free-${DateTime.now().weekday - 1}')),
+        );
         await tap(find.text('Bearbeiten abbrechen'), delta: -150);
-        expect(WeeklyPlan.fromJson(store.rows[key]!, recipes).meals.length, 2);
-        await tap(find.text('Wochenplan bearbeiten'));
-        await tap(find.byKey(const ValueKey('proposal-free-0')));
-        await tap(find.text('Wochenplan bestätigen'));
-        expect(WeeklyPlan.fromJson(store.rows[key]!, recipes).meals.length, 1);
+        expect(
+          WeeklyPlan.fromJson(store.rows[key]!, recipes).meals.length,
+          expectedMeals,
+        );
+        await tap(find.byTooltip('Wochenplan bearbeiten'));
+        await tap(
+          find.byKey(ValueKey('proposal-free-${DateTime.now().weekday - 1}')),
+        );
+        await tap(find.text('Wochenplan übernehmen'));
+        expect(
+          WeeklyPlan.fromJson(store.rows[key]!, recipes).meals.length,
+          expectedMeals - 1,
+        );
         await tester.pumpWidget(const SizedBox());
       },
     );

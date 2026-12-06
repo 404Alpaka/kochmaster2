@@ -6,6 +6,28 @@ const CACHE = `mise-shell-${VERSION}`;
 const base = new URL('./', self.location.href);
 const allowed = new Set(ASSETS.map(path => new URL(path, base).href));
 
+self.addEventListener('push', event => {
+  event.waitUntil((async () => {
+    let data = {};
+    try { data = event.data?.json() || {}; } catch (_) { /* Show a generic household update. */ }
+    await self.registration.showNotification(String(data.title || 'Neues aus deinem Haushalt').slice(0, 120), {
+      body: String(data.body || 'Öffne mise., um die Änderung anzusehen.').slice(0, 500),
+      tag: `mise-household-${String(data.id || 'update')}`,
+      icon: new URL('icons/Icon-192.png', base).href,
+      data: {url: base.href},
+    });
+  })());
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    for (const client of await self.clients.matchAll({type: 'window', includeUncontrolled: true})) {
+      if (new URL(client.url).origin === base.origin && new URL(client.url).pathname.startsWith(base.pathname)) return client.focus();
+    }
+    return self.clients.openWindow(base.href);
+  })());
+});
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     if (!ASSETS.length) return;

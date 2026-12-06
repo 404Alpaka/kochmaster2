@@ -109,13 +109,18 @@ void main() {
         ),
       );
       await _mount(tester, store, [mass, other]);
-      await tester.tap(find.text('Korb').last);
+      await tester.tap(find.text('Einkauf').last);
       await tester.pumpAndSettle();
       final flour = find.widgetWithText(CheckboxListTile, 'Mehl');
       await reveal(tester, flour);
+      await reveal(tester, flour);
       expect(tester.widget<CheckboxListTile>(flour).value, isTrue);
-      await reveal(tester, find.text('Einkaufsliste kopieren'), delta: -150);
-      await tester.tap(find.text('Einkaufsliste kopieren'));
+      await reveal(
+        tester,
+        find.byTooltip('Einkaufsliste kopieren'),
+        delta: -150,
+      );
+      await tester.tap(find.byTooltip('Einkaufsliste kopieren'));
       await tester.pumpAndSettle();
       expect(copied, contains('[x] Mehl · 500 g'));
       expect(copied, contains('[x] Milch · 500 ml'));
@@ -126,9 +131,7 @@ void main() {
       await reveal(tester, find.text('Di'));
       await tester.tap(find.text('Di'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const ValueKey('increase-1')));
-      await tester.tap(find.byKey(const ValueKey('increase-1')));
-      await tester.pumpAndSettle();
+      await adjustPlannedServings(tester, 1, 1);
       expect(
         WeeklyPlan.fromJson(store.rows[dateKey(_week)]!, [mass, other]).checked,
         {('flour', 'g'), ('milk', 'ml'), ('banana', 'Stück')},
@@ -136,9 +139,7 @@ void main() {
       await reveal(tester, find.text('Mo'), delta: -150);
       await tester.tap(find.text('Mo'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const ValueKey('increase-0')));
-      await tester.tap(find.byKey(const ValueKey('increase-0')));
-      await tester.pumpAndSettle();
+      await adjustPlannedServings(tester, 0, 1);
       expect(
         WeeklyPlan.fromJson(store.rows[dateKey(_week)]!, [mass, other]).checked,
         isEmpty,

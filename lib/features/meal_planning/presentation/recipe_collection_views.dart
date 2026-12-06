@@ -94,8 +94,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
               ),
               selected: collectionFilters.contains(filter),
               onSelected: (_) => update(() {
-                if (!collectionFilters.add(filter))
+                if (!collectionFilters.add(filter)) {
                   collectionFilters.remove(filter);
+                }
               }),
             ),
         ],
@@ -256,7 +257,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
     gap(14),
     title(
       importedPreview
-          ? 'Import prüfen.'
+          ? personalRecipeDraft['kind'] == 'assistant'
+                ? 'Rezeptidee prüfen.'
+                : 'Import prüfen.'
           : personalRecipeDraft['existing'] == true
           ? 'Rezept bearbeiten.'
           : 'Dein eigenes Rezept.',
@@ -264,7 +267,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
     gap(12),
     Text(
       importedPreview
-          ? 'Importvorschau · noch nicht gespeichert. Prüfe alle Angaben.'
+          ? personalRecipeDraft['kind'] == 'assistant'
+                ? 'Koch-Assistent · Entwurf noch nicht gespeichert. Prüfe alle Angaben.'
+                : 'Importvorschau · noch nicht gespeichert. Prüfe alle Angaben.'
           : 'Ein persönlicher Entwurf für deine Sammlung.',
       style: muted,
     ),
@@ -299,12 +304,14 @@ extension _RecipeCollectionViews on _PlanningPageState {
             onSelected: (selected) => update(() {
               final values = personalRecipeDraft['categories'] as List;
               if (selected) {
-                if (['meat', 'fish'].contains(entry.key))
+                if (['meat', 'fish'].contains(entry.key)) {
                   values.removeWhere(
                     (v) => ['vegetarian', 'vegan'].contains(v),
                   );
-                if (['vegetarian', 'vegan'].contains(entry.key))
+                }
+                if (['vegetarian', 'vegan'].contains(entry.key)) {
                   values.removeWhere((v) => ['meat', 'fish'].contains(v));
+                }
                 values.add(entry.key);
               } else {
                 values.remove(entry.key);
@@ -611,14 +618,36 @@ extension _RecipeCollectionViews on _PlanningPageState {
         labelText: 'Rezept-Link / Quelle (optional)',
       ),
       keyboardType: TextInputType.url,
-      onChanged: (v) => recipeImportSource = v,
+      onChanged: (v) {
+        if (recipeLoadedFrom != null && recipeLoadedFrom != v.trim()) {
+          update(() => recipeImportText = '');
+        }
+        recipeImportSource = v;
+        recipeLoadedFrom = null;
+      },
     ),
     gap(18),
     if (recipeImportLinkMode) ...[
       surveyCard(
-        'Link als Quelle erhalten',
-        'Automatisches Auslesen von Webseiten ist noch nicht angebunden. Füge den Rezepttext unten ein. Der Link bleibt bei deinem Import gespeichert.',
+        'Rezept automatisch übernehmen',
+        'Füge einen Rezept-Link ein. Zutaten und Schritte werden geladen und vor dem Speichern geprüft. Falls die Seite nicht unterstützt wird, kannst du den Text unten einfügen.',
         color: AppColors.cream,
+      ),
+      gap(18),
+      OutlinedButton.icon(
+        onPressed: recipeImportLoading ? null : loadRecipeLink,
+        icon: recipeImportLoading
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.link),
+        label: Text(
+          recipeImportLoading
+              ? 'Rezept wird geladen …'
+              : 'Rezept vom Link laden',
+        ),
       ),
       gap(18),
     ],
@@ -652,7 +681,48 @@ extension _RecipeCollectionViews on _PlanningPageState {
         style: TextStyle(color: Theme.of(context).colorScheme.error),
       ),
   ];
-  void previewRecipeImport() {
+  Future<void> loadRecipeLink() async {
+    if (recipeImportLoading) return;
+    final importer =
+        widget.recipeLinkImporter ??
+        (widget.client == null
+            ? null
+            : SupabaseRecipeLinkImporter(widget.client!));
+    if (importer == null) {
+      update(
+        () => personalRecipeError = 'Für den Linkimport bitte die Online-App öffnen. Rezepttext kannst du auch hier einfügen.',
+      );
+      return;
+    }
+    final source = recipeImportSource.trim();
+    update(() {
+      recipeImportLoading = true;
+      personalRecipeError = null;
+    });
+    try {
+      final text = await importer.load(source);
+      if (!mounted || source != recipeImportSource.trim()) return;
+      update(() {
+        recipeImportText = text;
+        recipeLoadedFrom = source;
+      });
+    } catch (error) {
+      if (mounted) {
+        update(
+          () => personalRecipeError = error is FormatException ? error.message : 'Die Rezeptseite konnte nicht geladen werden. Bitte erneut versuchen oder Rezepttext einfügen.',
+        );
+      }
+    } finally {
+      if (mounted) update(() => recipeImportLoading = false);
+    }
+  }
+
+  Future<void> previewRecipeImport() async {
+    if (recipeImportLoading) return;
+    if (recipeImportLinkMode && recipeImportText.trim().isEmpty) {
+      await loadRecipeLink();
+      if (!mounted) return;
+    }
     final text = recipeImportText.trim();
     if (text.isEmpty) {
       update(

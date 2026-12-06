@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'household_live_stub.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -124,6 +126,8 @@ class _DataBackend {
       if (path == 'user_week_plans' || path == 'household_week_plans') {
         return response(null);
       }
+      // Account exports also read the connected household menu catalogue.
+      if (path == 'household_menu_events') return response([]);
       if (path == 'export_my_account_data') {
         return response({
           'format': 'mise-account-export',
@@ -196,6 +200,7 @@ Future<void> _openProfile(
         isDemo: false,
         client: backend.client,
         user: backend.client.auth.currentUser,
+        liveSource: PassiveHouseholdLiveSource(),
         store: SupabaseWeeklyPlanRepository(backend.client, accountA),
         dataExporter: exporter ?? const AccountDataExporter(),
       ),

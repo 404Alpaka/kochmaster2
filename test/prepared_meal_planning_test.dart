@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'household_live_stub.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -230,6 +232,7 @@ Future<void> _openRestPlanning(
         isDemo: false,
         client: backend.client,
         user: backend.client.auth.currentUser,
+        liveSource: PassiveHouseholdLiveSource(),
         store: SupabaseWeeklyPlanRepository(backend.client, accountA),
       ),
     ),
@@ -440,12 +443,15 @@ void main() {
         'revision': 4,
       };
       backend.saveError = null;
+      final readsBeforeRetry = backend.weekReads
+          .where((read) => read == ('household_week_plans', dateKey(_nextWeek)))
+          .length;
       await _submit(tester);
       expect(
         backend.weekReads.where(
           (read) => read == ('household_week_plans', dateKey(_nextWeek)),
         ),
-        hasLength(2),
+        hasLength(readsBeforeRetry + 1),
       );
       final saved = WeeklyPlan.fromJson(
         backend.sharedWeeks[dateKey(_nextWeek)]!,

@@ -69,6 +69,10 @@ extension _MiseViews on _PlanningPageState {
   }
 
   bool get hasBottomAction =>
+      pantryOverviewActive ||
+      (realShoppingActive && !readOnlyPlanning) ||
+      (weekOverviewActive && plan.isNotEmpty) ||
+      (openedRecipe != null && cookingSession.page == 0) ||
       cookingSession.page > 0 ||
       (!readOnlyPlanning &&
           cookingSession.page == 0 &&
@@ -89,25 +93,8 @@ extension _MiseViews on _PlanningPageState {
   Widget miseScaffold() => Scaffold(
     floatingActionButton: recipeDiscoveryActive
         ? recipeDiscoveryControls()
-        : tab == 2 &&
-              pantryPage == 0 &&
-              cookingSession.page == 0 &&
-              !readOnlyPlanning &&
-              (pantry.isNotEmpty || preparedMeals.isNotEmpty)
-        ? FloatingActionButton(
-            tooltip: 'Vorrat hinzufügen',
-            elevation: 0,
-            highlightElevation: 0,
-            onPressed: showPantryCapture,
-            backgroundColor: AppColors.sage,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Icon(Icons.add),
-          )
         : null,
-    extendBody: !hasBottomAction,
+    extendBody: false,
     body: SafeArea(
       bottom: false,
       child: Center(
@@ -141,16 +128,38 @@ extension _MiseViews on _PlanningPageState {
               Expanded(
                 child: Builder(
                   builder: (contentContext) => ListView(
+                    controller: weekOverviewActive
+                        ? weekOverviewScrollController
+                        : null,
                     key: ValueKey(
                       'mise-page-$tab-${dateKey(week)}-${openedRecipe?.id ?? 'overview'}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage',
                     ),
                     padding: EdgeInsets.fromLTRB(
-                      22,
+                      weekOverviewActive ||
+                              realShoppingActive ||
+                              pantryOverviewActive ||
+                              tab == 5
+                          ? 16
+                          : 22,
                       recipeDiscoveryActive ? 10 : 18,
-                      22,
+                      weekOverviewActive ||
+                              realShoppingActive ||
+                              pantryOverviewActive ||
+                              tab == 5
+                          ? 16
+                          : 22,
                       28 + MediaQuery.paddingOf(contentContext).bottom,
                     ),
                     children: [
+                      if (accountConnected &&
+                          tab != 5 &&
+                          !weekOverviewActive &&
+                          !pantryOverviewActive &&
+                          !realShoppingActive)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: householdNoticesButton(),
+                        ),
                       if (cookingSession.page > 0) ...cookingFlow(),
                       if (cookingSession.page == 0) ...[
                         if (tab == 5) ...homeView(),
@@ -164,42 +173,30 @@ extension _MiseViews on _PlanningPageState {
                           ...sharedReadOnlyFlow(),
                         if (!readOnlyShared &&
                             cloudOffline &&
+                            !offlineEditsAvailable &&
                             tab >= 1 &&
                             tab <= 2)
                           ...offlinePlanningFlow(),
-                        if (!readOnlyPlanning && tab == 1) ...[
-                          weekPicker(),
-                          gap(16),
-                          if (nextWeekHints.containsKey(dateKey(week))) ...[
-                            surveyCard(
-                              'Deine Wünsche für diese Woche',
-                              nextWeekHints[dateKey(week)]!['note']
-                                      as String? ??
-                                  '',
-                              color: AppColors.softGreen,
-                            ),
-                            gap(14),
-                            if (nextWeekHints[dateKey(
-                                  week,
-                                )]!['checkPrepared'] ==
-                                true) ...[
-                              recipeAction(
-                                'Vorhandene Mahlzeiten prüfen →',
-                                false,
-                                openPreparedMeals,
-                              ),
-                              gap(14),
-                            ],
-                          ],
+                        if (!readOnlyPlanEdits && tab == 1) ...[
+                          if (!weekOverviewActive) ...[weekPicker(), gap(16)],
                           ...planningFlow(),
                         ],
-                        if (!readOnlyPlanning && tab == 2) ...pantryFlow(),
+                        if (tab == 2 &&
+                            (!readOnlyPlanning ||
+                                (offlineEditsAvailable &&
+                                    (pantryPage == 0 || pantryPage == 6))))
+                          ...pantryFlow(),
                         if (!readOnlyShared && tab == 3) ...shoppingFlow(),
                         if (tab == 4) ...householdFlow(),
                       ],
                       gap(24),
                       if (tab != 0 &&
                           tab != 5 &&
+                          !weekOverviewActive &&
+                          !(tab == 1 &&
+                              plan.isNotEmpty &&
+                              draft == null &&
+                              surveyStep == 0) &&
                           !(tab == 2 && pantryPage == 0) &&
                           !(tab == 3 &&
                               (shoppingPage == 0 || showingShoppingList)) &&
@@ -235,10 +232,23 @@ extension _MiseViews on _PlanningPageState {
         children: [
           if (cookingSession.page > 0) cookingActionBar(),
           if (cookingSession.page == 0) ...[
+            if (pantryOverviewActive) pantryListDock(),
+            if (realShoppingActive && !readOnlyPlanning) shoppingListDock(),
+            if (weekOverviewActive && plan.isNotEmpty)
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1100),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: weekShoppingShortcut(),
+                  ),
+                ),
+              ),
+            if (openedRecipe != null) recipeDetailActionBar(),
             if (tab == 0 && collectionPage > 0 && openedRecipe == null)
               recipeCollectionActionBar(),
-            if (!readOnlyPlanning && showPlanningAction) planningActionBar(),
-            if (!readOnlyPlanning && showProposalAction) proposalActionBar(),
+            if (!readOnlyPlanEdits && showPlanningAction) planningActionBar(),
+            if (!readOnlyPlanEdits && showProposalAction) proposalActionBar(),
             if (!readOnlyShared && tab == 3 && showShoppingAction)
               shoppingActionBar(),
             if (!readOnlyPlanning && tab == 2 && pantryPage != 0)
@@ -553,23 +563,6 @@ extension _MiseViews on _PlanningPageState {
     semanticLabel: 'Rezeptbild für ${recipe.name}',
   );
 
-  String _pantryMatchLabel(PantryIngredientMatch match) {
-    String amount(double value) => value
-        .toStringAsFixed(2)
-        .replaceFirst(RegExp(r'\.0+$'), '')
-        .replaceAll('.', ',');
-    final needed =
-        '${amount(match.requiredQuantity)} ${match.unit == 'piece' ? 'Stück' : match.unit}';
-    return switch (match.state) {
-      PantryIngredientState.full =>
-        '${match.ingredient.name}: ${needed} vorhanden',
-      PantryIngredientState.partial =>
-        '${match.ingredient.name}: ${amount(match.availableQuantity)} ${match.unit == 'piece' ? 'Stück' : match.unit} vorhanden, ${needed} benötigt',
-      PantryIngredientState.missing =>
-        '${match.ingredient.name}: ${needed} benötigt, nicht vorhanden',
-    };
-  }
-
   List<Widget> recipeDetail(Recipe recipe) {
     Widget action(
       String label,
@@ -607,195 +600,46 @@ extension _MiseViews on _PlanningPageState {
         ),
       ),
     );
-    final inStock = recipe.ingredients
-        .where(
-          (item) => pantry.any(
-            (p) =>
-                (p['name'] as String).toLowerCase() == item.name.toLowerCase(),
-          ),
-        )
-        .length;
     return [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: () => update(() => openedRecipe = null),
-          icon: const Icon(Icons.arrow_back, size: 17),
-          label: Text(collectionPage > 0 ? 'Meine Sammlung' : 'Entdecken'),
-        ),
+      Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => update(() => openedRecipe = null),
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: Text(collectionPage > 0 ? 'Meine Sammlung' : 'Rezepte'),
+              ),
+            ),
+          ),
+          recipeHeartButton(recipe),
+        ],
       ),
       gap(8),
       ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: recipePhoto(
           recipe,
-          height: recipeImageSource(recipe) == null ? 104 : 240,
+          height: recipeImageSource(recipe) == null ? 88 : 190,
         ),
       ),
-      gap(6),
-      if (recipeImageSource(recipe) != null)
+      if (recipeImageSource(recipe) != null) ...[
+        gap(4),
         Text(recipeImageCaption(recipe), style: muted.copyWith(fontSize: 10)),
+      ],
       gap(16),
-      Text(
-        inStock > 0 ? 'DEIN VORRAT KOCHT MIT' : 'FRISCH AUF DEINEN TELLER',
-        style: const TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: .7,
-          color: AppColors.sage,
-        ),
-      ),
-      gap(8),
       title(recipe.name),
-      gap(8),
+      gap(6),
       Text(
         '${recipe.minutes} Min. · ${recipe.ingredients.length} Zutaten',
         style: muted,
       ),
       gap(12),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: () => openCooking(recipe, portions: detailServings),
-          icon: const Icon(Icons.restaurant_outlined),
-          label: const Text('Jetzt kochen'),
-        ),
-      ),
-      gap(8),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          action(
-            rememberedRecipes.contains(recipe.id) ? 'Gemerkt' : 'Merken',
-            rememberedRecipes.contains(recipe.id)
-                ? Icons.bookmark
-                : Icons.bookmark_border,
-            () => toggleRecipePreference(rememberedRecipes, recipe),
-            selected: rememberedRecipes.contains(recipe.id),
-          ),
-          action(
-            'Favorit',
-            favoriteRecipes.contains(recipe.id)
-                ? Icons.favorite
-                : Icons.favorite_border,
-            () => toggleRecipePreference(favoriteRecipes, recipe),
-            selected: favoriteRecipes.contains(recipe.id),
-          ),
-          action(
-            'Einplanen',
-            Icons.calendar_month_outlined,
-            saving || loading || loadError != null
-                ? null
-                : () => addRecipe(recipe, portions: detailServings),
-          ),
-          action(
-            'Ausblenden',
-            Icons.visibility_off_outlined,
-            () => stopSuggestingRecipe(recipe),
-          ),
-        ],
-      ),
-      gap(12),
-      Text('Deine Bewertung', style: muted),
-      Wrap(
-        children: [
-          for (var stars = 1; stars <= 5; stars++)
-            IconButton(
-              tooltip: '$stars Sterne',
-              onPressed: cloudOffline
-                  ? null
-                  : () {
-                      update(() => recipeRatings[recipe.id] = stars);
-                      savePreferences();
-                    },
-              icon: Icon(
-                (recipeRatings[recipe.id] ?? 0) >= stars
-                    ? Icons.star
-                    : Icons.star_border,
-              ),
-            ),
-          if (recipeRatings.containsKey(recipe.id))
-            TextButton(
-              onPressed: cloudOffline
-                  ? null
-                  : () {
-                      update(() => recipeRatings.remove(recipe.id));
-                      savePreferences();
-                    },
-              child: const Text('Zurücksetzen'),
-            ),
-        ],
-      ),
-      TextFormField(
-        key: ValueKey('recipe-note-${recipe.id}'),
-        enabled: !cloudOffline,
-        initialValue: recipeNotes[recipe.id] ?? '',
-        decoration: const InputDecoration(labelText: 'Private Notiz'),
-        maxLines: 2,
-        onChanged: (value) {
-          recipeNotes[recipe.id] = value;
-          savePreferences();
-        },
-      ),
-      TextButton.icon(
-        onPressed: readOnlyPlanning ? null : () => editRecipeCost(recipe),
-        icon: const Icon(Icons.euro_outlined),
-        label: Text(
-          recipeCostEstimates.containsKey(recipe.id)
-              ? 'Eigene Kostenschätzung: ${euro(recipeCostEstimates[recipe.id]!)} pro Portion'
-              : 'Kosten pro Portion schätzen',
-        ),
-      ),
-      if (canManageRecipe(recipe))
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: () => recipeMenu(recipe),
-            icon: const Icon(Icons.admin_panel_settings_outlined),
-            label: const Text('Admin-Aktionen'),
-          ),
-        ),
-      if (personalRecipeRecord(recipe.id) != null) ...[
-        gap(12),
-        if ((personalRecipeRecord(recipe.id)!['source'] as String? ?? '')
-            .isNotEmpty)
-          SelectableText(
-            'Quelle: ${personalRecipeRecord(recipe.id)!['source']}',
-            style: muted,
-          ),
-        if ((personalRecipeRecord(recipe.id)!['notes'] as String? ?? '')
-            .isNotEmpty)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: const Text('Private Notizen'),
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SelectableText(
-                  personalRecipeRecord(recipe.id)!['notes'] as String,
-                  style: muted,
-                ),
-              ),
-            ],
-          ),
-      ],
-      if (personalRecipes.any((r) => (r['recipe'] as Map)['id'] == recipe.id))
-        TextButton(
-          onPressed: () => editPersonalRecipe(
-            personalRecipes.firstWhere(
-              (r) => (r['recipe'] as Map)['id'] == recipe.id,
-            ),
-          ),
-          child: const Text('Eigenes Rezept bearbeiten'),
-        ),
-      gap(20),
       Row(
         children: [
           Expanded(
-            child: Text(
-              'Zutaten',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            child: Text('Für', style: Theme.of(context).textTheme.titleLarge),
           ),
           IconButton(
             tooltip: 'Weniger Portionen',
@@ -818,119 +662,303 @@ extension _MiseViews on _PlanningPageState {
         ],
       ),
       gap(10),
-      panel(
-        Builder(
-          builder: (context) {
-            final match = const PantryRecipeMatcher()
-                .match(
-                  recipes: [recipe],
-                  pantry: pantry,
-                  portions: detailServings,
-                )
-                .single;
-            return Column(
-              children: [
-                for (final ingredientMatch in match.matches)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _pantryMatchLabel(ingredientMatch),
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          switch (ingredientMatch.state) {
-                            PantryIngredientState.full => '✅ Vollständig',
-                            PantryIngredientState.partial => '⚠️ Teilweise',
-                            PantryIngredientState.missing => '❌ Fehlt',
-                          },
-                          style: TextStyle(
-                            fontSize: 11,
-                            color:
-                                ingredientMatch.state ==
-                                    PantryIngredientState.full
-                                ? AppColors.sage
-                                : AppColors.terracotta,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (match.missingCount > 0) ...[
-                  gap(12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => addMissingIngredients(match),
-                      icon: const Icon(Icons.shopping_cart_outlined),
-                      label: const Text('Fehlende Zutaten zur Einkaufsliste'),
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
-        ),
+      SegmentedButton<bool>(
+        segments: const [
+          ButtonSegment(value: false, label: Text('Zutaten')),
+          ButtonSegment(value: true, label: Text('Zubereitung')),
+        ],
+        selected: {recipeShowPreparation},
+        onSelectionChanged: (value) =>
+            update(() => recipeShowPreparation = value.single),
       ),
-      gap(16),
-      panel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'So kommt es auf den Tisch',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            gap(12),
-            for (var i = 0; i < recipe.steps.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${i + 1}',
-                      style: const TextStyle(
-                        color: AppColors.terracotta,
-                        fontWeight: FontWeight.w700,
+      gap(14),
+      if (!recipeShowPreparation) ...[
+        OutlinedButton.icon(
+          key: const ValueKey('replace-recipe-ingredient'),
+          onPressed: () => replaceMealIngredient(recipe: recipe),
+          icon: const Icon(Icons.swap_horiz),
+          label: const Text('Zutat sinnvoll ersetzen'),
+        ),
+        gap(10),
+        panel(
+          Builder(
+            builder: (context) {
+              final match = const PantryRecipeMatcher()
+                  .match(
+                    recipes: [recipe],
+                    pantry: pantry,
+                    portions: detailServings,
+                  )
+                  .single;
+              return Column(
+                children: [
+                  for (final ingredientMatch in match.matches)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ingredientMatch.ingredient.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (ingredientMatch.availableQuantity > 0)
+                                  Text(
+                                    '${amountLabel(ingredientMatch.availableQuantity, ingredientMatch.unit)} vorhanden · ${amountLabel(ingredientMatch.missingQuantity, ingredientMatch.unit)} fehlen',
+                                    style: muted,
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            amountLabel(
+                              ingredientMatch.requiredQuantity,
+                              ingredientMatch.unit,
+                            ),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        renderRecipeStep(
-                          recipe,
-                          recipe.steps[i],
-                          portions: detailServings,
-                        ),
-                        style: muted,
+                  if (match.missingCount > 0) ...[
+                    gap(12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => addMissingIngredients(match),
+                        icon: const Icon(Icons.shopping_cart_outlined),
+                        label: const Text('Fehlende Zutaten zur Einkaufsliste'),
                       ),
                     ),
                   ],
+                ],
+              );
+            },
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => update(() => recipeShowPreparation = true),
+          icon: const Icon(Icons.chevron_right),
+          label: const Text('Zubereitung ansehen'),
+        ),
+      ] else ...[
+        panel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'So kommt es auf den Tisch',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              gap(12),
+              for (var i = 0; i < recipe.steps.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${i + 1}',
+                        style: const TextStyle(
+                          color: AppColors.terracotta,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          renderRecipeStep(
+                            recipe,
+                            recipe.steps[i],
+                            portions: detailServings,
+                          ),
+                          style: muted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+            ],
+          ),
+          color: AppColors.cream,
+        ),
+      ],
+      gap(16),
+      ExpansionTile(
+        title: const Text('Notizen & weitere Aktionen'),
+        tilePadding: EdgeInsets.zero,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              action(
+                rememberedRecipes.contains(recipe.id) ? 'Gemerkt' : 'Merken',
+                rememberedRecipes.contains(recipe.id)
+                    ? Icons.bookmark
+                    : Icons.bookmark_border,
+                () => toggleRecipePreference(rememberedRecipes, recipe),
+                selected: rememberedRecipes.contains(recipe.id),
+              ),
+              action(
+                'Favorit',
+                favoriteRecipes.contains(recipe.id)
+                    ? Icons.favorite
+                    : Icons.favorite_border,
+                () => toggleRecipePreference(favoriteRecipes, recipe),
+                selected: favoriteRecipes.contains(recipe.id),
+              ),
+              action(
+                'Einplanen',
+                Icons.calendar_month_outlined,
+                saving || loading || loadError != null
+                    ? null
+                    : () => addRecipe(recipe, portions: detailServings),
+              ),
+              action(
+                'Ausblenden',
+                Icons.visibility_off_outlined,
+                () => stopSuggestingRecipe(recipe),
+              ),
+            ],
+          ),
+          gap(12),
+          Text('Deine Bewertung', style: muted),
+          Wrap(
+            children: [
+              for (var stars = 1; stars <= 5; stars++)
+                IconButton(
+                  tooltip: '$stars Sterne',
+                  onPressed: cloudOffline
+                      ? null
+                      : () {
+                          update(() => recipeRatings[recipe.id] = stars);
+                          savePreferences();
+                        },
+                  icon: Icon(
+                    (recipeRatings[recipe.id] ?? 0) >= stars
+                        ? Icons.star
+                        : Icons.star_border,
+                  ),
+                ),
+              if (recipeRatings.containsKey(recipe.id))
+                TextButton(
+                  onPressed: cloudOffline
+                      ? null
+                      : () {
+                          update(() => recipeRatings.remove(recipe.id));
+                          savePreferences();
+                        },
+                  child: const Text('Zurücksetzen'),
+                ),
+            ],
+          ),
+          TextFormField(
+            key: ValueKey('recipe-note-${recipe.id}'),
+            enabled: !cloudOffline,
+            initialValue: recipeNotes[recipe.id] ?? '',
+            decoration: const InputDecoration(labelText: 'Private Notiz'),
+            maxLines: 2,
+            onChanged: (value) {
+              recipeNotes[recipe.id] = value;
+              savePreferences();
+            },
+          ),
+          TextButton.icon(
+            onPressed: readOnlyPlanning ? null : () => editRecipeCost(recipe),
+            icon: const Icon(Icons.euro_outlined),
+            label: Text(
+              recipeCostEstimates.containsKey(recipe.id)
+                  ? 'Eigene Kostenschätzung: ${euro(recipeCostEstimates[recipe.id]!)} pro Portion'
+                  : 'Kosten pro Portion schätzen',
+            ),
+          ),
+          if (canManageRecipe(recipe))
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => recipeMenu(recipe),
+                icon: const Icon(Icons.admin_panel_settings_outlined),
+                label: const Text('Admin-Aktionen'),
+              ),
+            ),
+          if (personalRecipeRecord(recipe.id) != null) ...[
+            gap(12),
+            if ((personalRecipeRecord(recipe.id)!['source'] as String? ?? '')
+                .isNotEmpty)
+              SelectableText(
+                'Quelle: ${personalRecipeRecord(recipe.id)!['source']}',
+                style: muted,
+              ),
+            if ((personalRecipeRecord(recipe.id)!['notes'] as String? ?? '')
+                .isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text('Private Notizen'),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SelectableText(
+                      personalRecipeRecord(recipe.id)!['notes'] as String,
+                      style: muted,
+                    ),
+                  ),
+                ],
               ),
           ],
-        ),
-        color: AppColors.cream,
-      ),
-      gap(18),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          onPressed: saving || loading || loadError != null
-              ? null
-              : () => addRecipe(recipe, portions: detailServings),
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('Zum Wochenplan hinzufügen'),
-        ),
+          if (personalRecipes.any(
+            (r) => (r['recipe'] as Map)['id'] == recipe.id,
+          ))
+            TextButton(
+              onPressed: () => editPersonalRecipe(
+                personalRecipes.firstWhere(
+                  (r) => (r['recipe'] as Map)['id'] == recipe.id,
+                ),
+              ),
+              child: const Text('Eigenes Rezept bearbeiten'),
+            ),
+        ],
       ),
     ];
   }
+
+  Widget recipeDetailActionBar() => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1100),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 10, 22, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () =>
+                    openCooking(openedRecipe!, portions: detailServings),
+                icon: const Icon(Icons.restaurant_outlined, size: 18),
+                label: const Text('Jetzt kochen'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed:
+                    saving || loading || loadError != null || readOnlyPlanEdits
+                    ? null
+                    : () => addRecipe(openedRecipe!, portions: detailServings),
+                icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                label: const Text('Einplanen'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   Widget budgetCard({bool compact = false}) {
     final remaining = budget - (expenses ?? 0);
@@ -1055,7 +1083,7 @@ extension _MiseViews on _PlanningPageState {
     if (offset != 0) await changeWeek(offset);
   }
 
-  Widget weekPicker() {
+  Widget weekPicker({bool compact = false}) {
     final current = mondayOf(pantryToday);
     final offset =
         DateTime.utc(week.year, week.month, week.day)
@@ -1081,26 +1109,62 @@ extension _MiseViews on _PlanningPageState {
               icon: const Icon(Icons.chevron_left),
             ),
             Expanded(
-              child: TextButton(
-                onPressed: saving || loading ? null : pickPlanWeek,
-                child: Column(
-                  children: [
-                    Text(
-                      label,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${displayDate(week)} – ${displayDate(DateTime(week.year, week.month, week.day + 6))}',
-                      textAlign: TextAlign.center,
-                      style: muted,
-                    ),
-                    const SizedBox(height: 3),
-                    const Text(
-                      'Woche auswählen',
-                      style: TextStyle(fontSize: 11),
-                    ),
-                  ],
+              child: Tooltip(
+                message: 'Woche auswählen',
+                child: TextButton(
+                  style: compact
+                      ? TextButton.styleFrom(
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .primaryContainer,
+                          shape: const StadiumBorder(),
+                          minimumSize: const Size(0, 40),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                        )
+                      : null,
+                  onPressed: saving || loading ? null : pickPlanWeek,
+                  child: Column(
+                    children: [
+                      if (compact)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                '${compactWeekDate(week)} – ${compactWeekDate(DateTime(week.year, week.month, week.day + 6))}${week.year != pantryToday.year ? ' ${week.year}' : ''}',
+                                key: const ValueKey('week-range'),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.calendar_today_outlined, size: 18),
+                          ],
+                        ),
+                      if (!compact) ...[
+                        Text(
+                          label,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '${displayDate(week)} – ${displayDate(DateTime(week.year, week.month, week.day + 6))}',
+                          textAlign: TextAlign.center,
+                          style: muted,
+                        ),
+                        const SizedBox(height: 3),
+                        const Text(
+                          'Woche auswählen',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1120,412 +1184,10 @@ extension _MiseViews on _PlanningPageState {
     );
   }
 
-  List<Widget> planView() => [
-    title('Deine Woche'),
-    gap(12),
-    weekActionCard(),
-    gap(18),
-    primary('Wochenplan bearbeiten', editExistingPlan),
-    TextButton.icon(
-      onPressed: loading || saving || readOnlyPlanning
-          ? null
-          : reusePreviousWeek,
-      icon: const Icon(Icons.history),
-      label: const Text('Vorwoche als Entwurf verwenden'),
-    ),
-    gap(12),
-    Row(
-      children: [
-        Expanded(
-          child: Text(
-            'Wochenübersicht',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
-        TextButton(onPressed: editBudget, child: const Text('Budget')),
-      ],
-    ),
-    gap(12),
-    Row(
-      children: [
-        for (var i = 0; i < 7; i++)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: InkWell(
-                onTap: () => update(() => selectedDay = i),
-                borderRadius: BorderRadius.circular(15),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: selectedDay == i
-                        ? AppColors.sage
-                        : AppColors.softGreen,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        _PlanningPageState.days[i].substring(0, 2),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: selectedDay == i
-                              ? Colors.white
-                              : AppColors.muted,
-                        ),
-                      ),
-                      gap(4),
-                      Text(
-                        '${week.add(Duration(days: i)).day}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: selectedDay == i
-                              ? Colors.white
-                              : AppColors.lightText,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-    gap(22),
-    section(
-      '${_PlanningPageState.days[selectedDay]}, ${displayDate(week.add(Duration(days: selectedDay)))}',
-    ),
-    dayCard(selectedDay),
-    gap(18),
-    panel(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Morgen schon mitgedacht',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          gap(6),
-          Text(
-            'Koche eine Portion mehr und spare morgen Zeit. Passe die Portionen direkt im Plan an.',
-            style: muted,
-          ),
-        ],
-      ),
-      color: AppColors.cream,
-    ),
-    gap(18),
-    primary('Zum Wocheneinkauf', () => selectTab(3)),
-    gap(24),
-    Text('${plan.length} von 7 Tagen', style: muted),
-    if (widget.store != null || widget.client != null) ...[
-      gap(14),
-      primary('Wochenplan speichern', () {
-        if (widget.store == null) {
-          account();
-        } else {
-          persist(
-            Map<int, PlannedMeal>.from(plan),
-            Set<(String, String)>.from(checked),
-          );
-        }
-      }, icon: Icons.cloud_upload_outlined),
-    ],
-  ];
+  List<Widget> planView() => weekOverview(empty: false);
 
-  Widget dayCard(int day) {
-    final meal = plan[day];
-    return panel(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _PlanningPageState.days[day].toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.muted,
-              fontSize: 10,
-              letterSpacing: .8,
-            ),
-          ),
-          gap(10),
-          if (meal == null) ...[
-            Text(
-              'Hier ist noch Platz für Genuss.',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            gap(8),
-            TextButton.icon(
-              onPressed: () => selectTab(0),
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Rezept auswählen'),
-            ),
-          ] else ...[
-            Row(
-              children: [
-                const Icon(
-                  Icons.ramen_dining_outlined,
-                  size: 34,
-                  color: AppColors.sage,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        meal.recipe.name,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      gap(4),
-                      Text(
-                        '${meal.recipe.minutes} Min. · ${meal.servings} Portionen',
-                        style: muted,
-                      ),
-                      if (meal.eatLeftoversNextDay)
-                        Text(
-                          'Für 2 kochen · einen Tag länger essen',
-                          style: muted,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            gap(8),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                IconButton(
-                  key: ValueKey('decrease-$day'),
-                  tooltip: 'Weniger Portionen',
-                  onPressed:
-                      saving || meal.preparedConsumed || meal.servings <= 1
-                      ? null
-                      : () => adjustServings(day, -1),
-                  icon: const Icon(Icons.remove, size: 18),
-                ),
-                Text('${meal.servings} Portionen'),
-                IconButton(
-                  key: ValueKey('increase-$day'),
-                  tooltip: 'Mehr Portionen',
-                  onPressed: saving || meal.preparedConsumed
-                      ? null
-                      : () => adjustServings(day, 1),
-                  icon: const Icon(Icons.add, size: 18),
-                ),
-                TextButton(
-                  onPressed: () => details(meal.recipe),
-                  child: const Text('Rezept'),
-                ),
-                TextButton.icon(
-                  key: ValueKey('swap-$day'),
-                  onPressed: saving ? null : () => startPlanMealSwap(day),
-                  icon: const Icon(Icons.swap_horiz, size: 18),
-                  label: const Text('Tauschen'),
-                ),
-                if (meal.preparedMealId == null)
-                  TextButton(
-                    key: ValueKey('leftovers-plan-$day'),
-                    onPressed: saving
-                        ? null
-                        : () => toggleLeftoversNextDay(
-                            day,
-                            !meal.eatLeftoversNextDay,
-                          ),
-                    child: Text(
-                      meal.eatLeftoversNextDay
-                          ? 'Restmodus aus'
-                          : 'Für 2 kochen · einen Tag länger essen',
-                    ),
-                  ),
-                if (meal.preparedMealId != null)
-                  TextButton.icon(
-                    onPressed: saving || meal.preparedConsumed
-                        ? null
-                        : () => consumePreparedMeal(day),
-                    icon: const Icon(Icons.check),
-                    label: Text(
-                      meal.preparedConsumed
-                          ? 'Gegessen ✓'
-                          : 'Als gegessen markieren',
-                    ),
-                  ),
-                if (meal.preparedMealId == null)
-                  TextButton.icon(
-                    onPressed: () => openCooking(
-                      meal.recipe,
-                      portions: meal.servings,
-                      day: day,
-                    ),
-                    icon: const Icon(Icons.restaurant_outlined, size: 18),
-                    label: Text(
-                      cookingSession.cookedEntries.contains(
-                            '${dateKey(week.add(Duration(days: day)))}:${meal.recipe.id}',
-                          )
-                          ? 'Gekocht ✓'
-                          : 'Kochen starten',
-                    ),
-                  ),
-                if (meal.preparedMealId == null)
-                  TextButton(
-                    onPressed: saving
-                        ? null
-                        : () => openHouseholdMeals(day: day),
-                    child: const Text('Pro Person planen'),
-                  ),
-                IconButton(
-                  key: ValueKey('remove-$day'),
-                  tooltip: 'Gericht entfernen',
-                  onPressed: saving
-                      ? null
-                      : () => saveMeals(
-                          Map<int, PlannedMeal>.from(plan)..remove(day),
-                        ),
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  List<Widget> selfShoppingView() {
-    final shopping = shoppingBasketItems;
-    final stock = compareShoppingPantry(shopping, pantry, pantryToday);
-    if (shoppingExample) return demoSelfShoppingView();
-    final done = shopping
-        .where((i) => checked.contains((i.ingredientId, i.unit)))
-        .length;
-    return [
-      proposalBack('Zum Wochenplan', () => selectTab(1)),
-      title('Deine Einkaufsliste'),
-      storageStatus(),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: copyShoppingList,
-          icon: const Icon(Icons.copy_outlined),
-          label: const Text('Einkaufsliste kopieren'),
-        ),
-      ),
-      gap(8),
-      Text('${shopping.length} Zutaten · Für deinen Wochenplan', style: muted),
-      gap(20),
-      panel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              done == shopping.length
-                  ? 'Alles erledigt. Bereit zum Kochen.'
-                  : '${shopping.length - done} Zutaten noch offen',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            gap(6),
-            Text(
-              'Mengen aus allen Gerichten gebündelt und an deine Portionen angepasst.',
-              style: muted,
-            ),
-          ],
-        ),
-        color: AppColors.softGreen,
-      ),
-      gap(16),
-      weekPicker(),
-      gap(16),
-      section('Zutaten abhaken'),
-      panel(
-        Column(
-          children: [
-            if (shopping.isEmpty) ...[
-              Text(
-                'Plane zuerst ein Rezept. Deine Zutaten erscheinen dann hier.',
-                style: muted,
-              ),
-              TextButton(
-                onPressed: () => selectTab(0),
-                child: const Text('Rezepte entdecken'),
-              ),
-            ],
-            for (final (index, item) in shopping.indexed)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.trailing,
-                title: Text(
-                  item.name,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    decoration: checked.contains((item.ingredientId, item.unit))
-                        ? TextDecoration.lineThrough
-                        : null,
-                  ),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${item.quantity.toStringAsFixed(1)} ${item.unit}',
-                      style: muted,
-                    ),
-                    Text(shoppingStockLabel(stock[index]), style: muted),
-                  ],
-                ),
-                value: checked.contains((item.ingredientId, item.unit)),
-                onChanged: saving || loading || loadError != null
-                    ? null
-                    : (value) {
-                        final next = Set<(String, String)>.from(checked);
-                        if (value == true) {
-                          next.add((item.ingredientId, item.unit));
-                        } else {
-                          next.remove((item.ingredientId, item.unit));
-                        }
-                        persist(Map<int, PlannedMeal>.from(plan), next);
-                      },
-              ),
-          ],
-        ),
-      ),
-      gap(12),
-      Text('$done von ${shopping.length} Zutaten erledigt', style: muted),
-      gap(20),
-      panel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            section('So wird aus Planung ein Einkauf'),
-            Text(
-              'Der Vorratsabgleich zeigt den heutigen Bestand mit vergleichbaren Mengen. Abgelaufene Einträge werden ausgelassen. Prüfe die Haltbarkeit vor Verwendung. Die benötigten Mengen bleiben sichtbar; es wird nichts automatisch abgezogen oder abgehakt.',
-              style: muted,
-            ),
-          ],
-        ),
-        color: AppColors.cream,
-      ),
-      gap(20),
-      primary(
-        'Heutiges Gericht kochen',
-        openTodayCooking,
-        icon: Icons.restaurant_outlined,
-      ),
-      gap(12),
-      TextButton(
-        onPressed: () => update(() {
-          shoppingExample = true;
-          shoppingPage = 0;
-        }),
-        child: const Text('Händlervergleich ansehen · Demo'),
-      ),
-      Text(
-        'Der Händlervergleich verwendet Beispieldaten und verändert deine Einkaufsliste nicht.',
-        style: muted,
-      ),
-    ];
-  }
+  List<Widget> selfShoppingView() =>
+      shoppingExample ? demoSelfShoppingView() : shoppingListView();
 
   List<Widget> householdView() => [
     title('Zusammen isst’s besser.'),
@@ -1677,67 +1339,93 @@ extension _MiseViews on _PlanningPageState {
     ),
   ];
 
-  Widget storageStatus() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (widget.store != null)
-        Row(
-          children: [
-            Icon(
-              saveError == null
-                  ? Icons.cloud_done_outlined
-                  : Icons.error_outline,
-              size: 16,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                saving
-                    ? 'Wird gespeichert …'
-                    : saveError != null
-                    ? weekSaveUncertain
-                          ? 'Speicherstand unklar'
-                          : 'Nicht gespeichert'
-                    : loading
-                    ? 'Wird geladen …'
-                    : loadError != null
-                    ? 'Nicht geladen'
-                    : cloudOffline
-                    ? 'Offline auf diesem Gerät gespeichert'
-                    : 'Gespeichert',
-                key: const ValueKey('save-status'),
-                style: muted,
-              ),
-            ),
-            IconButton(
-              tooltip: 'Gespeicherten Wochenplan neu laden',
-              onPressed: saving ? null : loadWeek,
-              icon: const Icon(Icons.refresh, size: 18),
-            ),
-          ],
-        ),
-      if (saveError != null)
-        Text(
-          saveError!,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
-      Text(
-        widget.isDemo
-            ? 'Demo · Beispieldaten · Dein Plan bleibt bis zum Neustart erhalten.'
-            : widget.user == null
-            ? 'Rezepte aus der Datenbank · Zum Speichern bitte anmelden.'
-            : 'Dein Wochenplan und Einkaufsstatus werden in deinem Konto gespeichert.',
+  Widget storageStatus() {
+    if (tab == 1 && draft != null) {
+      return Text(
+        'Entwurf auf diesem Gerät gespeichert · noch nicht übernommen',
         style: muted,
-      ),
-    ],
-  );
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.store != null)
+          Row(
+            children: [
+              Icon(
+                saveError == null
+                    ? Icons.cloud_done_outlined
+                    : Icons.error_outline,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  saving
+                      ? 'Wird gespeichert …'
+                      : saveError != null
+                      ? weekSaveUncertain
+                            ? 'Speicherstand unklar'
+                            : 'Nicht gespeichert'
+                      : loading
+                      ? 'Wird geladen …'
+                      : loadError != null
+                      ? 'Nicht geladen'
+                      : cloudOffline
+                      ? 'Offline auf diesem Gerät gespeichert'
+                      : 'Gespeichert',
+                  key: const ValueKey('save-status'),
+                  style: muted,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Gespeicherten Wochenplan neu laden',
+                onPressed: saving ? null : loadWeek,
+                icon: const Icon(Icons.refresh, size: 18),
+              ),
+            ],
+          ),
+        if (saveError != null)
+          Text(
+            saveError!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        if (sharedWeekConflict != null)
+          TextButton.icon(
+            key: const ValueKey('resolve-household-week-conflict'),
+            onPressed: saving ? null : resolveHouseholdWeekConflict,
+            icon: const Icon(Icons.compare_arrows),
+            label: const Text('Änderungen vergleichen'),
+          ),
+        if (activeHouseholdId != null)
+          Text(
+            liveSyncError ??
+                'Plan, Einkauf und Vorrat werden automatisch abgeglichen.',
+            style: muted,
+          ),
+        if (widget.store == null)
+          Text(
+            widget.isDemo
+                ? 'Demo · Auf diesem Gerät gespeichert'
+                : widget.user == null
+                ? 'Auf diesem Gerät gespeichert'
+                : 'Dein Wochenplan und Einkaufsstatus werden in deinem Konto gespeichert.',
+            style: muted,
+          ),
+      ],
+    );
+  }
 
   Future<void> editBudget() async {
     final target = TextEditingController(
       text: budget.toStringAsFixed(2).replaceAll('.', ','),
     );
     final spent = TextEditingController(
-      text: expenses?.toStringAsFixed(2).replaceAll('.', ',') ?? '',
+      text:
+          weeklyExpenses[dateKey(week)]
+              ?.toStringAsFixed(2)
+              .replaceAll('.', ',') ??
+          '',
     );
     final form = GlobalKey<FormState>();
     double? number(String? value) =>
@@ -1746,42 +1434,65 @@ extension _MiseViews on _PlanningPageState {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Dein Wochenbudget'),
-        content: Form(
-          key: form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: target,
-                decoration: const InputDecoration(
-                  labelText: 'Wochenbudget in €',
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (v) =>
-                    number(v) == null || !number(v)!.isFinite || number(v)! <= 0
-                    ? 'Bitte einen Betrag größer als 0 eingeben.'
-                    : null,
-              ),
-              gap(12),
-              TextFormField(
-                controller: spent,
-                decoration: const InputDecoration(
-                  labelText: 'Erfasste Ausgaben in € (optional)',
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (v) => v == null || v.isEmpty
-                    ? null
-                    : number(v) == null ||
+        content: SingleChildScrollView(
+          child: Form(
+            key: form,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: target,
+                  decoration: const InputDecoration(
+                    labelText: 'Wochenbudget in €',
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (v) =>
+                      number(v) == null ||
                           !number(v)!.isFinite ||
-                          number(v)! < 0
-                    ? 'Bitte einen gültigen Betrag eingeben.'
-                    : null,
-              ),
-            ],
+                          number(v)! <= 0
+                      ? 'Bitte einen Betrag größer als 0 eingeben.'
+                      : null,
+                ),
+                gap(12),
+                TextFormField(
+                  controller: spent,
+                  decoration: const InputDecoration(
+                    labelText: 'Zusätzliche Ausgaben in € (optional)',
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (v) => v == null || v.isEmpty
+                      ? null
+                      : number(v) == null ||
+                            !number(v)!.isFinite ||
+                            number(v)! < 0
+                      ? 'Bitte einen gültigen Betrag eingeben.'
+                      : null,
+                ),
+                if (receiptExpensesForWeek.isNotEmpty) ...[
+                  gap(12),
+                  Text(
+                    'Bestätigte Bons: ${euro(receiptExpenseTotal)}',
+                    style: muted,
+                  ),
+                  Text(
+                    '${euro((budget - (expenses ?? 0)).abs())} ${budget >= (expenses ?? 0) ? 'aktuell übrig' : 'über dem Budget'}',
+                    style: muted,
+                  ),
+                  for (final entry in receiptExpensesForWeek)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(entry['source'] as String),
+                      subtitle: Text(
+                        euro((entry['amountCents'] as num).toDouble() / 100),
+                      ),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
         actions: [

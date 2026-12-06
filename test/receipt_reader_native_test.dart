@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:kochmaster/core/theme/app_theme.dart';
 import 'package:kochmaster/features/meal_planning/presentation/planning_page.dart';
 
-import 'scroll_helpers.dart';
-
 import 'package:kochmaster/features/meal_planning/data/receipt_reader_native.dart';
 
 void main() {
@@ -47,8 +45,9 @@ void main() {
       );
       await tester.tap(find.text('Vorrat'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Bon importieren · PDF oder Bild'));
-      await tester.tap(find.text('Bon importieren · PDF oder Bild'));
+      await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bon importieren'));
       await tester.pumpAndSettle();
       expect(nativeCalls, 1);
       expect(find.textContaining('Web-App verfügbar'), findsNothing);

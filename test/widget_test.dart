@@ -22,13 +22,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Montag'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Korb'));
+    await tester.tap(find.text('Einkauf'));
     await tester.pumpAndSettle();
     if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
       await tester.tap(find.text('Selbst einkaufen').last);
       await tester.pumpAndSettle();
     }
     expect(find.text('Tomaten'), findsOneWidget);
-    expect(find.text('300.0 g'), findsOneWidget);
+    expect(find.text('300 g'), findsOneWidget);
   });
 }

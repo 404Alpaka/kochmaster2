@@ -33,8 +33,10 @@ Zutat, Einheit und benötigte Menge weiterhin übereinstimmen. Andere Cloud-Häk
 und alle Cloud-Gerichte bleiben erhalten. Ein Mengenwechsel erzeugt einen Hinweis
 zur erneuten Prüfung. Die normalen Rollen- und Versionsprüfungen gelten weiter.
 Bei einem Konflikt bleiben lokale Häkchen bis zum nächsten Abgleich gespeichert.
-Synchronisierung erfolgt bewusst über diesen Knopf oder beim erneuten Online-Laden,
-ohne automatische Änderungen an Plan oder Vorrat.
+Synchronisierung erfolgt über diesen Knopf, beim erneuten Online-Laden oder im
+aktiven Haushalt nach der automatisch erkannten Wiederverbindung. Der gemeinsame
+Live-Abgleich übernimmt keine neuen Offline-Planungen oder Vorratsbuchungen;
+Details zu begonnenen Schreibvorgängen: [Haushaltsabgleich](household-live.md).
 
 ## Daten und Anmeldung
 

@@ -5,9 +5,26 @@ extension _AccountSync on _PlanningPageState {
       jsonDecode(jsonEncode(data)) as Map<String, dynamic>;
 
   String accountFailure(Object error) {
+    if (error is HouseholdDataConflict) {
+      const labels = {
+        'pantry': 'Vorrat',
+        'preparedMeals': 'fertige Mahlzeiten',
+        'cookingHistory': 'Kochverlauf',
+        'cookedEntries': 'Kochstatus',
+        'budget': 'Budget',
+        'shoppingCategories': 'Einkaufsbereiche',
+        'shoppingPackageSizes': 'Packungsgrößen',
+      };
+      final areas = error.paths
+          .map((p) => labels[p.split('.').first] ?? 'Planungseinstellungen')
+          .toSet()
+          .join(', ');
+      return 'Mehrere Personen haben dieselben Haushaltsdaten geändert ($areas). Deine Änderung bleibt sichtbar. Bitte den Cloudstand vergleichen, bevor du erneut speicherst.';
+    }
     if (error is PostgrestException) {
-      if (error.message.contains('Private data cannot be shared'))
-        return 'Für die gemeinsamen Planerregeln fehlt die Datenbankmigration 202611190006_planner_household_resources.sql. Bitte anwenden und den Cloudstand erneut laden.';
+      if (error.message.contains('Private data cannot be shared')) {
+        return 'Für die gemeinsamen Einkaufsfunktionen fehlen Datenbank-Erweiterungen. Bitte die Migrationen bis einschließlich 202612060001_receipt_budget.sql anwenden und den Cloudstand erneut laden.';
+      }
       var code = error.code;
       if (code == '404' || code == '400') {
         try {
@@ -33,6 +50,14 @@ extension _AccountSync on _PlanningPageState {
   }
 
   Future<void> initializeAccountData({bool restoreProgress = true}) async {
+    final handoffToClaim = readGuestPlanHandoff();
+    if (handoffToClaim != null && handoffToClaim['owner'] == null) {
+      // Bind the handoff before any network request, even if loading fails.
+      writeSession(
+        guestPlanHandoffKey,
+        jsonEncode({...handoffToClaim, 'owner': widget.user!.id}),
+      );
+    }
     update(() {
       accountLoading = true;
       accountError = null;
@@ -50,6 +75,12 @@ extension _AccountSync on _PlanningPageState {
       final document = await accountRepository!.load();
       if (!mounted) return;
       if (document == null) {
+        final guest = readGuestPlanHandoff();
+        if (guest != null) {
+          applyPreferences(
+            Map<String, dynamic>.from(guest['preferences'] as Map),
+          );
+        }
         personalCloudData = copyAccountData(
           privateAccountData(
             preferencesData(),
@@ -84,6 +115,8 @@ extension _AccountSync on _PlanningPageState {
       checked.clear();
       accountReady = true;
       accountOffline = false;
+      await syncOfflinePreferences();
+      if (!accountOffline) await restorePendingHouseholdWrite();
       writeSession(preferencesKey, jsonEncode(personalCloudData));
       await cacheAccountState();
       if (restoreProgress) {
@@ -91,6 +124,13 @@ extension _AccountSync on _PlanningPageState {
       }
       if (!mounted) return;
       if (weekRepository != null) await loadWeek();
+      if (!mounted) return;
+      final guest = readGuestPlanHandoff();
+      if (guest != null) {
+        pendingGuestPlan = {...guest, 'owner': widget.user!.id};
+        writeSession(guestPlanHandoffKey, jsonEncode(pendingGuestPlan));
+        update(() {});
+      }
     } catch (error) {
       if (mounted && isConnectionFailure(error) && restoreOfflineAccount()) {
         if (restoreProgress) await restoreCookingProgress();
@@ -100,6 +140,8 @@ extension _AccountSync on _PlanningPageState {
       }
     } finally {
       if (mounted) update(() => accountLoading = false);
+      if (mounted) ensureRecurringWeek();
+      if (mounted) startHouseholdLive();
     }
   }
 
@@ -112,15 +154,24 @@ extension _AccountSync on _PlanningPageState {
       ...sharedAccountData(defaultAccountData),
       ...document.data,
     };
+    householdRepository!.adoptState(
+      household.id,
+      AccountDocument(lastSharedData, sharedRevision),
+    );
     applyPreferences({...personalCloudData, ...lastSharedData});
     householdName = household.name;
     sharedWeekRepository = HouseholdWeeklyPlanRepository(
       widget.client!,
       household.id,
     );
+    await loadSharedMenuEvents();
   }
 
-  void queueAccountSave(Map<String, dynamic> snapshot) {
+  void queueAccountSave(
+    Map<String, dynamic> snapshot, {
+    String? pendingTokenOverride,
+  }) {
+    householdEditEpoch++;
     final personal = copyAccountData(
       privateAccountData(
         snapshot,
@@ -132,34 +183,76 @@ extension _AccountSync on _PlanningPageState {
         ? null
         : copyAccountData(sharedAccountData(snapshot));
     final household = activeHouseholdId;
+    final earlier = household != null && accountPending > 0
+        ? pendingHouseholdWrites.last(household)
+        : null;
+    final sharedBase = copyAccountData(
+      earlier == null
+          ? lastSharedData
+          : Map<String, dynamic>.from(earlier['local'] as Map),
+    );
+    final pendingToken =
+        pendingTokenOverride ??
+        (shared != null &&
+                household != null &&
+                !householdValueEqual(shared, sharedBase)
+            ? pendingHouseholdWrites.stage(household, sharedBase, shared)
+            : null);
     writeSession(preferencesKey, jsonEncode(personal));
     update(() => accountPending++);
     accountSaveTail = accountSaveTail
         .then((_) async {
           if (!mounted || accountError != null) return;
+          var sharedPhase = false;
           try {
+            if (pendingToken != null) await pendingHouseholdWrites.flush();
             personalRevision = await accountRepository!.save(
               personal,
               personalRevision,
             );
             personalCloudData = personal;
+            sharedPhase = true;
             if (shared != null &&
                 household != null &&
                 jsonEncode(shared) != jsonEncode(lastSharedData)) {
+              final combined = mergeHouseholdData(
+                sharedBase,
+                shared,
+                lastSharedData,
+              );
               sharedRevision = await householdRepository!.saveState(
                 household,
-                shared,
+                combined,
                 sharedRevision,
               );
-              lastSharedData = shared;
+              final resolved = householdRepository!.savedState(household)!.data;
+              final current = copyAccountData(
+                sharedAccountData(preferencesData()),
+              );
+              final visible = mergeHouseholdData(shared, current, resolved);
+              lastSharedData = copyAccountData(resolved);
+              if (mounted && household == activeHouseholdId) {
+                applyPreferences({...preferencesData(), ...visible});
+              }
             }
             await cacheAccountState();
+            if (pendingToken != null && household != null) {
+              await pendingHouseholdWrites.clearIf(household, pendingToken);
+            }
+            retrySharedWhenOnline = false;
           } catch (error) {
+            retrySharedWhenOnline =
+                sharedPhase &&
+                isConnectionFailure(error) &&
+                error is! TimeoutException;
             if (mounted) update(() => accountError = accountFailure(error));
           }
         })
         .whenComplete(() {
           if (mounted) update(() => accountPending--);
+          if (mounted && accountPending == 0 && liveRefreshPending) {
+            scheduleHouseholdRefresh();
+          }
         });
   }
 
@@ -171,12 +264,19 @@ extension _AccountSync on _PlanningPageState {
   }
 
   Future<void> chooseAccountScope(String? id) async {
+    householdEditEpoch++;
     if (cloudOffline) {
       offlineEditMessage();
       return;
     }
-    if (accountLoading || saving || loading || householdBusy || preparedBusy)
+    if (accountLoading ||
+        saving ||
+        loading ||
+        householdBusy ||
+        preparedBusy ||
+        shoppingTransferBusy) {
       return;
+    }
     update(() {
       accountLoading = true;
       householdError = null;
@@ -215,6 +315,7 @@ extension _AccountSync on _PlanningPageState {
           id!,
         );
       }
+      await loadSharedMenuEvents();
       cookingSession.ticker?.cancel();
       cookingSession.recipe = null;
       cookingSession.page = 0;
@@ -240,6 +341,7 @@ extension _AccountSync on _PlanningPageState {
       if (mounted) update(() => accountError = accountFailure(error));
     } finally {
       if (mounted) update(() => accountLoading = false);
+      if (mounted) ensureRecurringWeek();
     }
   }
 
@@ -268,6 +370,22 @@ extension _AccountSync on _PlanningPageState {
         ),
       );
       if (confirmed != true || !mounted) return;
+      if (activeHouseholdId != null) {
+        try {
+          await pendingHouseholdWrites.discard(activeHouseholdId!);
+        } catch (_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Lokale Änderungen konnten nicht entfernt werden. Bitte prüfe den Gerätespeicher.',
+                ),
+              ),
+            );
+          }
+          return;
+        }
+      }
     }
     await initializeAccountData();
   }
@@ -304,9 +422,10 @@ extension _AccountSync on _PlanningPageState {
       children: [
         if (cloudOffline || offlineNotice != null)
           MaterialBanner(
+            forceActionsBelow: true,
             content: Text(
               cloudOffline
-                  ? 'Offline: gespeicherter Stand. Einkaufshäkchen werden auf diesem Gerät gesichert. Für weitere Änderungen bitte verbinden.${offlineNotice == null ? '' : '\n$offlineNotice'}'
+                  ? 'Offline: gespeicherter Stand. Änderungen an Plan, Vorrat und Einkaufshäkchen werden auf diesem Gerät gesichert und später abgeglichen.${offlineNotice == null ? '' : '\n$offlineNotice'}'
                   : offlineNotice!,
             ),
             actions: [
@@ -324,6 +443,7 @@ extension _AccountSync on _PlanningPageState {
         if (accountPending > 0) const LinearProgressIndicator(),
         if (accountError != null)
           MaterialBanner(
+            forceActionsBelow: true,
             content: Text(accountError!),
             actions: [
               TextButton(
@@ -360,6 +480,8 @@ extension _AccountSync on _PlanningPageState {
     ),
     gap(16),
     if (tab == 1) ...[
+      guestMenusEntry(),
+      ...guestMenuWeekCards(),
       weekPicker(),
       gap(16),
       for (final entry in plan.entries)
@@ -383,7 +505,10 @@ extension _AccountSync on _PlanningPageState {
         const Text('Noch kein Vorrat erfasst.'),
     ],
     if (tab == 3) ...[
-      for (final item in buildShoppingList(plan.values))
+      for (final item in buildShoppingList(
+        plan.values,
+        additionalItems: shoppingAdditionalItems,
+      ))
         ListTile(
           leading: Icon(
             checked.contains((item.ingredientId, item.unit))

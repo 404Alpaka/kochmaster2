@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'household_live_stub.dart';
+
 import 'scroll_helpers.dart';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +29,7 @@ class AccountBackend {
   bool offline = false;
   int stateRevision = 0;
   Map<String, dynamic> shared = {'pantry': <dynamic>[]};
+  final notices = <Map<String, dynamic>>[];
   Map<String, dynamic> sharedWeek = {
     'meals': <dynamic>[],
     'checked': <dynamic>[],
@@ -76,20 +79,35 @@ class AccountBackend {
       if (path == 'logout') return http.Response('', 204, request: request);
       if (path == 'is_recipe_admin') return response(false);
       if (offline) throw http.ClientException('offline');
-      if (missing)
+      if (missing) {
         return response({
           'code': '42P01',
           'message': 'table does not exist',
         }, 404);
+      }
+      if (path == 'household_notifications') {
+        return response(notices.where((n) => n['recipient_id'] == id).toList());
+      }
+      if (path == 'mark_household_notifications_read') {
+        final ids = body['p_ids'] as List?;
+        for (final notice in notices) {
+          if (notice['recipient_id'] == id &&
+              (ids == null || ids.contains(notice['id']))) {
+            notice['read_at'] = DateTime.now().toUtc().toIso8601String();
+          }
+        }
+        return response(null);
+      }
       if (path == 'user_preferences') {
-        expect(request.url.queryParameters['user_id'], 'eq.$id');
+        expectSync(request.url.queryParameters['user_id'], 'eq.$id');
         return response(documents[id]);
       }
       if (path == 'save_user_preferences') {
-        expect(body['p_user'], id);
+        expectSync(body['p_user'], id);
         final old = documents[id];
-        if (body['p_revision'] != (old?['revision'] ?? 0))
+        if (body['p_revision'] != (old?['revision'] ?? 0)) {
           return response({'code': '40001', 'message': 'conflict'}, 409);
+        }
         final revision = (old?['revision'] as int? ?? 0) + 1;
         documents[id] = {
           'data': jsonDecode(jsonEncode(body['p_data'])),
@@ -98,7 +116,7 @@ class AccountBackend {
         writes.add({'kind': 'private', 'user': id, ...body});
         return response(revision);
       }
-      if (path == 'household_dashboard')
+      if (path == 'household_dashboard') {
         return response([
           {
             'id': householdId,
@@ -110,23 +128,29 @@ class AccountBackend {
             'invitations': <dynamic>[],
           },
         ]);
-      if (path == 'household_state')
+      }
+      if (path == 'household_state') {
         return response({'data': shared, 'revision': stateRevision});
+      }
       if (path == 'save_household_state') {
-        if (role == 'viewer')
+        if (role == 'viewer') {
           return response({'code': '42501', 'message': 'denied'}, 403);
-        if (body['p_revision'] != stateRevision)
+        }
+        if (body['p_revision'] != stateRevision) {
           return response({'code': '40001', 'message': 'conflict'}, 409);
+        }
         shared = Map<String, dynamic>.from(body['p_data'] as Map);
         writes.add({'kind': 'shared', ...body});
         return response(++stateRevision);
       }
       if (path == 'household_week_plans') return response(sharedWeek);
       if (path == 'save_household_week') {
-        if (role == 'viewer')
+        if (role == 'viewer') {
           return response({'code': '42501', 'message': 'denied'}, 403);
-        if (body['p_revision'] != sharedWeek['revision'])
+        }
+        if (body['p_revision'] != sharedWeek['revision']) {
           return response({'code': '40001', 'message': 'conflict'}, 409);
+        }
         sharedWeek = {
           'meals': body['p_meals'],
           'checked': body['p_checked'],
@@ -136,6 +160,7 @@ class AccountBackend {
         return response(sharedWeek['revision']);
       }
       if (path == 'user_week_plans') return response(null);
+      if (path == 'household_menu_events') return response([]);
       throw StateError('Unexpected endpoint $path');
     });
     return SupabaseClient(
@@ -161,6 +186,7 @@ Widget planning(SupabaseClient client) => MaterialApp(
     isDemo: false,
     client: client,
     user: client.auth.currentUser,
+    liveSource: PassiveHouseholdLiveSource(),
     store: SupabaseWeeklyPlanRepository(client, client.auth.currentUser!.id),
   ),
 );
@@ -245,7 +271,7 @@ void main() {
     expect(private['pantry'], personal['pantry']);
     expect(private['household'], 'Privat');
   });
-  test('Shared week persists snapshots and checked items and rejects stale versions', () async {
+  test('Shared week preserves concurrent additions when a stale client saves unchanged data', () async {
     final backend = AccountBackend();
     final client = backend.client(accountA);
     addTearDown(client.dispose);
@@ -266,10 +292,9 @@ void main() {
     final restored = await first.load(week, []);
     expect(restored.meals[0]!.servings, 4);
     expect(restored.checked, {('pasta', 'g')});
-    await expectLater(
-      second.save(week, WeeklyPlan()),
-      throwsA(isA<PostgrestException>().having((e) => e.code, 'code', '40001')),
-    );
+    await second.save(week, WeeklyPlan());
+    expect(second.savedPlan(week)!.meals[0]!.servings, 4);
+    expect(second.savedPlan(week)!.checked, {('pasta', 'g')});
   });
   testWidgets(
     'Connected household shows real members and switching preserves private data',

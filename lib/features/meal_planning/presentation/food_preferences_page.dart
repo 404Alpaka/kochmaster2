@@ -10,16 +10,25 @@ class FoodPreferences {
     required this.days,
     required this.minutes,
     required this.budget,
+    this.selectedDays,
   });
   final String diet;
   final Set<String> exclusions;
   final int servings, days, minutes;
   final double? budget;
+  final Set<int>? selectedDays;
 }
 
 class FoodPreferencesPage extends StatefulWidget {
-  const FoodPreferencesPage({super.key, required this.initial});
+  const FoodPreferencesPage({
+    super.key,
+    required this.initial,
+    this.week,
+    this.creatingPlan = false,
+  });
   final FoodPreferences initial;
+  final DateTime? week;
+  final bool creatingPlan;
   @override
   State<FoodPreferencesPage> createState() => _FoodPreferencesPageState();
 }
@@ -30,6 +39,8 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
   late final exclusions = {...widget.initial.exclusions};
   late int servings = widget.initial.servings;
   late int days = widget.initial.days;
+  late final selectedDays = {...?widget.initial.selectedDays};
+  bool showPastDays = false;
   late int minutes = widget.initial.minutes;
   late bool limitBudget = widget.initial.budget != null;
   late final budget = TextEditingController(
@@ -43,7 +54,7 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
 
   Widget section(String title, String hint, List<Widget> children) => Card(
     child: Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -59,14 +70,22 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Essenspräferenzen')),
+    appBar: AppBar(
+      title: Text(
+        widget.creatingPlan ? 'Dein erster Plan' : 'Essenspräferenzen',
+      ),
+    ),
     bottomNavigationBar: SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: FilledButton.icon(
           icon: const Icon(Icons.check),
-          label: const Text('Präferenzen übernehmen'),
+          label: Text(
+            widget.creatingPlan
+                ? 'Vorschlag ansehen'
+                : 'Präferenzen übernehmen',
+          ),
           onPressed: () {
             if (!form.currentState!.validate()) return;
             Navigator.pop(
@@ -76,6 +95,7 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                 exclusions: exclusions,
                 servings: servings,
                 days: days,
+                selectedDays: widget.week == null ? null : {...selectedDays},
                 minutes: minutes,
                 budget: limitBudget
                     ? double.parse(budget.text.trim().replaceAll(',', '.'))
@@ -95,72 +115,34 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
             padding: const EdgeInsets.all(16),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
+              Text(
+                'So passt der Plan zu dir',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 6),
               const Text(
-                'So soll dein Wochenplan zu dir passen. Deine Angaben gelten für neue Rezeptvorschläge.',
+                'Deine Angaben gelten für neue Vorschläge. Du kannst sie später ändern.',
               ),
               const SizedBox(height: 16),
               section(
-                'Deine Ernährungsweise',
-                'Was kommt bei dir auf den Teller?',
-                [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final value in [
-                        'Ohne Einschränkung',
-                        ...planningDiets,
-                      ])
-                        ChoiceChip(
-                          label: Text(value),
-                          selected: diet == value,
-                          onSelected: (_) => setState(() => diet = value),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              section(
-                'Allergene ausschließen',
-                'Für ausgewählte Ausschlüsse werden nur Rezepte mit passenden geprüften Angaben vorgeschlagen.',
-                [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final allergen in planningAllergens)
-                        FilterChip(
-                          label: Text(allergen),
-                          selected: exclusions.contains(allergen),
-                          onSelected: (selected) => setState(() {
-                            if (selected) {
-                              exclusions.add(allergen);
-                            } else {
-                              exclusions.remove(allergen);
-                            }
-                          }),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-              section(
-                'Personen & Tage',
-                'Für wie viele Personen und Abendessen planst du?',
+                'Für wie viele?',
+                'Die Zutaten passen sich an deine Portionen an.',
                 [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          '$servings ${servings == 1 ? 'Person' : 'Personen'}',
-                        ),
-                      ),
                       IconButton(
                         tooltip: 'Weniger Personen',
                         onPressed: servings > 1
                             ? () => setState(() => servings--)
                             : null,
                         icon: const Icon(Icons.remove),
+                      ),
+                      Expanded(
+                        child: Text(
+                          '$servings ${servings == 1 ? 'Person' : 'Personen'}',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
                       IconButton(
                         tooltip: 'Mehr Personen',
@@ -171,74 +153,200 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                       ),
                     ],
                   ),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final count in ([
-                        ...{3, 5, 7, days},
-                      ]..sort()))
-                        ChoiceChip(
-                          label: Text('$count Tage'),
-                          selected: days == count,
-                          onSelected: (_) => setState(() => days = count),
-                        ),
-                    ],
-                  ),
                 ],
               ),
-              section('Zeit zum Kochen', 'Wie lange darf ein Gericht dauern?', [
+              section(
+                'An welchen Tagen?',
+                'Wähle die Abendessen, die du planen möchtest.',
+                [
+                  if (widget.week != null) ...[
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (var day = 0; day < 7; day++)
+                          if (showPastDays ||
+                              widget.week!
+                                  .add(Duration(days: day))
+                                  .isAfter(
+                                    DateTime.now().subtract(
+                                      const Duration(days: 1),
+                                    ),
+                                  ) ||
+                              selectedDays.contains(day))
+                            FilterChip(
+                              key: ValueKey('planning-day-$day'),
+                              showCheckmark: false,
+                              label: Text(
+                                '${const ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][day]} ${widget.week!.add(Duration(days: day)).day}.',
+                              ),
+                              selected: selectedDays.contains(day),
+                              onSelected: (value) => setState(() {
+                                if (value) {
+                                  selectedDays.add(day);
+                                } else if (selectedDays.length > 1) {
+                                  selectedDays.remove(day);
+                                }
+                                days = selectedDays.length;
+                              }),
+                            ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text('${selectedDays.length} Abendessen ausgewählt'),
+                    if (!showPastDays &&
+                        widget.week!.isBefore(
+                          DateTime.now().subtract(const Duration(days: 1)),
+                        ))
+                      TextButton(
+                        onPressed: () => setState(() => showPastDays = true),
+                        child: const Text('Alle Wochentage anzeigen'),
+                      ),
+                  ] else
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (var count = 1; count <= 7; count++)
+                          ChoiceChip(
+                            label: Text(
+                              '$count ${count == 1 ? 'Tag' : 'Tage'}',
+                            ),
+                            selected: days == count,
+                            onSelected: (_) => setState(() => days = count),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+              section('Wie isst du?', 'Was kommt bei dir auf den Teller?', [
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final count in {
-                      ...[15, 30, 45, 60, 0],
-                      minutes,
-                    })
+                    for (final value in [
+                      'Ohne Einschränkung',
+                      ...planningDiets,
+                    ])
                       ChoiceChip(
-                        label: Text(count == 0 ? 'Flexibel' : '$count Min.'),
-                        selected: minutes == count,
-                        onSelected: (_) => setState(() => minutes = count),
+                        label: Text(
+                          value == 'Ohne Einschränkung' ? 'Alles' : value,
+                        ),
+                        selected: diet == value,
+                        onSelected: (_) => setState(() => diet = value),
                       ),
                   ],
                 ),
               ]),
-              section(
-                'Dein Wochenbudget',
-                'Dein Ziel für die geplanten Abendessen.',
-                [
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Budget festlegen'),
-                    value: limitBudget,
-                    onChanged: (value) => setState(() => limitBudget = value),
+              Card(
+                child: ExpansionTile(
+                  key: const ValueKey('food-preferences-allergens'),
+                  initiallyExpanded: exclusions.isNotEmpty,
+                  title: const Text('Allergene & Ausschlüsse'),
+                  subtitle: Text(
+                    exclusions.isEmpty
+                        ? 'Keine angegeben · zum Prüfen öffnen'
+                        : exclusions.join(', '),
                   ),
-                  if (limitBudget)
-                    TextFormField(
-                      key: const ValueKey('food-preferences-budget'),
-                      controller: budget,
-                      onTapOutside: (_) =>
-                          FocusManager.instance.primaryFocus?.unfocus(),
-                      textInputAction: TextInputAction.done,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Budget pro Woche',
-                        suffixText: '€',
-                      ),
-                      validator: (value) {
-                        final n = double.tryParse(
-                          (value ?? '').trim().replaceAll(',', '.'),
-                        );
-                        return n == null || !n.isFinite || n < 5 || n > 10000
-                            ? 'Bitte ein Budget zwischen 5 und 10.000 € eingeben.'
-                            : null;
-                      },
+                  childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  children: [
+                    const Text(
+                      'Für ausgewählte Ausschlüsse werden nur Rezepte mit passenden geprüften Angaben vorgeschlagen.',
                     ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Das Budget ist ein Planungsziel. Eine Prüfung anhand aktueller Produktpreise ist noch nicht verfügbar.',
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final allergen in planningAllergens)
+                          FilterChip(
+                            label: Text(allergen),
+                            selected: exclusions.contains(allergen),
+                            onSelected: (selected) => setState(() {
+                              if (selected) {
+                                exclusions.add(allergen);
+                              } else {
+                                exclusions.remove(allergen);
+                              }
+                            }),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              ExpansionTile(
+                key: const ValueKey('optional-planning-preferences'),
+                initiallyExpanded: !widget.creatingPlan,
+                title: const Text('Kochzeit & Budget'),
+                subtitle: const Text('Optional'),
+                tilePadding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  section(
+                    'Zeit zum Kochen',
+                    'Wie lange darf ein Gericht dauern?',
+                    [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final count in {
+                            ...[15, 30, 45, 60, 0],
+                            minutes,
+                          })
+                            ChoiceChip(
+                              label: Text(
+                                count == 0 ? 'Flexibel' : '$count Min.',
+                              ),
+                              selected: minutes == count,
+                              onSelected: (_) =>
+                                  setState(() => minutes = count),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  section(
+                    'Dein Wochenbudget',
+                    'Dein Ziel für die geplanten Abendessen.',
+                    [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Budget festlegen'),
+                        value: limitBudget,
+                        onChanged: (value) =>
+                            setState(() => limitBudget = value),
+                      ),
+                      if (limitBudget)
+                        TextFormField(
+                          key: const ValueKey('food-preferences-budget'),
+                          controller: budget,
+                          onTapOutside: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
+                          textInputAction: TextInputAction.done,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Budget pro Woche',
+                            suffixText: '€',
+                          ),
+                          validator: (value) {
+                            final n = double.tryParse(
+                              (value ?? '').trim().replaceAll(',', '.'),
+                            );
+                            return n == null ||
+                                    !n.isFinite ||
+                                    n < 5 ||
+                                    n > 10000
+                                ? 'Bitte ein Budget zwischen 5 und 10.000 € eingeben.'
+                                : null;
+                          },
+                        ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Das Budget ist ein Planungsziel. Eine Prüfung anhand aktueller Produktpreise ist noch nicht verfügbar.',
+                      ),
+                    ],
                   ),
                 ],
               ),
