@@ -5,6 +5,7 @@ extension _CookingViews on _PlanningPageState {
     final snapshot = !clear && cookingSession.recipe != null
         ? jsonEncode(
             CookingProgress(
+              started: cookingSession.started,
               recipe: cookingSession.recipe!,
               portions: cookingSession.portions,
               step: cookingSession.step,
@@ -102,6 +103,7 @@ extension _CookingViews on _PlanningPageState {
         cookingSession.step = progress.step
             .clamp(0, (restoredRecipe.steps.length - 1).clamp(0, 100000))
             .toInt();
+        cookingSession.started = progress.started;
         cookingSession.date = progress.date;
         cookingSession.day = progress.day;
         cookingSession.key = progress.key;
@@ -186,6 +188,7 @@ extension _CookingViews on _PlanningPageState {
       cookingSession.recipe = null;
       cookingSession.page = 0;
       cookingSession.step = 0;
+      cookingSession.started = false;
       cookingSession.portions = servings;
       cookingSession.day = null;
       cookingSession.date = null;
@@ -228,7 +231,7 @@ extension _CookingViews on _PlanningPageState {
     if (cookingSession.recipe != null &&
         cookingSession.key == key &&
         !cookingSession.cookedEntries.contains(key)) {
-      update(() => cookingSession.page = cookingSession.step > 0 ? 2 : 1);
+      update(() => cookingSession.page = cookingSession.resumePage);
       unawaited(CookingRuntime.enableKeepScreenOn());
       return;
     }
@@ -264,6 +267,7 @@ extension _CookingViews on _PlanningPageState {
       cookingSession.key = key;
       cookingSession.page = 1;
       cookingSession.step = 0;
+      cookingSession.started = false;
       cookingSession.timers.clear();
       cookingSession.uses.clear();
       cookingSession.remainingCookedPortions = (portions - servings)
@@ -308,12 +312,79 @@ extension _CookingViews on _PlanningPageState {
       ),
     ],
   );
+
+  void leaveCooking() {
+    update(() => cookingSession.page = 0);
+    unawaited(persistCookingProgress());
+    unawaited(CookingRuntime.disableKeepScreenOn());
+  }
+
+  Widget cookingHeader(String backLabel, VoidCallback onBack) => Row(
+    children: [
+      Expanded(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: onBack,
+            icon: const Icon(Icons.arrow_back, size: 20),
+            label: Text(backLabel),
+          ),
+        ),
+      ),
+      if (!cookingSession.cookedEntries.contains(cookingSession.key))
+        PopupMenuButton<String>(
+          key: const ValueKey('cooking-options'),
+          tooltip: 'Kochoptionen',
+          onSelected: (value) {
+            if (value == 'cancel') {
+              unawaited(cancelCooking());
+            } else {
+              leaveCooking();
+            }
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'later', child: Text('Später weiterkochen')),
+            PopupMenuItem(
+              value: 'cancel',
+              child: Text('Kochvorgang abbrechen'),
+            ),
+          ],
+        ),
+    ],
+  );
+
+  Widget cookingIngredientRows(List<IngredientAmount> ingredients) => Column(
+    children: [
+      for (final item in ingredients)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Text(item.name)),
+              const SizedBox(width: 16),
+              Flexible(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Text(
+                    amountLabel(item.quantity, item.unit),
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+
   List<Widget> cookingOverview() => [
-    proposalBack(
+    cookingHeader(
       cookingSession.day == null
           ? 'Zurück zum Rezept'
           : 'Zurück zum Wochenplan',
-      () => update(() => cookingSession.page = 0),
+      leaveCooking,
     ),
     gap(14),
     title('Zeit zu kochen.'),
@@ -349,7 +420,7 @@ extension _CookingViews on _PlanningPageState {
             gap(10),
             Text(
               'Die Zutaten werden für ${cookingSession.portions} Portionen berechnet. Übrige Portionen legst du nach dem Kochen fest.',
-              style: muted,
+              style: muted.copyWith(color: AppColors.lightText),
             ),
           ],
         ),
@@ -362,11 +433,7 @@ extension _CookingViews on _PlanningPageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           section('Das brauchst du'),
-          for (final i in cookingIngredients)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text('${amountLabel(i.quantity, i.unit)} ${i.name}'),
-            ),
+          cookingIngredientRows(cookingIngredients),
         ],
       ),
       padding: const EdgeInsets.all(16),
@@ -381,6 +448,7 @@ extension _CookingViews on _PlanningPageState {
                 update(() {
                   cookingSession.step = i;
                   cookingSession.page = 2;
+                  cookingSession.started = true;
                 });
                 unawaited(persistCookingProgress());
               },
@@ -395,29 +463,32 @@ extension _CookingViews on _PlanningPageState {
       ),
     gap(14),
     Text(
-      'Rezepttexte bleiben unverändert. Mengenangaben innerhalb eines Kochschritts beziehen sich gegebenenfalls auf die Originalportionen; maßgeblich ist deine skalierte Zutatenliste.',
+      'Die Zutatenliste ist auf deine Portionen abgestimmt. Frei geschriebene Mengen im Rezepttext können sich auf die Originalportionen beziehen.',
       style: muted,
     ),
-    if (cookingSession.timers.isNotEmpty) ...[gap(14), ...cookingTimerCards()],
+    if (cookingSession.timers.values.any((timer) => timer.started)) ...[
+      gap(14),
+      ...cookingTimerCards(),
+    ],
   ];
 
   CookingTimer stepTimer(int index) => cookingSession.timers.putIfAbsent(
     index,
-    () {
-      final match = RegExp(
-        r'(\d+)\s*(?:Minuten|Min\.|Min\b)',
-        caseSensitive: false,
-      ).firstMatch(cookingSession.recipe!.steps[index]);
-      return CookingTimer(
-        ((int.tryParse(match?.group(1) ?? '') ?? 5).clamp(1, 180).toInt()) * 60,
-      );
-    },
+    () => CookingTimer(
+      suggestedCookingSeconds(
+            renderRecipeStep(
+              cookingSession.recipe!,
+              cookingSession.recipe!.steps[index],
+              portions: cookingSession.portions,
+            ),
+          ) ??
+          300,
+    ),
   );
   List<Widget> cookingTimerCards() => [
-    for (final entry in cookingSession.timers.entries) ...[
-      cookingTimerCard(entry.key, entry.value),
-      gap(14),
-    ],
+    for (final entry in cookingSession.timers.entries.where(
+      (entry) => entry.value.started,
+    )) ...[cookingTimerCard(entry.key, entry.value), gap(14)],
   ];
   Widget cookingTimerCard(int index, CookingTimer timer) {
     final dark = timer.running;
@@ -441,12 +512,18 @@ extension _CookingViews on _PlanningPageState {
             ),
           ),
           gap(10),
-          Text(
-            timerLabel(timer.remaining),
-            style: TextStyle(
-              fontSize: 48,
-              fontWeight: FontWeight.w600,
-              color: color,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                timerLabel(timer.remaining),
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
             ),
           ),
           gap(8),
@@ -500,9 +577,17 @@ extension _CookingViews on _PlanningPageState {
       portions: cookingSession.portions,
     );
     if (steps.isEmpty) return cookingOverview();
-    final timer = stepTimer(cookingSession.step);
+    final rawStep = cookingSession.recipe!.steps[cookingSession.step];
+    final ingredients = ingredientsForCookingStep(
+      cookingSession.recipe!,
+      rawStep,
+      portions: cookingSession.portions,
+    );
+    final showTimer =
+        cookingSession.timers.containsKey(cookingSession.step) ||
+        suggestedCookingSeconds(steps[cookingSession.step]) != null;
     return [
-      proposalBack('Kochübersicht', () {
+      cookingHeader('Kochübersicht', () {
         update(() => cookingSession.page = 1);
         unawaited(persistCookingProgress());
       }),
@@ -516,8 +601,8 @@ extension _CookingViews on _PlanningPageState {
                 margin: const EdgeInsets.only(right: 6),
                 decoration: BoxDecoration(
                   color: i <= cookingSession.step
-                      ? AppColors.sage
-                      : AppColors.softGreen,
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -527,38 +612,75 @@ extension _CookingViews on _PlanningPageState {
       gap(18),
       Text(
         'SCHRITT ${cookingSession.step + 1} VON ${steps.length}',
-        style: const TextStyle(
-          color: AppColors.sage,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
       ),
       gap(18),
-      title(
-        steps[cookingSession.step].length <= 65
-            ? steps[cookingSession.step]
-            : 'Schritt ${cookingSession.step + 1}',
-      ),
-      gap(14),
-      if (steps[cookingSession.step].length > 65) ...[
+      panel(
         Text(
           steps[cookingSession.step],
-          style: const TextStyle(fontSize: 18, height: 1.5),
+          key: const ValueKey('cooking-current-instruction'),
+          style: const TextStyle(
+            fontSize: 22,
+            height: 1.5,
+            fontWeight: FontWeight.w600,
+          ),
         ),
+      ),
+      if (ingredients.isNotEmpty) ...[
         gap(18),
+        panel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Zutaten in diesem Schritt',
+                style: AppTheme.light.textTheme.titleMedium,
+              ),
+              gap(4),
+              Text(
+                'Gesamtmengen für ${cookingSession.portions} Portionen',
+                style: muted.copyWith(color: AppColors.lightText),
+              ),
+              cookingIngredientRows(ingredients),
+            ],
+          ),
+          color: AppColors.softGreen,
+        ),
       ],
-      cookingTimerCard(cookingSession.step, timer),
+      gap(18),
+      if (showTimer)
+        cookingTimerCard(cookingSession.step, stepTimer(cookingSession.step))
+      else
+        OutlinedButton.icon(
+          key: const ValueKey('cooking-add-timer'),
+          onPressed: () {
+            update(() => stepTimer(cookingSession.step));
+            unawaited(persistCookingProgress());
+          },
+          icon: const Icon(Icons.timer_outlined),
+          label: const Text('Timer hinzufügen'),
+        ),
       gap(18),
       if (cookingSession.timers.entries.any(
         (e) => e.key != cookingSession.step && e.value.started,
       )) ...[
-        section('Andere Timer im Blick'),
+        section('Weitere Timer'),
         for (final e in cookingSession.timers.entries.where(
           (e) => e.key != cookingSession.step && e.value.started,
         ))
           ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.timer_outlined),
             title: Text(
-              'Schritt ${e.key + 1} · ${timerLabel(e.value.remaining)}',
+              'Schritt ${e.key + 1} · ${timerLabel(e.value.remaining)}${e.value.remaining == 0
+                  ? ' · beendet'
+                  : e.value.running
+                  ? ''
+                  : ' · pausiert'}',
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
@@ -568,24 +690,15 @@ extension _CookingViews on _PlanningPageState {
           ),
         gap(14),
       ],
-      if (cookingSession.step > 0)
-        TextButton(
-          onPressed: () {
-            update(() => cookingSession.step--);
-            unawaited(persistCookingProgress());
-          },
-          child: const Text('Vorheriger Schritt'),
+      panel(
+        ExpansionTile(
+          key: const ValueKey('cooking-all-ingredients'),
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Alle Zutaten'),
+          subtitle: Text('${cookingSession.portions} Portionen', style: muted),
+          children: [cookingIngredientRows(cookingIngredients)],
         ),
-      surveyCard(
-        'Zutaten für ${cookingSession.portions} Portionen',
-        cookingIngredients
-            .map((i) => '${amountLabel(i.quantity, i.unit)} ${i.name}')
-            .join('\n'),
-      ),
-      gap(14),
-      Text(
-        'Timer laufen beim Schrittwechsel weiter. Beim Verlassen bleibt der Kochvorgang gespeichert und kann später fortgesetzt werden.',
-        style: muted,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
       ),
     ];
   }
@@ -688,73 +801,40 @@ extension _CookingViews on _PlanningPageState {
   }
 
   List<Widget> cookingFinishedView() => [
-    proposalBack('Zurück zur Kochübersicht', () {
+    cookingHeader('Zurück zur Kochübersicht', () {
       update(() => cookingSession.page = 1);
       unawaited(persistCookingProgress());
     }),
     gap(14),
-    const Text(
-      '✓ Kochschritte abgeschlossen',
-      style: TextStyle(color: AppColors.sage, fontWeight: FontWeight.w600),
+    Icon(
+      Icons.check_circle_outline,
+      size: 40,
+      color: Theme.of(context).colorScheme.primary,
     ),
     gap(12),
     title('Gekocht. Gut genutzt.'),
-    gap(12),
-    Text(
-      '${cookingSession.recipe!.name} · ${cookingSession.portions} Portionen',
-    ),
-    gap(18),
-    panel(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Verbrauchte Mengen übernehmen'),
-            subtitle: const Text('Vorschläge prüfen und bei Bedarf anpassen.'),
-            value: cookingSession.deductStock,
-            onChanged: (v) =>
-                update(() => cookingSession.deductStock = v ?? false),
-          ),
-          if (cookingSession.uses.isEmpty)
-            Text(
-              'Keine vorhandenen Vorräte eindeutig mit vergleichbaren Mengen zugeordnet. Es werden keine Mengen abgezogen.',
-              style: muted,
-            ),
-          for (final use in cookingSession.uses) ...[
-            Text(
-              use.item['name'] as String,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            TextButton(
-              onPressed: () => editCookingUse(use),
-              child: Text(
-                '${amountLabel(use.used, use.unit)} verbraucht · Ändern',
-              ),
-            ),
-            Text(
-              '${use.item['amount']} → ${amountLabel(((pantryAmount(use.item)?.$1 ?? 0) - (cookingSession.deductStock ? use.used : 0)).clamp(0, double.infinity).toDouble(), use.unit)}',
-              style: muted,
-            ),
-            gap(12),
-          ],
-          Text(
-            'Vergleichbare Mengen werden umgerechnet, zum Beispiel Kilogramm in Gramm. Fehlende Zutaten und unbekannte Packungsinhalte werden nicht automatisch abgezogen.',
-            style: muted,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-    ),
-    gap(18),
+    gap(8),
+    Text(cookingSession.recipe!.name, style: muted),
+    gap(20),
     panel(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          section('Übrige Portionen aufheben'),
+          Text(
+            'Was bleibt für später?',
+            style: AppTheme.light.textTheme.titleMedium,
+          ),
+          gap(14),
+          Text(
+            '${cookingSession.portions} Portionen gekocht',
+            style: muted.copyWith(color: AppColors.lightText),
+          ),
+          gap(12),
           Row(
             children: [
               IconButton(
+                key: const ValueKey('cooking-leftovers-decrease'),
+                tooltip: 'Weniger Portionen aufheben',
                 onPressed: cookingSession.remainingCookedPortions > 0
                     ? () =>
                           update(() => cookingSession.remainingCookedPortions--)
@@ -763,15 +843,17 @@ extension _CookingViews on _PlanningPageState {
               ),
               Expanded(
                 child: Text(
-                  '${cookingSession.remainingCookedPortions} Portionen',
+                  '${cookingSession.remainingCookedPortions} aufheben',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               IconButton(
+                key: const ValueKey('cooking-leftovers-increase'),
+                tooltip: 'Mehr Portionen aufheben',
                 onPressed:
                     cookingSession.remainingCookedPortions <
                         cookingSession.portions
@@ -782,18 +864,30 @@ extension _CookingViews on _PlanningPageState {
               ),
             ],
           ),
-          gap(12),
-          DropdownButtonFormField<String>(
-            initialValue: cookingSession.cookedStorage,
-            decoration: const InputDecoration(labelText: 'Aufbewahrung'),
-            items: [
-              for (final place in ['Kühlschrank', 'Gefrierfach'])
-                DropdownMenuItem(value: place, child: Text(place)),
-            ],
-            onChanged: (v) {
-              if (v != null) update(() => cookingSession.cookedStorage = v);
-            },
+          gap(8),
+          Text(
+            '${cookingSession.portions - cookingSession.remainingCookedPortions} gegessen · ${cookingSession.remainingCookedPortions} aufgehoben',
+            key: const ValueKey('cooking-portion-summary'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
+          if (cookingSession.remainingCookedPortions > 0) ...[
+            gap(20),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: cookingSession.cookedStorage,
+              decoration: const InputDecoration(labelText: 'Aufbewahrung'),
+              items: [
+                for (final place in ['Kühlschrank', 'Gefrierfach'])
+                  DropdownMenuItem(value: place, child: Text(place)),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  update(() => cookingSession.cookedStorage = value);
+                }
+              },
+            ),
+          ],
           gap(12),
           TextButton.icon(
             icon: const Icon(Icons.event_outlined),
@@ -814,12 +908,96 @@ extension _CookingViews on _PlanningPageState {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      color: AppColors.softGreen,
     ),
-    gap(14),
-    Text(
-      'Vorrat, Kochstatus und übrige Portionen werden lokal gespeichert. Sie werden erst beim Speichern verändert.',
-      style: muted,
+    gap(18),
+    panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SwitchListTile(
+            key: const ValueKey('cooking-deduct-stock'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Vorräte aktualisieren'),
+            subtitle: Text(
+              cookingSession.uses.isEmpty
+                  ? 'Keine passenden Mengen im Vorrat gefunden.'
+                  : 'Verbrauch prüfen und bei Bedarf anpassen.',
+            ),
+            value: cookingSession.deductStock,
+            onChanged: cookingSession.uses.isEmpty
+                ? null
+                : (value) => update(() => cookingSession.deductStock = value),
+          ),
+          if (cookingSession.deductStock)
+            for (final use in cookingSession.uses) ...[
+              const Divider(height: 24),
+              Text(
+                use.item['name'] as String,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              gap(6),
+              Text(
+                'Vorher: ${use.item['amount']} · Danach: ${amountLabel(((pantryAmount(use.item)?.$1 ?? 0) - use.used).clamp(0, double.infinity).toDouble(), use.unit)}',
+                style: muted,
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => editCookingUse(use),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(
+                    '${amountLabel(use.used, use.unit)} verbraucht · Ändern',
+                  ),
+                ),
+              ),
+            ],
+          if (cookingSession.uses.isNotEmpty &&
+              !cookingSession.deductStock) ...[
+            gap(8),
+            Text('Deine Vorratsmengen bleiben unverändert.', style: muted),
+          ],
+          gap(12),
+          Text(
+            'Nur eindeutig zugeordnete, vergleichbare Mengen werden abgezogen.',
+            style: muted,
+          ),
+        ],
+      ),
+    ),
+    gap(18),
+    panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Das wird gespeichert',
+            style: AppTheme.light.textTheme.titleMedium,
+          ),
+          gap(14),
+          Text(
+            '${cookingSession.portions - cookingSession.remainingCookedPortions} Portionen gegessen'
+            '${cookingSession.remainingCookedPortions > 0 ? '\n${cookingSession.remainingCookedPortions} Portionen im ${cookingSession.cookedStorage}' : '\nKeine Restportionen'}',
+          ),
+          gap(8),
+          Text(
+            cookingSession.deductStock &&
+                    cookingSession.uses.any((use) => use.used > 0)
+                ? 'Die oben geprüften Mengen werden vom Vorrat abgezogen.'
+                : 'Deine Vorratsmengen bleiben unverändert.',
+            style: muted.copyWith(color: AppColors.lightText),
+          ),
+          gap(8),
+          Text(
+            'Mit „Gekocht speichern“ bestätigst du diese Angaben.',
+            style: muted.copyWith(color: AppColors.lightText),
+          ),
+        ],
+      ),
+      color: AppColors.cream,
     ),
   ];
 
@@ -904,63 +1082,129 @@ extension _CookingViews on _PlanningPageState {
         : cookingSession.step + 1 < cookingSession.recipe!.steps.length
         ? 'Weiter: Schritt ${cookingSession.step + 2}'
         : 'Zubereitung abschließen';
+    final canGoBack = cookingSession.page == 2 && cookingSession.step > 0;
+    final visibleTimers = cookingSession.timers.entries
+        .where((entry) => entry.value.started)
+        .toList();
+    final next = FilledButton(
+      key: const ValueKey('cooking-next'),
+      onPressed:
+          alreadyCooked ||
+              (cloudOffline && cookingSession.page == 3) ||
+              (cookingSession.page == 1 && cookingSession.recipe!.steps.isEmpty)
+          ? null
+          : () {
+              if (cookingSession.page == 1) {
+                update(() {
+                  cookingSession.step = 0;
+                  cookingSession.page = 2;
+                  cookingSession.started = true;
+                });
+                unawaited(persistCookingProgress());
+              } else if (cookingSession.page == 3) {
+                saveCookingResult();
+              } else if (cookingSession.step + 1 <
+                  cookingSession.recipe!.steps.length) {
+                update(() => cookingSession.step++);
+                unawaited(persistCookingProgress());
+              } else {
+                prepareCookingReview();
+              }
+            },
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 56),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ),
+      child: Text(
+        alreadyCooked
+            ? 'Bereits gekocht ✓'
+            : cloudOffline && cookingSession.page == 3
+            ? 'Zum Speichern verbinden'
+            : label,
+        textAlign: TextAlign.center,
+      ),
+    );
+    final previous = OutlinedButton(
+      key: const ValueKey('cooking-previous'),
+      onPressed: () {
+        update(() => cookingSession.step--);
+        unawaited(persistCookingProgress());
+      },
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 56),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ),
+      child: const Text('Zurück'),
+    );
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1100),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed:
-                      alreadyCooked ||
-                          (cloudOffline && cookingSession.page == 3) ||
-                          (cookingSession.page == 1 &&
-                              cookingSession.recipe!.steps.isEmpty)
-                      ? null
-                      : () {
-                          if (cookingSession.page == 1) {
-                            update(() {
-                              cookingSession.step = 0;
-                              cookingSession.page = 2;
-                            });
-                            unawaited(persistCookingProgress());
-                          } else if (cookingSession.page == 3) {
-                            saveCookingResult();
-                          } else if (cookingSession.step + 1 <
-                              cookingSession.recipe!.steps.length) {
-                            update(() => cookingSession.step++);
-                            unawaited(persistCookingProgress());
-                          } else {
-                            prepareCookingReview();
-                          }
-                        },
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                  child: Text(
-                    alreadyCooked
-                        ? 'Bereits gekocht ✓'
-                        : cloudOffline && cookingSession.page == 3
-                        ? 'Zum Speichern verbinden'
-                        : label,
-                    textAlign: TextAlign.center,
+              if (cookingSession.page != 3 && visibleTimers.isNotEmpty) ...[
+                SingleChildScrollView(
+                  key: const ValueKey('cooking-pinned-timers'),
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final entry in visibleTimers)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ActionChip(
+                            key: ValueKey('cooking-pinned-timer-${entry.key}'),
+                            avatar: Icon(
+                              entry.value.remaining == 0
+                                  ? Icons.notifications_active_outlined
+                                  : Icons.timer_outlined,
+                              size: 18,
+                            ),
+                            label: Text(
+                              'Schritt ${entry.key + 1}: ${entry.value.remaining == 0 ? 'Fertig' : timerLabel(entry.value.remaining)}${entry.value.remaining > 0 && !entry.value.running ? ' · pausiert' : ''}',
+                            ),
+                            onPressed: () {
+                              update(() {
+                                cookingSession.step = entry.key;
+                                cookingSession.page = 2;
+                                cookingSession.started = true;
+                              });
+                              unawaited(persistCookingProgress());
+                            },
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              ),
-              if (!alreadyCooked) ...[
-                gap(4),
-                TextButton(
-                  onPressed: cancelCooking,
-                  child: const Text('Kochvorgang abbrechen'),
-                ),
+                gap(8),
               ],
-              gap(8),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  if (!canGoBack) {
+                    return SizedBox(width: double.infinity, child: next);
+                  }
+                  if (constraints.maxWidth < 340 ||
+                      MediaQuery.textScalerOf(context).scale(14) > 20) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [next, const SizedBox(height: 8), previous],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: previous),
+                      const SizedBox(width: 10),
+                      Expanded(flex: 2, child: next),
+                    ],
+                  );
+                },
+              ),
+              gap(6),
               Text(
                 cookingSession.page == 3
-                    ? 'Erst jetzt werden Vorräte und Reste aktualisiert.'
-                    : 'Zutaten für ${cookingSession.portions} Portionen · Timer laufen beim Schrittwechsel weiter.',
+                    ? 'Vorräte und Restportionen werden beim Speichern aktualisiert.'
+                    : 'Dein Fortschritt bleibt gespeichert.',
                 textAlign: TextAlign.center,
                 style: muted.copyWith(fontSize: 12),
               ),

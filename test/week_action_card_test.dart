@@ -268,6 +268,10 @@ void main() {
       expect(find.text('3 Portionen'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Kochen starten'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Timer hinzufügen'));
+      await tester.tap(find.text('Timer hinzufügen'));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Starten'));
       await tester.tap(find.text('Starten'));
       await tester.pumpAndSettle();
       expect(find.textContaining('TIMER LÄUFT'), findsOneWidget);
@@ -293,9 +297,7 @@ void main() {
 
       expect(find.text('Kochvorgang fortsetzen'), findsOneWidget);
       expect(
-        find.text(
-          'Schritt 2 von ${recipes.first.steps.length}',
-        ),
+        find.text('Schritt 2 von ${recipes.first.steps.length}'),
         findsOneWidget,
       );
       await tester.tap(find.text('Kochvorgang fortsetzen'));
@@ -328,6 +330,8 @@ void main() {
     await open(tester, store);
     await tester.tap(find.byKey(const ValueKey('week-primary-action')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Kochoptionen'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Kochvorgang abbrechen'));
     await tester.pumpAndSettle();
     expect(find.text('Kochvorgang abbrechen?'), findsOneWidget);
@@ -335,6 +339,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kochen starten'), findsOneWidget);
 
+    await tester.tap(find.byTooltip('Kochoptionen'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Kochvorgang abbrechen'));
     await tester.pumpAndSettle();
     await tester.tap(

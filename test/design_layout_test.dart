@@ -79,7 +79,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Mehr Portionen'));
       await tester.pumpAndSettle();
-      expect(find.text('3 Personen'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && widget.semanticsLabel == '3 Portionen',
+        ),
+        findsOneWidget,
+      );
       await reveal(tester, find.text('So kommt es auf den Tisch'));
       expect(find.text('So kommt es auf den Tisch'), findsOneWidget);
       expect(tester.takeException(), isNull);

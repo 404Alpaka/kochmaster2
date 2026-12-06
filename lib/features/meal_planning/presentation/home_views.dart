@@ -154,7 +154,7 @@ extension _HomeViews on _PlanningPageState {
     if (loading || saving) return;
     if (cookingSession.recipe != null &&
         !cookingSession.cookedEntries.contains(cookingSession.key)) {
-      update(() => cookingSession.page = cookingSession.step > 0 ? 2 : 1);
+      update(() => cookingSession.page = cookingSession.resumePage);
       unawaited(CookingRuntime.enableKeepScreenOn());
       return;
     }
@@ -237,7 +237,7 @@ extension _HomeViews on _PlanningPageState {
           homePlanCard(),
         gap(24),
         section(
-        'Ideen für heute',
+          'Ideen für heute',
           action: TextButton(
             key: const ValueKey('home-browse-recipes'),
             onPressed: () => selectTab(0),

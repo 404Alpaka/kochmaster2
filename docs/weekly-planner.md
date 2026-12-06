@@ -286,3 +286,44 @@ Planerstellung, Vorwochenübernahme, Rezeptideen und Gäste & Menüs erreichbar.
 
 Layout- und Bedienprüfung: `flutter test test/week_overview_test.dart`.
 Vorschauen: `flutter test --dart-define=CAPTURE_UX=true test/ux_visual_test.dart`.
+
+## Rezeptdetails und Kochen
+
+Die Rezeptansicht bündelt Zeit, Zutatenzahl und Portionswahl. Favorisieren ist
+über das Herz erreichbar; „Jetzt kochen“ und „Einplanen“ stehen jeweils einmal
+fest über der Navigation. Bei schmalen Displays oder großer Schrift stehen die
+beiden Aktionen untereinander. Notizen, Bewertung und weitere Aktionen bleiben
+aufklappbar.
+
+Im Kochmodus steht die aktuelle Anweisung im Vordergrund. Zutatenverweise und
+vollständige Zutatennamen ordnen passende, skalierte Gesamtmengen dem Schritt zu.
+Die Anzeige verteilt Mengen nicht automatisch auf mehrere Verwendungen derselben
+Zutat. Bei unklaren Formulierungen hilft die aufklappbare vollständige Zutatenliste.
+Frei geschriebene Mengen im Rezepttext behalten ihre ursprüngliche Bedeutung.
+
+Ein Timer erscheint als Vorschlag bei einer einzelnen Zeitangabe im Schritt;
+bei Zeitspannen wird der obere Wert verwendet. Bei mehreren Zeitangaben oder
+ohne Zeitangabe wird ein Timer ausdrücklich hinzugefügt. Seine Dauer muss wie
+bisher geprüft werden. Laufende und pausierte Timer bleiben beim Schrittwechsel
+erhalten. Gestartete Timer stehen zusätzlich fest über den Kochaktionen und
+führen beim Antippen zum zugehörigen Schritt; weitere Timer erscheinen auch
+kompakt im Schrittinhalt.
+„Zurück“ und „Weiter“ bleiben am unteren Rand erreichbar. „Später weiterkochen“
+und der weiterhin bestätigungspflichtige Abbruch liegen im Menü „Kochoptionen“.
+
+Der Abschluss zeigt gegessene und aufgehobene Portionen, bei Restportionen den
+Lagerort sowie Vorratsmengen vor und nach dem vorgeschlagenen Verbrauch. Die
+Vorratsbuchung lässt sich abschalten oder je Zutat korrigieren. Erst „Gekocht
+speichern“ verändert Vorräte, Restportionen und Kochhistorie; derselbe Vorgang
+wird nicht doppelt gebucht. Änderungen bleiben in den bestehenden privaten und
+gemeinsamen Speicherwegen.
+
+Gezielte Prüfungen: `test/cooking_redesign_test.dart`,
+`test/cooking_step_context_test.dart`, `test/week_action_card_test.dart` und
+`test/quantity_flow_test.dart`. Die Layoutprüfung umfasst 320, 390 und 1280 Pixel,
+große Schrift sowie Hell- und Dunkelmodus. Echte mobile Gerätetests bleiben
+zusätzlich erforderlich.
+
+Gerenderte Vorschauen mit lokalen Windows-Schriften:
+`flutter test --dart-define=CAPTURE_COOKING=true test/cooking_redesign_test.dart`.
+Die Bilder liegen anschließend unter `build/ux-review/09*.png`.

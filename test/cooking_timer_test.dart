@@ -52,32 +52,35 @@ void main() {
     expect(sauce.running, isTrue);
   });
 
-  test('cooking progress preserves recipe, portions, step, and timer deadline', () {
-    final deadline = DateTime.now().add(const Duration(minutes: 2));
-    final timer = CookingTimer(120)
-      ..started = true
-      ..deadline = deadline;
-    final progress = CookingProgress(
-      recipe: recipe,
-      portions: 4,
-      step: 1,
-      key: '2026-11-23:test-recipe',
-      date: DateTime(2026, 11, 23),
-      day: 0,
-      timers: {1: timer},
-    );
+  test(
+    'cooking progress preserves recipe, portions, step, and timer deadline',
+    () {
+      final deadline = DateTime.now().add(const Duration(minutes: 2));
+      final timer = CookingTimer(120)
+        ..started = true
+        ..deadline = deadline;
+      final progress = CookingProgress(
+        recipe: recipe,
+        portions: 4,
+        step: 1,
+        key: '2026-11-23:test-recipe',
+        date: DateTime(2026, 11, 23),
+        day: 0,
+        timers: {1: timer},
+      );
 
-    final restored = CookingProgress.fromJson(
-      jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>,
-    );
+      final restored = CookingProgress.fromJson(
+        jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>,
+      );
 
-    expect(restored.recipe.id, recipe.id);
-    expect(restored.portions, 4);
-    expect(restored.step, 1);
-    expect(restored.key, progress.key);
-    expect(restored.timers[1]!.deadline, deadline);
-    expect(restored.timers[1]!.running, isTrue);
-  });
+      expect(restored.recipe.id, recipe.id);
+      expect(restored.portions, 4);
+      expect(restored.step, 1);
+      expect(restored.key, progress.key);
+      expect(restored.timers[1]!.deadline, deadline);
+      expect(restored.timers[1]!.running, isTrue);
+    },
+  );
 
   test('expired timer remains detectable after restoring progress', () {
     final timer = CookingTimer(60)
@@ -99,5 +102,26 @@ void main() {
 
     expect(restored.timers[0]!.remaining, 0);
     expect(restored.timers[0]!.announced, isFalse);
+  });
+
+  test('the first started step survives restart without requiring a timer', () {
+    final progress = CookingProgress(
+      recipe: recipe,
+      portions: 2,
+      step: 0,
+      started: true,
+      key: 'first-step',
+      date: DateTime(2026, 12, 6),
+      day: null,
+      timers: {},
+    );
+    final restored = CookingProgress.fromJson(progress.toJson());
+    expect(restored.started, isTrue);
+    expect(restored.step, 0);
+    expect(restored.timers, isEmpty);
+    final legacy = progress.toJson()..remove('started');
+    expect(CookingProgress.fromJson(legacy).started, isFalse);
+    legacy['step'] = 1;
+    expect(CookingProgress.fromJson(legacy).started, isTrue);
   });
 }

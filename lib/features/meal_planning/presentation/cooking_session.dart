@@ -16,6 +16,8 @@ class CookingSession {
   Recipe? recipe;
   int portions = 2;
   int step = 0;
+  bool started = false;
+  int get resumePage => started ? 2 : 1;
   int? day;
   DateTime? date;
   String key = '';

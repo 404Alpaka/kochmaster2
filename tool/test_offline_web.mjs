@@ -5,9 +5,10 @@ import {resolve, extname, sep} from 'node:path';
 import assert from 'node:assert/strict';
 
 // Build with USE_DEMO=true, then run prepare_offline_web.mjs first.
+// An isolated demo build directory may be passed as the first argument.
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const root = resolve('build/web');
+const root = resolve(process.argv[2] ?? 'build/web');
 const mime = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript',
   '.wasm':'application/wasm', '.json':'application/json', '.png':'image/png',
   '.jpg':'image/jpeg', '.ttf':'font/ttf'};
@@ -43,6 +44,17 @@ async function reveal(locator) {
   }
   throw new Error('Control not found: ' + locator);
 }
+async function waitForChecked(expected) {
+  await page.waitForFunction(expected => Object.entries(localStorage).some(([key, value]) => {
+    if (!key.includes('offline:demo:guest:week:') || !value.includes('pasta')) return false;
+    // SharedPreferences stores a JSON-encoded string; support older raw cache
+    // values as well, so the assertion follows the actual durable plan.
+    let data = JSON.parse(value);
+    if (typeof data === 'string') data = JSON.parse(data);
+    return Array.isArray(data.plan?.checked) &&
+      data.plan.checked.some(item => item.ingredient_id === 'pasta') === expected;
+  }), expected);
+}
 try {
   await page.goto(origin);
   await semantics();
@@ -58,13 +70,13 @@ try {
   await actions.click();
   await page.getByText('Zum Wochenplan hinzufügen', {exact:true}).click();
   await page.getByText('Montag', {exact:true}).click();
-  await page.getByRole('button', {name:'Korb', exact:true}).click();
+  await page.getByRole('button', {name:'Einkauf', exact:true}).click();
   const noodles = () => page.getByRole('checkbox', {name:/Nudeln/});
   await reveal(noodles());
-  await noodles().check();
-  await page.waitForFunction(() => Object.entries(localStorage).some(([k,v]) =>
-    k.includes('offline:demo:guest:week:') && v.includes('pasta') &&
-    JSON.parse(v).plan.checked.some(item => item.ingredient_id === 'pasta')));
+  // Checking moves the row into the completed group and replaces its semantics
+  // node. Assert persisted state instead of the detached node's aria attribute.
+  await noodles().click();
+  await waitForChecked(true);
 
   const cached = await page.evaluate(async () => {
     const names = (await caches.keys()).filter(k => k.startsWith('mise-shell-'));
@@ -80,16 +92,17 @@ try {
   observe(page);
   await page.goto(origin, {waitUntil:'load'});
   await semantics();
-  await page.getByRole('button', {name:'Korb', exact:true}).click();
+  await page.getByRole('button', {name:'Einkauf', exact:true}).click();
+  const completed = page.getByRole('button', {name:/Erledigt \(\d+\)/});
+  await reveal(completed);
+  await completed.click();
   await reveal(noodles());
   assert.equal(await noodles().isChecked(), true);
-  await noodles().uncheck();
-  await page.waitForFunction(() => Object.entries(localStorage).some(([k,v]) =>
-    k.includes('offline:demo:guest:week:') && v.includes('pasta') &&
-    !JSON.parse(v).plan.checked.some(item => item.ingredient_id === 'pasta')));
+  await noodles().click();
+  await waitForChecked(false);
   await page.reload();
   await semantics();
-  await page.getByRole('button', {name:'Korb', exact:true}).click();
+  await page.getByRole('button', {name:'Einkauf', exact:true}).click();
   await reveal(noodles());
   assert.equal(await noodles().isChecked(), false);
   assert.deepEqual(errors, []);

@@ -610,34 +610,32 @@ extension _MiseViews on _PlanningPageState {
       IconData icon,
       VoidCallback? onPressed, {
       bool selected = false,
-    }) => Expanded(
-      child: Semantics(
-        selected: selected,
-        child: TextButton(
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
-            minimumSize: const Size(0, 64),
-            foregroundColor: selected ? AppColors.sage : AppColors.lightText,
-            backgroundColor: selected
-                ? AppColors.softGreen
-                : Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+    }) => Semantics(
+      selected: selected,
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+          minimumSize: const Size(0, 64),
+          foregroundColor: selected
+              ? AppColors.sage
+              : Theme.of(context).colorScheme.onSurface,
+          backgroundColor: selected ? AppColors.softGreen : Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 22),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11),
+              textAlign: TextAlign.center,
             ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 22),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: const TextStyle(fontSize: 11),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -672,37 +670,51 @@ extension _MiseViews on _PlanningPageState {
       gap(16),
       title(recipe.name),
       gap(6),
-      Text(
-        '${recipe.minutes} Min. · ${recipe.ingredients.length} Zutaten',
-        style: muted,
-      ),
-      gap(12),
-      Row(
+      Wrap(
+        spacing: 16,
+        runSpacing: 8,
         children: [
-          Expanded(
-            child: Text('Für', style: Theme.of(context).textTheme.titleLarge),
-          ),
-          IconButton(
-            tooltip: 'Weniger Portionen',
-            onPressed: detailServings > 1
-                ? () => update(() => detailServings--)
-                : null,
-            icon: const Icon(Icons.remove, size: 16),
-          ),
-          Text(
-            '$detailServings Personen',
-            style: const TextStyle(fontSize: 12),
-          ),
-          IconButton(
-            tooltip: 'Mehr Portionen',
-            onPressed: detailServings < 30
-                ? () => update(() => detailServings++)
-                : null,
-            icon: const Icon(Icons.add, size: 16),
+          recipeDetailFact(Icons.schedule, '${recipe.minutes} Min.'),
+          recipeDetailFact(
+            Icons.restaurant_outlined,
+            '${recipe.ingredients.length} Zutaten',
           ),
         ],
       ),
-      gap(10),
+      gap(18),
+      panel(
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Portionen',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Weniger Portionen',
+              onPressed: detailServings > 1
+                  ? () => update(() => detailServings--)
+                  : null,
+              icon: const Icon(Icons.remove, size: 16),
+            ),
+            Text(
+              '$detailServings',
+              semanticsLabel: '$detailServings Portionen',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            IconButton(
+              tooltip: 'Mehr Portionen',
+              onPressed: detailServings < 30
+                  ? () => update(() => detailServings++)
+                  : null,
+              icon: const Icon(Icons.add, size: 16),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      ),
+      gap(18),
       SegmentedButton<bool>(
         segments: const [
           ButtonSegment(value: false, label: Text('Zutaten')),
@@ -751,19 +763,29 @@ extension _MiseViews on _PlanningPageState {
                                 ),
                                 if (ingredientMatch.availableQuantity > 0)
                                   Text(
-                                    '${amountLabel(ingredientMatch.availableQuantity, ingredientMatch.unit)} vorhanden · ${amountLabel(ingredientMatch.missingQuantity, ingredientMatch.unit)} fehlen',
+                                    ingredientMatch.missingQuantity <= 0
+                                        ? 'Im Vorrat vorhanden'
+                                        : '${amountLabel(ingredientMatch.availableQuantity, ingredientMatch.unit)} vorhanden · ${amountLabel(ingredientMatch.missingQuantity, ingredientMatch.unit)} fehlen',
                                     style: muted,
                                   ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 10),
-                          Text(
-                            amountLabel(
-                              ingredientMatch.requiredQuantity,
-                              ingredientMatch.unit,
+                          Flexible(
+                            child: Align(
+                              alignment: Alignment.topRight,
+                              child: Text(
+                                amountLabel(
+                                  ingredientMatch.requiredQuantity,
+                                  ingredientMatch.unit,
+                                ),
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -820,7 +842,7 @@ extension _MiseViews on _PlanningPageState {
                             recipe.steps[i],
                             portions: detailServings,
                           ),
-                          style: muted,
+                          style: muted.copyWith(color: AppColors.lightText),
                         ),
                       ),
                     ],
@@ -836,8 +858,9 @@ extension _MiseViews on _PlanningPageState {
         title: const Text('Notizen & weitere Aktionen'),
         tilePadding: EdgeInsets.zero,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
             children: [
               action(
                 rememberedRecipes.contains(recipe.id) ? 'Gemerkt' : 'Merken',
@@ -846,21 +869,6 @@ extension _MiseViews on _PlanningPageState {
                     : Icons.bookmark_border,
                 () => toggleRecipePreference(rememberedRecipes, recipe),
                 selected: rememberedRecipes.contains(recipe.id),
-              ),
-              action(
-                'Favorit',
-                favoriteRecipes.contains(recipe.id)
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-                () => toggleRecipePreference(favoriteRecipes, recipe),
-                selected: favoriteRecipes.contains(recipe.id),
-              ),
-              action(
-                'Einplanen',
-                Icons.calendar_month_outlined,
-                saving || loading || loadError != null
-                    ? null
-                    : () => addRecipe(recipe, portions: detailServings),
               ),
               action(
                 'Ausblenden',
@@ -969,24 +977,35 @@ extension _MiseViews on _PlanningPageState {
     ];
   }
 
+  Widget recipeDetailFact(IconData icon, String label) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(
+        icon,
+        size: 18,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+      const SizedBox(width: 6),
+      Flexible(child: Text(label, style: muted)),
+    ],
+  );
+
   Widget recipeDetailActionBar() => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 1100),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 10, 22, 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final actions = <Widget>[
+              FilledButton.icon(
+                key: const ValueKey('recipe-start-cooking'),
                 onPressed: () =>
                     openCooking(openedRecipe!, portions: detailServings),
                 icon: const Icon(Icons.restaurant_outlined, size: 18),
                 label: const Text('Jetzt kochen'),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
+              OutlinedButton.icon(
                 onPressed:
                     saving || loading || loadError != null || readOnlyPlanEdits
                     ? null
@@ -994,8 +1013,22 @@ extension _MiseViews on _PlanningPageState {
                 icon: const Icon(Icons.calendar_month_outlined, size: 18),
                 label: const Text('Einplanen'),
               ),
-            ),
-          ],
+            ];
+            if (constraints.maxWidth < 340 ||
+                MediaQuery.textScalerOf(context).scale(14) > 20) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [actions[0], const SizedBox(height: 8), actions[1]],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: actions[0]),
+                const SizedBox(width: 10),
+                Expanded(child: actions[1]),
+              ],
+            );
+          },
         ),
       ),
     ),

@@ -4,7 +4,11 @@ enum _MealAdjustment { recipe, swap, ingredient, personal, remove }
 
 extension _WeekOverview on _PlanningPageState {
   bool get weekOverviewActive =>
-      tab == 1 && surveyStep == 0 && draft == null && !readOnlyPlanEdits;
+      tab == 1 &&
+      cookingSession.page == 0 &&
+      surveyStep == 0 &&
+      draft == null &&
+      !readOnlyPlanEdits;
 
   bool get weekControlsBlocked =>
       saving ||
