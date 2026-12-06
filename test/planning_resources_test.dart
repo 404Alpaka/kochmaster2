@@ -18,7 +18,7 @@ Recipe meal(
   minutes: 20,
   servings: 2,
   ingredients: [IngredientAmount('spinach', 'Spinat', quantity, unit)],
-  steps: const [],
+  steps: const ['Spinat in der Pfanne garen.'],
   costClass: costClass,
   verifiedAllergens: allergens,
   verifiedDiets: diets,
