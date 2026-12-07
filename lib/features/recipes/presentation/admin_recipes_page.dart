@@ -99,7 +99,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
 
   Widget recipeCard(AdminRecipe entry) {
     final recipe = entry.recipe;
-    final quality = inspectRecipeQuality(recipe);
+    final quality = inspectRecipeQuality(recipe, includeFeatureHints: true);
     final label = entry.deleted
         ? 'Im Papierkorb'
         : entry.published

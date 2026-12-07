@@ -675,6 +675,17 @@ extension _MiseViews on _PlanningPageState {
         runSpacing: 8,
         children: [
           recipeDetailFact(Icons.schedule, '${recipe.minutes} Min.'),
+          if (recipe.activeMinutes != null)
+            recipeDetailFact(
+              Icons.timelapse_outlined,
+              'ca. ${recipe.activeMinutes} Min. aktiv',
+            ),
+          if (const {'low', 'medium', 'high'}.contains(recipe.costClass))
+            recipeDetailFact(Icons.euro_outlined, switch (recipe.costClass) {
+              'low' => 'Günstig',
+              'medium' => 'Mittlere Kosten',
+              _ => 'Höhere Kosten',
+            }),
           recipeDetailFact(
             Icons.restaurant_outlined,
             '${recipe.ingredients.length} Zutaten',
@@ -725,6 +736,7 @@ extension _MiseViews on _PlanningPageState {
             update(() => recipeShowPreparation = value.single),
       ),
       gap(14),
+      if (!recipeShowPreparation) RecipeNutritionFacts(recipe: recipe),
       if (!recipeShowPreparation) ...[
         OutlinedButton.icon(
           key: const ValueKey('replace-recipe-ingredient'),

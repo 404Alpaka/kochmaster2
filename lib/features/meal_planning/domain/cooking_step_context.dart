@@ -14,9 +14,9 @@ List<IngredientAmount> ingredientsForCookingStep(
   final plainText = step.replaceAll(RegExp(r'\{\{ingredient:[^}]+\}\}'), ' ');
   final factor = portions / recipe.servings;
   return [
-    for (final item in recipe.ingredients)
+    for (final item in recipe.instructionIngredients)
       if (references.contains(item.referenceKey) ||
-          (item.name.trim().isNotEmpty &&
+          (references.isEmpty && item.name.trim().isNotEmpty &&
               RegExp(
                 '(^|[^a-zäöüß])${RegExp.escape(item.name.trim())}(?=\$|[^a-zäöüß])',
                 caseSensitive: false,

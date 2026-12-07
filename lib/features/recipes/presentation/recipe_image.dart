@@ -11,6 +11,10 @@ String? recipeImageSource(Recipe recipe) {
 String recipeImageCaption(Recipe recipe) {
   final source = recipeImageSource(recipe);
   if (source == null) return 'Noch kein Rezeptbild hinterlegt';
+  if (source.contains('editorial-20261207-') ||
+      source.startsWith('assets/images/recipes/')) {
+    return 'KI-generiertes Bild · Serviervorschlag';
+  }
   return source.startsWith('assets/')
       ? 'Stockfoto · Serviervorschlag'
       : 'Rezeptbild';

@@ -181,6 +181,10 @@ class IngredientSubstitutions {
         ): change,
     };
     final snapshot = recipeSnapshot(recipe);
+    for (final field in recipeNutritionFields) {
+      snapshot[field] = null;
+    }
+    snapshot['nutrition_is_estimated'] = true;
     final adjusted = recipe.ingredients.map((item) {
       final change =
           byKey[(item.ingredientId, canonicalQuantityUnit(item.unit))];

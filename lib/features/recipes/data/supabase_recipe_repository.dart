@@ -40,6 +40,14 @@ class SupabaseRecipeRepository implements RecipeRepository {
 
 Recipe recipeFromRow(Map<String, dynamic> row, {int favoriteCount = 0}) =>
     Recipe(
+      adaptationRules: (row['adaptation_rules'] as List? ?? [])
+          .map((r) => Map<String, dynamic>.from(r as Map)).toList(),
+      caloriesPerServing: (row['calories_kcal_per_serving'] as num?)
+          ?.toDouble(),
+      proteinPerServing: (row['protein_g_per_serving'] as num?)?.toDouble(),
+      carbsPerServing: (row['carbs_g_per_serving'] as num?)?.toDouble(),
+      fatPerServing: (row['fat_g_per_serving'] as num?)?.toDouble(),
+      nutritionIsEstimated: row['nutrition_is_estimated'] != false,
       primarySide: row['primary_side'] as String?,
       dishType: row['dish_type'] as String?,
       mainIngredient: row['main_ingredient'] as String?,

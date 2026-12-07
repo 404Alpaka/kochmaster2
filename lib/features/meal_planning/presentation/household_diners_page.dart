@@ -8,9 +8,11 @@ class HouseholdDinersPage extends StatefulWidget {
     super.key,
     required this.initial,
     this.readOnly = false,
+    this.currentUserId,
   });
   final List<PlanningDiner> initial;
   final bool readOnly;
+  final String? currentUserId;
   @override
   State<HouseholdDinersPage> createState() => _HouseholdDinersPageState();
 }
@@ -33,6 +35,9 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
         .where((e) => !planningAllergens.contains(e))
         .join(', ');
     var confirmed = existing.rulesKnown;
+    var displayName=existing.name;
+    var dislikes=existing.dislikes.join(', ');
+    var likes=existing.likes.join(', ');
     final result = await showDialog<PlanningDiner>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -43,6 +48,20 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                TextFormField(initialValue:displayName,
+                  decoration:const InputDecoration(labelText:'Name der Person'),
+                  onChanged:(v)=>displayName=v),
+                const SizedBox(height:12),
+                TextFormField(initialValue:dislikes,
+                  decoration:const InputDecoration(labelText:'Mag ich nicht',
+                    hintText:'Zum Beispiel Tomaten, Pilze – mit Komma'),
+                  onChanged:(v)=>dislikes=v),
+                const SizedBox(height:12),
+                TextFormField(initialValue:likes,
+                  decoration:const InputDecoration(labelText:'Lieblingszutaten',
+                    hintText:'Zum Beispiel Brokkoli, Reis – mit Komma'),
+                  onChanged:(v)=>likes=v),
+                const SizedBox(height:12),
                 const Text(
                   'Diese Angaben gelten verbindlich für gemeinsame Vorschläge und sind im Haushalt sichtbar.',
                 ),
@@ -113,7 +132,9 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
                 context,
                 PlanningDiner(
                   id: existing.id,
-                  name: existing.name,
+                  name: displayName.trim().isEmpty ? existing.name : displayName.trim(),
+                  dislikes:dislikes.split(',').map((s)=>s.trim()).where((s)=>s.isNotEmpty).toSet(),
+                  likes:likes.split(',').map((s)=>s.trim()).where((s)=>s.isNotEmpty).toSet(),
                   participates: existing.participates,
                   confirmed: confirmed,
                   diet: diet,
@@ -179,7 +200,7 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
           padding: const EdgeInsets.all(16),
           children: [
             const Text(
-              'Wähle alle mitessenden Personen. Für jede aktive Person müssen die festen Regeln bestätigt sein. Der Geschmack richtet sich weiterhin nach einem persönlichen Profil.',
+              'Jede Person hat eigene Abneigungen, Lieblingszutaten und feste Regeln. Diese Profile sind im Haushalt sichtbar. Für Kinder und Personen ohne Konto kannst du weitere Profile anlegen. Die Portionenzahl allein legt keine Personenprofile an.',
             ),
             const SizedBox(height: 16),
             for (var i = 0; i < diners.length; i++)
@@ -200,7 +221,7 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
                               : '${diners[i].diet} · ${diners[i].exclusions.isEmpty ? 'keine festen Ausschlüsse' : diners[i].exclusions.join(', ')}',
                         ),
                         value: diners[i].participates,
-                        onChanged: widget.readOnly
+                        onChanged: widget.readOnly && diners[i].id!=widget.currentUserId
                             ? null
                             : (v) => setState(() {
                                 final d = diners[i];
@@ -211,13 +232,17 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
                                   confirmed: d.confirmed,
                                   diet: d.diet,
                                   exclusions: d.exclusions,
+                                  dislikes:d.dislikes, likes:d.likes,
                                 );
                               }),
                       ),
                       TextButton(
-                        onPressed: widget.readOnly ? null : () => edit(i),
+                        onPressed: widget.readOnly && diners[i].id!=widget.currentUserId ? null : () => edit(i),
                         child: const Text('Feste Regeln bearbeiten'),
                       ),
+                      Text(diners[i].dislikes.isEmpty ? 'Keine Abneigungen angegeben'
+                        : 'Mag nicht: ${diners[i].dislikes.join(', ')}'),
+                      if(diners[i].likes.isNotEmpty) Text('Mag gern: ${diners[i].likes.join(', ')}'),
                       if (diners[i].id.startsWith('guest:'))
                         TextButton(
                           onPressed: widget.readOnly
@@ -239,7 +264,7 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
         ),
       ),
     ),
-    bottomNavigationBar: widget.readOnly
+    bottomNavigationBar: widget.readOnly && widget.currentUserId==null
         ? null
         : SafeArea(
             top: false,

@@ -205,6 +205,12 @@ extension _RecipeCollectionViews on _PlanningPageState {
         'name': recipe?.name ?? '',
         'servings': '${recipe?.servings ?? 2}',
         'minutes': '${recipe?.minutes ?? 30}',
+        'image_url': recipe?.imageUrl,
+        'nutrition_recipe': recipe == null ? null : recipeSnapshot(recipe),
+        'planning': {
+          for (final field in recipePlanningFields)
+            field: recipe == null ? null : recipeSnapshot(recipe)[field],
+        },
         'categories': recipe?.categories.toList() ?? <String>[],
         'source': record?['source'] ?? '',
         'notes': record?['notes'] ?? '',
@@ -216,6 +222,7 @@ extension _RecipeCollectionViews on _PlanningPageState {
                     'key':
                         '${DateTime.now().microsecondsSinceEpoch}-${i.ingredientId}',
                     'id': i.ingredientId,
+                    'step_key': i.referenceKey,
                     'name': i.name,
                     'quantity': '${i.quantity}',
                     'unit': i.unit,
@@ -235,6 +242,8 @@ extension _RecipeCollectionViews on _PlanningPageState {
       (personalRecipeDraft['ingredients'] as List).cast<Map<String, dynamic>>();
   List<Map<String, dynamic>> get personalStepRows =>
       (personalRecipeDraft['steps'] as List).cast<Map<String, dynamic>>();
+  Map<String, dynamic> get personalPlanningMetadata =>
+      personalRecipeDraft['planning'] as Map<String, dynamic>;
   Widget personalField(
     String field,
     String label, {
@@ -319,6 +328,31 @@ extension _RecipeCollectionViews on _PlanningPageState {
             }),
           ),
       ],
+    ),
+    gap(18),
+    panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          section('Planungsmerkmale'),
+          Text(
+            'Geprüfte Angaben helfen bei Kochzeit, Abwechslung und Budget. Leere Felder bleiben unbekannt.',
+            style: muted,
+          ),
+          gap(12),
+          RecipePlanningFields(
+            key: ValueKey('personal-planning-${personalRecipeDraft['id']}'),
+            values: personalPlanningMetadata,
+            totalMinutes: () =>
+                int.tryParse(personalRecipeDraft['minutes'] as String),
+            activeMinutesText:
+                personalRecipeDraft['active_minutes_text'] as String?,
+            onActiveMinutesChanged: (value) =>
+                personalRecipeDraft['active_minutes_text'] = value,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
     ),
     gap(18),
     panel(
@@ -463,10 +497,11 @@ extension _RecipeCollectionViews on _PlanningPageState {
   String personalIngredientId(Map<String, dynamic> row) {
     if (row['id'] is String) return row['id'] as String;
     final name = (row['name'] as String).trim().toLowerCase();
-    for (final r in recipes)
+    for (final r in recipes) {
       for (final i in r.ingredients) {
         if (i.name.toLowerCase() == name) return i.ingredientId;
       }
+    }
     return 'personal-ingredient-${Uri.encodeComponent(name)}';
   }
 
@@ -478,6 +513,15 @@ extension _RecipeCollectionViews on _PlanningPageState {
     final name = (personalRecipeDraft['name'] as String).trim();
     final portions = int.tryParse(personalRecipeDraft['servings'] as String);
     final minutes = int.tryParse(personalRecipeDraft['minutes'] as String);
+    final activeTimeError = validateActiveMinutes(
+      personalRecipeDraft['active_minutes_text'] as String? ??
+          personalPlanningMetadata['active_minutes']?.toString(),
+      minutes,
+    );
+    if (activeTimeError != null) {
+      update(() => personalRecipeError = activeTimeError);
+      return;
+    }
     final invalidIngredients = personalIngredientRows.any((r) {
       final q = double.tryParse((r['quantity'] as String).replaceAll(',', '.'));
       return (r['name'] as String).trim().isEmpty ||
@@ -502,11 +546,22 @@ extension _RecipeCollectionViews on _PlanningPageState {
       );
       return;
     }
-    final recipe = Recipe(
+    var recipe = Recipe(
       id: personalRecipeDraft['id'] as String,
       name: name,
       minutes: minutes,
       servings: portions,
+      imageUrl: personalRecipeDraft['image_url'] as String?,
+      primarySide: personalPlanningMetadata['primary_side'] as String?,
+      dishType: personalPlanningMetadata['dish_type'] as String?,
+      mainIngredient: personalPlanningMetadata['main_ingredient'] as String?,
+      activeMinutes: personalPlanningMetadata['active_minutes'] as int?,
+      preparationMethod:
+          personalPlanningMetadata['preparation_method'] as String?,
+      flavors: (personalPlanningMetadata['flavors'] as List? ?? [])
+          .cast<String>()
+          .toSet(),
+      costClass: personalPlanningMetadata['cost_class'] as String?,
       categories: (personalRecipeDraft['categories'] as List)
           .cast<String>()
           .toSet(),
@@ -517,12 +572,42 @@ extension _RecipeCollectionViews on _PlanningPageState {
             (row['name'] as String).trim(),
             double.parse((row['quantity'] as String).replaceAll(',', '.')),
             (row['unit'] as String).trim(),
+            stepKey: row['step_key'] as String?,
           ),
       ],
       steps: [
         for (final row in personalStepRows) (row['text'] as String).trim(),
       ],
     );
+    final oldSnapshot =
+        personalRecipeDraft['nutrition_recipe'] as Map<String, dynamic>?;
+    if (oldSnapshot != null) {
+      final oldRecipe = recipeFromSnapshot(oldSnapshot);
+      String foodSignature(Recipe value) => jsonEncode([
+        for (final item in value.ingredients)
+          [item.ingredientId, item.name, item.quantity, item.unit],
+        value.steps,
+      ]);
+      if (foodSignature(recipe) == foodSignature(oldRecipe)) {
+        recipe = recipeFromSnapshot({
+          ...recipeSnapshot(recipe),
+          for (final field in recipeNutritionFields)
+            field: oldSnapshot[field] == null
+                ? null
+                : (oldSnapshot[field] as num) * oldRecipe.servings / portions,
+          'nutrition_is_estimated': oldRecipe.nutritionIsEstimated,
+        });
+      }
+    }
+    final report = inspectRecipeQuality(recipe);
+    if (report.hasBlockingIssues) {
+      update(
+        () => personalRecipeError = report.issues
+            .firstWhere((issue) => issue.blocking)
+            .message,
+      );
+      return;
+    }
     final record = {
       'recipe': recipeSnapshot(recipe),
       'kind': personalRecipeDraft['kind'],

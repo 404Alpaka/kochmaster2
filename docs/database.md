@@ -28,6 +28,11 @@ Rezepte in der App; siehe [Rezeptverwaltung](admin.md).
 
 ## Migrationen
 
+Stand 07.12.2026: Der separate `km_…`-Rezeptimport wurde nach dem Abgleich im
+privaten Schema `recipe_archive` archiviert. Der aktive Katalog verwendet weiter
+`recipes`, `recipe_ingredients` und `ingredients`.
+Details: [Bereinigung des Rezeptkatalogs](recipe-catalog-archive.md).
+
 Für eine neue Datenbank alle Dateien in `supabase/migrations/` vollständig
 in dieser Reihenfolge ausführen:
 
@@ -51,6 +56,10 @@ in dieser Reihenfolge ausführen:
 | `202612040001_household_menu_events.sql` | Gemeinsame Menüs, Varianten und Aufgaben mit RLS und Versionsvergleich; siehe [Menüplanung](guest-menus.md) |
 | `202612050001_quick_swap_catalog.sql` | 16 schnelle Abendessen mit gemeinsamem Einkauf und drei gegen den geprüften Inhalt abgesicherte Ernährungsprüfungen; siehe [Tauschgerichte](quick-swap-catalog.md) |
 | `202612050002_household_live_notifications.sql` | Geschützte Postfächer für Rezeptänderungen, persönlicher Export und Realtime-Freigaben; siehe [Live-Abgleich](household-live.md) |
+| `202612060001_receipt_budget.sql` | Belegausgaben im Haushalt und Schutz der Budgetdaten |
+| `202612060002_household_push.sql` | Haushaltsbezogene Push-Benachrichtigungen |
+| `202612070001_complete_recipe_information.sql` | Rezeptinformationen, Nährwertschätzungen und geschützte redaktionelle Sicherungen; siehe [Rezeptpflege](recipe-enrichment.md) |
+| `202612070002_archive_legacy_recipe_catalog.sql` | Fehlende Beschreibungen und Importhistorie übernehmen; die drei alten `km_…`-Tabellen privat archivieren |
 
 Bei bestehenden Projekten zuerst prüfen, welche Migrationen bereits angewendet
 wurden. Die Dateien sind keine beliebig wiederholbaren Setup-Skripte.

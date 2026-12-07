@@ -4,8 +4,15 @@ import 'package:crypto/crypto.dart';
 
 import '../../recipes/domain/recipe.dart';
 
-String menuRecipeSignature(Recipe recipe) =>
-    sha256.convert(utf8.encode(jsonEncode(recipeSnapshot(recipe)))).toString();
+String menuRecipeSignature(Recipe recipe) {
+  final snapshot = recipeSnapshot(recipe);
+  // Nutrient display data does not alter cooking times. Excluding these new
+  // fields also preserves signatures for menus confirmed before their addition.
+  for (final field in [...recipeNutritionFields, 'nutrition_is_estimated', 'adaptation_rules']) {
+    snapshot.remove(field);
+  }
+  return sha256.convert(utf8.encode(jsonEncode(snapshot))).toString();
+}
 
 enum MenuHeatSource {
   none('Kein Kochfeld / Ofen'),

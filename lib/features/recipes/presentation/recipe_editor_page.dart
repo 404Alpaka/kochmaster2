@@ -12,6 +12,7 @@ import '../data/recipe_image_uploader.dart';
 import '../domain/recipe.dart';
 import '../domain/recipe_quality.dart';
 import 'recipe_quality_panel.dart';
+import 'recipe_planning_fields.dart';
 import 'recipe_image.dart';
 import 'ingredient_search_sheet.dart';
 import '../../../core/theme/app_theme.dart';
@@ -110,7 +111,19 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
           .where((step) => step.isNotEmpty)
           .toList(),
       verifiedDiets: diets,
+      verifiedAllergens: allergens,
+      categories: categories,
+      primarySide: planningMetadata['primary_side'] as String?,
+      dishType: planningMetadata['dish_type'] as String?,
+      mainIngredient: planningMetadata['main_ingredient'] as String?,
+      activeMinutes: planningMetadata['active_minutes'] as int?,
+      preparationMethod: planningMetadata['preparation_method'] as String?,
+      flavors: (planningMetadata['flavors'] as List? ?? [])
+          .cast<String>()
+          .toSet(),
+      costClass: planningMetadata['cost_class'] as String?,
     ),
+    includeFeatureHints: true,
   );
   @override
   void initState() {
@@ -128,16 +141,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
       categories.addAll(existing.recipe.categories);
       final snapshot = recipeSnapshot(existing.recipe);
       planningMetadata = {
-        for (final key in [
-          'primary_side',
-          'dish_type',
-          'main_ingredient',
-          'active_minutes',
-          'preparation_method',
-          'flavors',
-          'cost_class',
-        ])
-          key: snapshot[key],
+        for (final key in recipePlanningFields) key: snapshot[key],
       };
       rows.addAll(
         existing.recipe.ingredients.map(
@@ -1236,154 +1240,9 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
                           'Planungsmerkmale',
                           'Nur geprüfte Angaben eintragen. Leere Felder bleiben unbekannt.',
                           [
-                            DropdownButtonFormField<String>(
-                              initialValue:
-                                  planningMetadata['primary_side'] as String?,
-                              decoration: const InputDecoration(
-                                labelText: 'Primäre Hauptbeilage',
-                              ),
-                              items: const [
-                                DropdownMenuItem<String>(
-                                  value: null,
-                                  child: Text('Unbekannt'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'none',
-                                  child: Text('Keine Hauptbeilage'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'rice',
-                                  child: Text('Reis'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'pasta',
-                                  child: Text('Nudeln'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'potato',
-                                  child: Text('Kartoffeln'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'bread',
-                                  child: Text('Brot'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'couscous',
-                                  child: Text('Couscous'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'bulgur',
-                                  child: Text('Bulgur'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'oats',
-                                  child: Text('Haferflocken'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 'other',
-                                  child: Text('Andere'),
-                                ),
-                              ],
-                              onChanged: (v) =>
-                                  planningMetadata['primary_side'] = v,
-                            ),
-                            for (final field in const {
-                              'dish_type': 'Gerichtsart',
-                              'main_ingredient': 'Dominante Hauptzutat',
-                              'preparation_method': 'Zubereitungsart',
-                            }.entries)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: TextFormField(
-                                  initialValue:
-                                      planningMetadata[field.key] as String? ??
-                                      '',
-                                  decoration: InputDecoration(
-                                    labelText: field.value,
-                                  ),
-                                  onChanged: (v) =>
-                                      planningMetadata[field.key] =
-                                          v.trim().isEmpty
-                                          ? null
-                                          : v.trim().toLowerCase(),
-                                ),
-                              ),
-                            DropdownButtonFormField<String>(
-                              initialValue:
-                                  planningMetadata['cost_class'] as String?,
-                              isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'Grobe Kostenklasse (optional)',
-                              ),
-                              items: [
-                                const DropdownMenuItem<String>(
-                                  value: null,
-                                  child: Text('Unbekannt'),
-                                ),
-                                const DropdownMenuItem(
-                                  value: 'low',
-                                  child: Text('Günstig'),
-                                ),
-                                const DropdownMenuItem(
-                                  value: 'medium',
-                                  child: Text('Mittel'),
-                                ),
-                                const DropdownMenuItem(
-                                  value: 'high',
-                                  child: Text('Hoch'),
-                                ),
-                                if (planningMetadata['cost_class'] != null &&
-                                    !const {
-                                      'low',
-                                      'medium',
-                                      'high',
-                                    }.contains(planningMetadata['cost_class']))
-                                  DropdownMenuItem(
-                                    value:
-                                        planningMetadata['cost_class']
-                                            as String,
-                                    child: Text(
-                                      planningMetadata['cost_class'] as String,
-                                    ),
-                                  ),
-                              ],
-                              onChanged: (v) =>
-                                  planningMetadata['cost_class'] = v,
-                            ),
-                            TextFormField(
-                              initialValue:
-                                  planningMetadata['active_minutes']
-                                      ?.toString() ??
-                                  '',
-                              decoration: const InputDecoration(
-                                labelText: 'Aktive Arbeitszeit in Minuten',
-                              ),
-                              keyboardType: TextInputType.number,
-                              validator: (v) =>
-                                  v == null ||
-                                      v.isEmpty ||
-                                      (int.tryParse(v) != null &&
-                                          int.parse(v) >= 0)
-                                  ? null
-                                  : 'Gültige Minuten eingeben',
-                              onChanged: (v) =>
-                                  planningMetadata['active_minutes'] =
-                                      int.tryParse(v),
-                            ),
-                            TextFormField(
-                              initialValue:
-                                  (planningMetadata['flavors'] as List? ?? [])
-                                      .join(', '),
-                              decoration: const InputDecoration(
-                                labelText:
-                                    'Geschmacksmerkmale, durch Komma getrennt',
-                              ),
-                              onChanged: (v) => planningMetadata['flavors'] = v
-                                  .split(',')
-                                  .map((s) => s.trim().toLowerCase())
-                                  .where((s) => s.isNotEmpty)
-                                  .toSet()
-                                  .toList(),
+                            RecipePlanningFields(
+                              values: planningMetadata,
+                              totalMinutes: () => int.tryParse(minutes.text),
                             ),
                           ],
                         ),

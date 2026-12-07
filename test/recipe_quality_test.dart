@@ -48,4 +48,48 @@ void main() {
       isTrue,
     );
   });
+  test(
+    'Naturtofu and explicit egg-free noodles do not trigger false warnings',
+    () {
+      final tofu = recipe(
+        name: 'Tofu-Gemüse-Pfanne',
+        ingredients: const [IngredientAmount('tofu', 'Naturtofu', 200, 'g')],
+      );
+      expect(
+        inspectRecipeQuality(tofu).issues
+            .any((i) => i.code == 'title_ingredient'),
+        isFalse,
+      );
+      final noodles = recipeFromSnapshot({
+        ...recipeSnapshot(
+          recipe(
+            ingredients: const [
+              IngredientAmount('pasta', 'Hartweizennudeln ohne Ei', 200, 'g'),
+            ],
+          ),
+        ),
+        'verified_diets': ['Vegan', 'Vegetarisch'],
+      });
+      expect(
+        inspectRecipeQuality(noodles).issues.any((i) => i.code == 'diet'),
+        isFalse,
+      );
+      final withEgg = recipeFromSnapshot({
+        ...recipeSnapshot(noodles),
+        'ingredients': [
+          ...(recipeSnapshot(noodles)['ingredients'] as List),
+          {
+            'ingredient_id': 'egg',
+            'name': 'Eier',
+            'quantity': 1,
+            'unit': 'Stück',
+          },
+        ],
+      });
+      expect(
+        inspectRecipeQuality(withEgg).issues.any((i) => i.code == 'diet'),
+        isTrue,
+      );
+    },
+  );
 }

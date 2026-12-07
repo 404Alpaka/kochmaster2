@@ -26,6 +26,34 @@ const planningAllergens = [
   'Soja',
 ];
 const planningDiets = ['Vegetarisch', 'Vegan'];
+const recipeNutritionFields = [
+  'calories_kcal_per_serving',
+  'protein_g_per_serving',
+  'carbs_g_per_serving',
+  'fat_g_per_serving',
+];
+const recipePlanningFields = [
+  'primary_side',
+  'dish_type',
+  'main_ingredient',
+  'active_minutes',
+  'preparation_method',
+  'flavors',
+  'cost_class',
+];
+
+String? validateActiveMinutes(String? value, int? totalMinutes) {
+  if (value == null || value.trim().isEmpty) return null;
+  final active = int.tryParse(value.trim());
+  if (active == null || active < 0 || active > 10080) {
+    return 'Bitte gültige ganze Minuten von 0 bis 10.080 eingeben.';
+  }
+  if (totalMinutes != null && active > totalMinutes) {
+    return 'Die aktive Arbeitszeit darf die Gesamtzeit nicht überschreiten.';
+  }
+  return null;
+}
+
 const recipeCategoryLabels = {
   'meat': 'Fleisch',
   'fish': 'Fisch',
@@ -70,6 +98,14 @@ class Recipe {
     this.preparationMethod,
     this.flavors = const {},
     this.costClass,
+    this.caloriesPerServing,
+    this.proteinPerServing,
+    this.carbsPerServing,
+    this.fatPerServing,
+    this.nutritionIsEstimated = true,
+    this.adaptationRules = const [],
+    this.householdVariants = const [],
+    this.sourceRecipeId,
   });
   final String id;
   final String name;
@@ -90,7 +126,32 @@ class Recipe {
       preparationMethod,
       costClass;
   final int? activeMinutes;
+  final double? caloriesPerServing,
+      proteinPerServing,
+      carbsPerServing,
+      fatPerServing;
+  final bool nutritionIsEstimated;
   final Set<String> flavors;
+  final List<Map<String, dynamic>> adaptationRules;
+  final List<HouseholdRecipeVariant> householdVariants;
+  final String? sourceRecipeId;
+
+  Set<String> get originIds => householdVariants.isEmpty
+      ? {sourceRecipeId ?? id}
+      : {for (final v in householdVariants) ...v.recipe.originIds};
+
+  /// Variant references describe that group's share of the aggregate recipe.
+  Iterable<IngredientAmount> get instructionIngredients sync* {
+    if (householdVariants.isEmpty) { yield* ingredients; return; }
+    for (var n = 0; n < householdVariants.length; n++) {
+      final v = householdVariants[n];
+      for (final i in v.recipe.ingredients) {
+        yield IngredientAmount(i.ingredientId, i.name,
+          i.quantity * v.portions / v.recipe.servings, i.unit,
+          stepKey: 'group$n:${i.referenceKey}');
+      }
+    }
+  }
 }
 
 /// The current product plans dinners. Keep breakfast recipes in the catalog
@@ -109,7 +170,29 @@ abstract interface class RecipeRepository {
   FutureOr<List<Recipe>> getAll();
 }
 
+class HouseholdRecipeVariant {
+  const HouseholdRecipeVariant({required this.recipe, required this.portions,
+    required this.dinerNames, required this.dinerIds, this.note = ''});
+  final Recipe recipe;
+  final int portions;
+  final List<String> dinerNames, dinerIds;
+  final String note;
+}
+
 Map<String, dynamic> recipeSnapshot(Recipe recipe) => {
+  if (recipe.adaptationRules.isNotEmpty) 'adaptation_rules': recipe.adaptationRules,
+  if (recipe.sourceRecipeId != null) 'source_recipe_id': recipe.sourceRecipeId,
+  if (recipe.householdVariants.isNotEmpty) 'household_variants': [
+    for (final v in recipe.householdVariants) {
+      'recipe': recipeSnapshot(v.recipe), 'portions': v.portions,
+      'diner_names': v.dinerNames, 'diner_ids': v.dinerIds, 'note': v.note,
+    },
+  ],
+  'calories_kcal_per_serving': recipe.caloriesPerServing,
+  'protein_g_per_serving': recipe.proteinPerServing,
+  'carbs_g_per_serving': recipe.carbsPerServing,
+  'fat_g_per_serving': recipe.fatPerServing,
+  'nutrition_is_estimated': recipe.nutritionIsEstimated,
   'primary_side': recipe.primarySide,
   'dish_type': recipe.dishType,
   'main_ingredient': recipe.mainIngredient,
@@ -138,6 +221,26 @@ Map<String, dynamic> recipeSnapshot(Recipe recipe) => {
   ],
 };
 Recipe recipeFromSnapshot(Map<String, dynamic> data) => Recipe(
+  adaptationRules: (data['adaptation_rules'] as List? ?? [])
+      .map((r) => Map<String, dynamic>.from(r as Map)).toList(),
+  sourceRecipeId: data['source_recipe_id'] as String?,
+  householdVariants: (data['household_variants'] as List? ?? []).map((value) {
+    final v = value as Map;
+    final child = Map<String, dynamic>.from(v['recipe'] as Map);
+    if ((child['household_variants'] as List? ?? []).isNotEmpty ||
+        (v['portions'] as num) <= 0) {
+      throw const FormatException('Ungültige Haushaltsvariante');
+    }
+    return HouseholdRecipeVariant(recipe: recipeFromSnapshot(child),
+      portions: (v['portions'] as num).toInt(),
+      dinerNames: (v['diner_names'] as List).cast<String>(),
+      dinerIds: (v['diner_ids'] as List).cast<String>(), note: v['note'] as String? ?? '');
+  }).toList(),
+  caloriesPerServing: (data['calories_kcal_per_serving'] as num?)?.toDouble(),
+  proteinPerServing: (data['protein_g_per_serving'] as num?)?.toDouble(),
+  carbsPerServing: (data['carbs_g_per_serving'] as num?)?.toDouble(),
+  fatPerServing: (data['fat_g_per_serving'] as num?)?.toDouble(),
+  nutritionIsEstimated: data['nutrition_is_estimated'] != false,
   primarySide: data['primary_side'] as String?,
   dishType: data['dish_type'] as String?,
   mainIngredient: data['main_ingredient'] as String?,
@@ -189,8 +292,13 @@ String ingredientToken(String key) => '{{ingredient:$key}}';
 String ingredientText(IngredientAmount item, double factor) =>
     '${(item.quantity * factor).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} ${item.unit} ${item.name}';
 String renderRecipeStep(Recipe recipe, String step, {int? portions}) =>
-    step.replaceAllMapped(RegExp(r'\{\{ingredient:([^}]+)\}\}'), (match) {
-      for (final item in recipe.ingredients) {
+    step.replaceAllMapped(RegExp(r'\{\{group_portions:(\d+)\}\}'), (m) {
+      final n = int.parse(m[1]!);
+      if (n >= recipe.householdVariants.length) return '[Gruppe fehlt]';
+      final value = recipe.householdVariants[n].portions * (portions ?? recipe.servings) / recipe.servings;
+      return value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+    }).replaceAllMapped(RegExp(r'\{\{ingredient:([^}]+)\}\}'), (match) {
+      for (final item in recipe.instructionIngredients) {
         if (item.referenceKey == match[1]) {
           return ingredientText(
             item,
