@@ -49,17 +49,17 @@ class PlanningResources {
 
   double? estimatedCost(Recipe recipe, int servings) {
     if (recipe.householdVariants.isNotEmpty) {
-      var total=0.0;
-      for(final v in recipe.householdVariants) {
+      var total = 0.0;
+      for (final v in recipe.householdVariants) {
         // Adapted ingredients have no reviewed price adjustment.
-        if(v.recipe.sourceRecipeId != null) return null;
-        final cost=estimatedCost(v.recipe,v.portions);
-        if(cost==null) return null;
-        total+=cost;
+        if (v.recipe.sourceRecipeId != null) return null;
+        final cost = estimatedCost(v.recipe, v.portions);
+        if (cost == null) return null;
+        total += cost;
       }
-      return total*servings/recipe.servings;
+      return total * servings / recipe.servings;
     }
-    if(recipe.sourceRecipeId != null) return null;
+    if (recipe.sourceRecipeId != null) return null;
     final price = costPerServing[recipe.id];
     if (price == null || !price.isFinite || price < 0 || servings <= 0) {
       return null;

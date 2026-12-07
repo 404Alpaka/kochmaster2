@@ -574,6 +574,7 @@ extension _PlanningSurvey on _PlanningPageState {
   PlannerProfile get plannerProfile => PlannerProfile(
     resources: planningResources,
     diners: planningDiners,
+    householdMode: householdMealSettings.mode,
     diet: diet,
     exclusions: {...exclusions, ...personalExclusions},
     hidden: {...hiddenRecipes, ...deferredRecipes},
@@ -619,7 +620,11 @@ extension _PlanningSurvey on _PlanningPageState {
     for (final h in cookingHistory) {
       final date = DateTime.tryParse(h['date'] as String? ?? '');
       if (date != null) {
-        result.add(PlanningOccurrence(h['recipeId'] as String, date));
+        for (final id
+            in (h['sourceRecipeIds'] as List? ?? [h['recipeId']])
+                .cast<String>()) {
+          result.add(PlanningOccurrence(id, date));
+        }
       }
     }
     for (final entry in {
@@ -630,13 +635,15 @@ extension _PlanningSurvey on _PlanningPageState {
       final statuses = weeklyReviews[entry.key]?['statuses'] as Map? ?? {};
       for (final meal in entry.value.meals.entries) {
         if (meal.value.preparedMealId != null) continue;
-        result.add(
-          PlanningOccurrence(
-            meal.value.recipe.id,
-            monday.add(Duration(days: meal.key)),
-            skipped: statuses['${meal.key}'] == 'notCooked',
-          ),
-        );
+        for (final origin in meal.value.recipe.originIds) {
+          result.add(
+            PlanningOccurrence(
+              origin,
+              monday.add(Duration(days: meal.key)),
+              skipped: statuses['${meal.key}'] == 'notCooked',
+            ),
+          );
+        }
       }
     }
     return result;
@@ -724,9 +731,10 @@ extension _PlanningSurvey on _PlanningPageState {
         for (final day in planningDayIndices)
           day: PlannerDay(
             week.add(Duration(days: day)),
+            dinerIds: dinerIdsOnDay(day),
             servings: acceptedDays.contains(day)
                 ? (draft?[day]?.servings ?? servings)
-                : servings,
+                : dinerPortionsOnDay(day).clamp(1, 99),
             maxMinutes:
                 dayTimeLimits[dateKey(week.add(Duration(days: day)))] ??
                 maxMinutes,
@@ -759,7 +767,7 @@ extension _PlanningSurvey on _PlanningPageState {
             e.value,
             acceptedDays.contains(e.key)
                 ? (draft?[e.key]?.servings ?? servings)
-                : servings,
+                : dinerPortionsOnDay(e.key).clamp(1, 99),
             eatLeftoversNextDay: acceptedDays.contains(e.key)
                 ? (draft?[e.key]?.eatLeftoversNextDay ?? false)
                 : false,

@@ -92,7 +92,7 @@ void main() {
           await reveal(tester, find.byKey(const ValueKey('week-meal-card')));
           expect(find.byKey(const ValueKey('week-meal-card')), findsOneWidget);
           expect(find.text(recipes.first.name), findsOneWidget);
-          expect(find.text('Einkaufsliste öffnen'), findsOneWidget);
+          expect(find.text('Einkaufsliste öffnen'), findsNothing);
           expect(find.text('Wochenübersicht'), findsNothing);
           await openMealAdjustments(tester, day);
           expect(find.text('Gericht anpassen'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
           await tester.tap(done);
           await tester.pumpAndSettle();
           await tester.tap(
-            find.byKey(const ValueKey('week-shopping-shortcut')),
+            find.byTooltip('Einkauf'),
           );
           await tester.pumpAndSettle();
           expect(find.text('Dein Einkauf'), findsOneWidget);

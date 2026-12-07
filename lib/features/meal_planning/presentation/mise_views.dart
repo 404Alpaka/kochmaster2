@@ -289,16 +289,6 @@ extension _MiseViews on _PlanningPageState {
                   if (pantryOverviewActive) pantryListDock(),
                   if (realShoppingActive && !readOnlyPlanning)
                     shoppingListDock(),
-                  if (weekOverviewActive && plan.isNotEmpty)
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1100),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                          child: weekShoppingShortcut(),
-                        ),
-                      ),
-                    ),
                   if (openedRecipe != null) recipeDetailActionBar(),
                   if (tab == 0 && collectionPage > 0 && openedRecipe == null)
                     recipeCollectionActionBar(),
@@ -688,6 +678,23 @@ extension _MiseViews on _PlanningPageState {
       ],
       gap(16),
       title(recipe.name),
+      if (recipe.mealTypes?.isNotEmpty == true) ...[
+        gap(6),
+        Text(
+          recipe.mealTypes!
+              .map((t) => recipeMealTypeLabels[t] ?? t)
+              .join(' · '),
+          style: muted,
+        ),
+      ],
+      for (final v in recipe.householdVariants) ...[
+        gap(8),
+        Text(
+          '${householdVariantPortions(recipe, v, detailServings)} Portionen für ${v.dinerNames.join(', ')} · ${v.recipe.name}',
+          style: muted,
+        ),
+        if (v.note.isNotEmpty) Text(v.note, style: muted),
+      ],
       gap(6),
       Wrap(
         spacing: 16,

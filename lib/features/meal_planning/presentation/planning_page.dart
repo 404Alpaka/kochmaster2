@@ -46,10 +46,13 @@ import '../domain/cooking_step_context.dart';
 import 'cooking_session.dart';
 import '../../../core/cooking_runtime.dart';
 import '../domain/planning_diner.dart';
+import '../domain/household_meal_options.dart';
 import 'household_diners_page.dart';
+import 'household_meal_settings_page.dart';
 import '../../recipes/domain/recipe.dart';
 import '../../recipes/domain/recipe_quality.dart';
 import '../../recipes/presentation/recipe_planning_fields.dart';
+import '../../recipes/presentation/recipe_meal_types.dart';
 import '../../recipes/presentation/recipe_image.dart';
 import '../../recipes/presentation/recipe_nutrition_facts.dart';
 import '../../account_data/data/account_data_repository.dart';
@@ -254,6 +257,7 @@ class _PlanningPageState extends State<PlanningPage>
   final dislikeFeedback = <String, int>{};
   final dayTimeLimits = <String, int>{};
   final householdDinerRules = <String, Map<String, dynamic>>{};
+  HouseholdMealSettings householdMealSettings = const HouseholdMealSettings();
   final recipeCostEstimates = <String, double>{};
   String? budgetCostClass;
   bool usePlanningStock = true;
@@ -448,6 +452,7 @@ class _PlanningPageState extends State<PlanningPage>
     'dislikeFeedback': dislikeFeedback,
     'dayTimeLimits': dayTimeLimits,
     'householdDinerRules': householdDinerRules,
+    'householdMealSettings': householdMealSettings.toJson(),
     'recipeCostEstimates': recipeCostEstimates,
     'budgetCostClass': budgetCostClass,
     'usePlanningStock': usePlanningStock,
@@ -562,6 +567,9 @@ class _PlanningPageState extends State<PlanningPage>
           (k, v) => MapEntry(k as String, Map<String, dynamic>.from(v as Map)),
         ),
       );
+    householdMealSettings = HouseholdMealSettings.fromJson(
+      Map<String, dynamic>.from(data['householdMealSettings'] as Map? ?? {}),
+    );
     recipeCostEstimates
       ..clear()
       ..addAll(

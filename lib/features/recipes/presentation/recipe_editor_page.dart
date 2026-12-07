@@ -13,6 +13,7 @@ import '../domain/recipe.dart';
 import '../domain/recipe_quality.dart';
 import 'recipe_quality_panel.dart';
 import 'recipe_planning_fields.dart';
+import 'recipe_meal_types.dart';
 import 'recipe_image.dart';
 import 'ingredient_search_sheet.dart';
 import '../../../core/theme/app_theme.dart';
@@ -83,6 +84,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
   Set<String>? allergens;
   Set<String>? diets;
   final categories = <String>{};
+  Set<String> mealTypes = {'dinner'};
   Map<String, dynamic> planningMetadata = {};
   bool loading = true;
   bool catalogReady = false;
@@ -139,6 +141,16 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
       allergens = existing.recipe.verifiedAllergens?.toSet();
       diets = existing.recipe.verifiedDiets?.toSet();
       categories.addAll(existing.recipe.categories);
+      mealTypes =
+          existing.recipe.mealTypes?.toSet() ??
+          {
+            if (isDinnerRecipe(existing.recipe))
+              'dinner'
+            else if (existing.recipe.categories.contains('breakfast'))
+              'breakfast'
+            else
+              'dessert',
+          };
       final snapshot = recipeSnapshot(existing.recipe);
       planningMetadata = {
         for (final key in recipePlanningFields) key: snapshot[key],
@@ -296,6 +308,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
         'verified_allergens': allergens?.toList(),
         'verified_diets': diets?.toList(),
         'categories': categories.toList(),
+        'meal_types': mealTypes.toList(),
         ...planningMetadata,
         'ingredients': [
           for (final row in rows)
@@ -1240,6 +1253,11 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
                           'Planungsmerkmale',
                           'Nur geprüfte Angaben eintragen. Leere Felder bleiben unbekannt.',
                           [
+                            RecipeMealTypes(
+                              value: mealTypes,
+                              onChanged: (v) => setState(() => mealTypes = v),
+                            ),
+                            const SizedBox(height: 16),
                             RecipePlanningFields(
                               values: planningMetadata,
                               totalMinutes: () => int.tryParse(minutes.text),

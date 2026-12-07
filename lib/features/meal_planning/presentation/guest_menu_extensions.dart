@@ -26,7 +26,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
                 as String,
   };
   bool basicMenuRecipe(Recipe recipe) =>
-      isDinnerRecipe(recipe) &&
+      !inspectRecipeQuality(recipe).hasBlockingIssues &&
       !hiddenRecipes.contains(recipe.id) &&
       recipeRatings[recipe.id] != 1;
   bool menuRecipeForGuests(Recipe recipe, Set<String> targets) =>

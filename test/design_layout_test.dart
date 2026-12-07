@@ -85,6 +85,9 @@ void main() {
         ),
         findsOneWidget,
       );
+      await reveal(tester, find.text('Zubereitung').first);
+      await tester.tap(find.text('Zubereitung').first);
+      await tester.pumpAndSettle();
       await reveal(tester, find.text('So kommt es auf den Tisch'));
       expect(find.text('So kommt es auf den Tisch'), findsOneWidget);
       expect(tester.takeException(), isNull);

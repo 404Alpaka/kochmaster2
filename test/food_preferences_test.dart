@@ -82,6 +82,7 @@ void main() {
       await reveal(tester, preferences);
       await tester.tap(preferences);
       await tester.pumpAndSettle();
+      await reveal(tester, find.widgetWithText(ChoiceChip, 'Vegetarisch'));
       expect(
         tester
             .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Vegetarisch'))

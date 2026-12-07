@@ -1450,7 +1450,7 @@ class _MenuRecipePickerPageState extends State<MenuRecipePickerPage> {
   Widget build(BuildContext context) {
     final eligible = widget.catalog.where(
       (r) =>
-          isDinnerRecipe(r) &&
+          (widget.type == MenuCourseType.dessert || isDinnerRecipe(r)) &&
           r.servings > 0 &&
           r.ingredients.isNotEmpty &&
           widget.allowed(r),

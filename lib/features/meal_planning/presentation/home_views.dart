@@ -11,6 +11,8 @@ extension _HomeViews on _PlanningPageState {
         builder: (_) => FoodPreferencesPage(
           week: week,
           creatingPlan: creatingPlan,
+          onEditPeople:editPlanningDiners,
+          onEditHouseholdPlanning:editHouseholdMealSettings,
           initial: FoodPreferences(
             diet: diet,
             exclusions: {...exclusions},

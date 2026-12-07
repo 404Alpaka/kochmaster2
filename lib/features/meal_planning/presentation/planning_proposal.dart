@@ -255,15 +255,12 @@ extension _PlanningProposal on _PlanningPageState {
   Widget proposalActionBar() {
     final replacing = swappingDay != null && draft != null;
     final confirmed = draft == null && plan.isNotEmpty;
+    if (confirmed) return const SizedBox.shrink();
     final label = replacing
         ? 'Dieses Gericht übernehmen'
-        : confirmed
-        ? 'Einkaufsliste öffnen'
         : 'Wochenplan übernehmen';
     final hint = replacing
         ? 'Heute keine Lust ≠ grundsätzlich nicht mögen.'
-        : confirmed
-        ? 'Nur aus deinem bestätigten Plan.'
         : 'Alle angezeigten Gerichte werden übernommen. Freie Tage bleiben frei.';
     return Center(
       child: ConstrainedBox(
@@ -286,8 +283,6 @@ extension _PlanningProposal on _PlanningPageState {
                       : () {
                           if (replacing) {
                             applyReplacement();
-                          } else if (confirmed) {
-                            selectTab(3);
                           } else {
                             confirmProposal();
                           }
@@ -494,6 +489,33 @@ extension _PlanningProposal on _PlanningPageState {
               'Tag bleibt frei',
               style: Theme.of(context).textTheme.titleMedium,
             ),
+          if (planningDiners.isNotEmpty) ...[
+            gap(8),
+            Text(
+              'Mitessend: ${planningDiners.where((d) => dinerIdsOnDay(day)?.contains(d.id) ?? d.participates).map((d) => d.name).join(', ')}',
+              style: muted,
+            ),
+            TextButton(
+              onPressed: saving
+                  ? null
+                  : () async {
+                      await editHouseholdMealSettings();
+                      if (mounted && !readOnlyPlanning) {
+                        createProposal(allowRepeats: allowPlanRepeats);
+                      }
+                    },
+              child: const Text('Mitessende ändern'),
+            ),
+          ],
+          if (meal != null)
+            for (final v in meal.recipe.householdVariants) ...[
+              gap(6),
+              Text(
+                '${householdVariantPortions(meal.recipe, v, meal.servings)} Portionen · ${v.dinerNames.join(', ')}: ${v.recipe.name}',
+                style: muted,
+              ),
+              if (v.note.isNotEmpty) Text(v.note, style: muted),
+            ],
           gap(12),
           OutlinedButton.icon(
             onPressed: saving ? null : () => swapProposal(day),
@@ -617,24 +639,39 @@ extension _PlanningProposal on _PlanningPageState {
     final target = swappingDay ?? startDay;
     final day = PlannerDay(
       week.add(Duration(days: target)),
+      dinerIds: dinerIdsOnDay(target),
       servings: draft?[target]?.servings ?? servings,
       maxMinutes:
           dayTimeLimits[dateKey(week.add(Duration(days: target)))] ??
           maxMinutes,
     );
-    final alternatives = pool.values
-        .where(
-          (r) =>
-              !used.contains(r.id) &&
-              const WeeklyPlanner().eligible(
-                r,
-                day,
-                profile,
-                history,
-                allowRepeats: allowPlanRepeats,
-              ),
-        )
-        .toList();
+    final alternatives =
+        (profile.diners.isEmpty
+                ? pool.values
+                : householdMealOptions(
+                    catalog: pool.values.toList(),
+                    diners: const WeeklyPlanner().dinersForDay(day, profile),
+                    mode: profile.householdMode,
+                    canUse: (r) => const WeeklyPlanner().eligible(
+                      r,
+                      day,
+                      profile,
+                      history,
+                      allowRepeats: allowPlanRepeats,
+                    ),
+                  ))
+            .where(
+              (r) =>
+                  !used.contains(r.id) &&
+                  const WeeklyPlanner().eligible(
+                    r,
+                    day,
+                    profile,
+                    history,
+                    allowRepeats: allowPlanRepeats,
+                  ),
+            )
+            .toList();
     final scores = <String, double>{};
     for (final r in alternatives) {
       final meals = {
@@ -863,13 +900,14 @@ extension _PlanningProposal on _PlanningPageState {
       final relevantHistory = history.where(
         (h) =>
             !(plan[entry.key]?.recipe.id == entry.value.recipe.id &&
-                h.recipeId == entry.value.recipe.id &&
+                entry.value.recipe.originIds.contains(h.recipeId) &&
                 calendarDay(h.date) == calendarDay(date)),
       );
       if (!const WeeklyPlanner().eligible(
         entry.value.recipe,
         PlannerDay(
           date,
+          dinerIds: dinerIdsOnDay(entry.key),
           maxMinutes: dayTimeLimits[dateKey(date)] ?? maxMinutes,
           servings: entry.value.servings,
         ),

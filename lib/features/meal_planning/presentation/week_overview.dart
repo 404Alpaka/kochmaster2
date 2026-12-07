@@ -117,6 +117,12 @@ extension _WeekOverview on _PlanningPageState {
       ),
       gap(12),
       weekActionCard(),
+      if(plan[selectedDay]!=null && !isDinnerRecipe(plan[selectedDay]!.recipe)) ...[
+        gap(10),
+        Text('Dieses gespeicherte Gericht ist nicht als Abendessen vorgesehen. Neue Vorschläge berücksichtigen nur Abendessen / Abendbrot.',style:muted),
+        TextButton(onPressed:weekControlsBlocked ? null : ()=>openMealAdjustments(selectedDay),
+          child:const Text('Abendessen auswählen')),
+      ],
       gap(16),
       for (final day
           in (plan.keys.where((d) => d != selectedDay).toList()..sort()))
@@ -290,20 +296,6 @@ extension _WeekOverview on _PlanningPageState {
       subtitle: Text(caption, style: muted),
       trailing: const Icon(Icons.chevron_right, size: 20),
       onTap: onTap,
-    ),
-  );
-
-  Widget weekShoppingShortcut() => Card(
-    margin: EdgeInsets.zero,
-    child: ListTile(
-      key: const ValueKey('week-shopping-shortcut'),
-      leading: const Icon(Icons.shopping_basket_outlined),
-      title: const Text(
-        'Einkaufsliste öffnen',
-        style: TextStyle(fontWeight: FontWeight.w600),
-      ),
-      trailing: const Icon(Icons.chevron_right, size: 20),
-      onTap: () => selectTab(3),
     ),
   );
 

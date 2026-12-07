@@ -40,6 +40,7 @@ class SupabaseRecipeRepository implements RecipeRepository {
 
 Recipe recipeFromRow(Map<String, dynamic> row, {int favoriteCount = 0}) =>
     Recipe(
+      mealTypes:row.containsKey('meal_types') ? (row['meal_types'] as List? ?? []).cast<String>().toSet() : null,
       adaptationRules: (row['adaptation_rules'] as List? ?? [])
           .map((r) => Map<String, dynamic>.from(r as Map)).toList(),
       caloriesPerServing: (row['calories_kcal_per_serving'] as num?)

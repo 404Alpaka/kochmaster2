@@ -212,6 +212,16 @@ extension _RecipeCollectionViews on _PlanningPageState {
             field: recipe == null ? null : recipeSnapshot(recipe)[field],
         },
         'categories': recipe?.categories.toList() ?? <String>[],
+        'meal_types':
+            recipe?.mealTypes?.toList() ??
+            <String>[
+              if (recipe == null || isDinnerRecipe(recipe))
+                'dinner'
+              else if (recipe.categories.contains('breakfast'))
+                'breakfast'
+              else
+                'dessert',
+            ],
         'source': record?['source'] ?? '',
         'notes': record?['notes'] ?? '',
         'ingredients': recipe == null
@@ -300,6 +310,12 @@ extension _RecipeCollectionViews on _PlanningPageState {
     ),
     gap(18),
     section('Kategorien'),
+    RecipeMealTypes(
+      value: (personalRecipeDraft['meal_types'] as List).cast<String>().toSet(),
+      onChanged: (v) =>
+          update(() => personalRecipeDraft['meal_types'] = v.toList()),
+    ),
+    gap(16),
     Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -511,6 +527,13 @@ extension _RecipeCollectionViews on _PlanningPageState {
       return;
     }
     final name = (personalRecipeDraft['name'] as String).trim();
+    if ((personalRecipeDraft['meal_types'] as List? ?? []).isEmpty) {
+      update(
+        () => personalRecipeError =
+            'Bitte mindestens eine passende Mahlzeit auswählen.',
+      );
+      return;
+    }
     final portions = int.tryParse(personalRecipeDraft['servings'] as String);
     final minutes = int.tryParse(personalRecipeDraft['minutes'] as String);
     final activeTimeError = validateActiveMinutes(
@@ -563,6 +586,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
           .toSet(),
       costClass: personalPlanningMetadata['cost_class'] as String?,
       categories: (personalRecipeDraft['categories'] as List)
+          .cast<String>()
+          .toSet(),
+      mealTypes: (personalRecipeDraft['meal_types'] as List)
           .cast<String>()
           .toSet(),
       ingredients: [

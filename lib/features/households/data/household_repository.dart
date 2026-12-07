@@ -134,6 +134,11 @@ class HouseholdRepository {
       }
     }
   }
+
+  Future<int> saveMyDinerProfile(String household,Map<String,dynamic> profile,int revision) async =>
+    (await call('save_my_household_diner_profile',{
+      'p_household':household,'p_profile':profile,'p_revision':revision,
+    }) as num).toInt();
 }
 
 class HouseholdWeeklyPlanRepository implements WeeklyPlanRepository {

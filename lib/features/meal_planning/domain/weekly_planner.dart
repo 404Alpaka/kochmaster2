@@ -69,7 +69,13 @@ class WeeklyPlanner {
   final int beamWidth;
 
   List<PlanningDiner> dinersForDay(PlannerDay day, PlannerProfile profile) =>
-    profile.diners.where((d)=>day.dinerIds == null ? d.participates : day.dinerIds!.contains(d.id)).toList();
+      profile.diners
+          .where(
+            (d) => day.dinerIds == null
+                ? d.participates
+                : day.dinerIds!.contains(d.id),
+          )
+          .toList();
 
   bool repeats(
     Recipe recipe,
@@ -92,13 +98,16 @@ class WeeklyPlanner {
       isDinnerRecipe(recipe) &&
       !inspectRecipeQuality(recipe).hasBlockingIssues &&
       recipe.ingredients.isNotEmpty &&
-      (profile.diners.isEmpty || dinersForDay(day,profile).isNotEmpty) &&
-      (profile.diners.isEmpty || householdRecipeAllows(recipe,dinersForDay(day,profile))) &&
+      (day.dinerIds == null ||
+          profile.diners.map((d) => d.id).toSet().containsAll(day.dinerIds!)) &&
+      (profile.diners.isEmpty || dinersForDay(day, profile).isNotEmpty) &&
+      (profile.diners.isEmpty ||
+          householdRecipeAllows(recipe, dinersForDay(day, profile))) &&
       (day.maxActiveMinutes == 0 ||
           (recipe.activeMinutes != null &&
               recipe.activeMinutes! <= day.maxActiveMinutes)) &&
       !recipe.originIds.any(profile.hidden.contains) &&
-      !recipe.originIds.any((id)=>profile.ratings[id] == 1) &&
+      !recipe.originIds.any((id) => profile.ratings[id] == 1) &&
       (day.maxMinutes == 0 || recipe.minutes <= day.maxMinutes) &&
       matchesVerifiedRestrictions(recipe, profile.diet, profile.exclusions) &&
       (allowRepeats || !repeats(recipe, day.date, history));
@@ -141,20 +150,42 @@ class WeeklyPlanner {
     double? pantryScore,
     int plannedServings = 0,
   }) {
-    final ids=recipe.originIds;
-    final ratings=ids.map((id)=>profile.ratings[id]).whereType<int>().toList();
-    final rating = ratings.isEmpty ? null : (ratings.reduce((a,b)=>a+b)/ratings.length).round();
-    final diners=dinersForDay(day,profile);
-    final liked=diners.fold<int>(0,(n,d)=>n+d.likes.where((p)=>recipe.ingredients.any((i)=>ingredientMatchesPreference(i,p))).length);
+    final ids = recipe.originIds;
+    final ratings = ids
+        .map((id) => profile.ratings[id])
+        .whereType<int>()
+        .toList();
+    final rating = ratings.isEmpty
+        ? null
+        : (ratings.reduce((a, b) => a + b) / ratings.length).round();
+    final diners = dinersForDay(day, profile);
+    final liked = diners.fold<int>(
+      0,
+      (n, d) =>
+          n +
+          d.likes
+              .where(
+                (p) => recipe.ingredients.any(
+                  (i) => ingredientMatchesPreference(i, p),
+                ),
+              )
+              .length,
+    );
     final taste =
         ((rating == null
                     ? 50.0
                     : const {2: 15.0, 3: 50.0, 4: 80.0, 5: 100.0}[rating] ??
                           0) +
                 (ids.any(profile.favorites.contains) ? 5 : 0) +
-                ids.fold<double>(0,(n,id)=>n+(profile.tasteAdjustments[id] ?? 0))/ids.length +
-                (liked*3).clamp(0,12) -
-                (recipe.householdVariants.any((v)=>v.note.isNotEmpty) ? 2 : 0))
+                ids.fold<double>(
+                      0,
+                      (n, id) => n + (profile.tasteAdjustments[id] ?? 0),
+                    ) /
+                    ids.length +
+                (liked * 3).clamp(0, 12) -
+                (recipe.householdVariants.any((v) => v.note.isNotEmpty)
+                    ? 2
+                    : 0))
             .clamp(0, 100);
     final time = day.maxMinutes == 0
         ? 70.0
@@ -196,20 +227,29 @@ class WeeklyPlanner {
   }) {
     final pool = {for (final r in catalog) r.id: r}.values.toList()
       ..sort((a, b) => a.id.compareTo(b.id));
-    bool usable(Recipe r, int key) => eligible(r,days[key]!,profile,history,
-      allowRepeats:allowRepeats) && !fixed.entries.any((f)=>
-        f.value.originIds.intersection(r.originIds).isNotEmpty &&
-        (calendarDay(days[f.key]!.date)-calendarDay(days[key]!.date)).abs()<30);
+    bool usable(Recipe r, int key) =>
+        eligible(r, days[key]!, profile, history, allowRepeats: allowRepeats) &&
+        !fixed.entries.any(
+          (f) =>
+              f.value.originIds.intersection(r.originIds).isNotEmpty &&
+              (calendarDay(days[f.key]!.date) - calendarDay(days[key]!.date))
+                      .abs() <
+                  30,
+        );
     final candidates = {
       for (final d in days.entries)
         if (!fixed.containsKey(d.key))
-          d.key: (profile.diners.isEmpty ? pool : householdMealOptions(
-              catalog:pool,diners:dinersForDay(d.value,profile),mode:profile.householdMode,
-              canUse:(r)=>usable(r,d.key)))
-              .where(
-                (r) => usable(r,d.key),
-              )
-              .toList(),
+          d.key:
+              (profile.diners.isEmpty
+                      ? pool
+                      : householdMealOptions(
+                          catalog: pool,
+                          diners: dinersForDay(d.value, profile),
+                          mode: profile.householdMode,
+                          canUse: (r) => usable(r, d.key),
+                        ))
+                  .where((r) => usable(r, d.key))
+                  .toList(),
     };
     final order = candidates.keys.toList()
       ..sort((a, b) {
@@ -303,7 +343,11 @@ class WeeklyPlanner {
       final next = <Map<int, Recipe>>[];
       for (final partial in beam) {
         for (final r in candidates[day]!) {
-          if (partial.values.any((v) => v.originIds.intersection(r.originIds).isNotEmpty)) continue;
+          if (partial.values.any(
+            (v) => v.originIds.intersection(r.originIds).isNotEmpty,
+          )) {
+            continue;
+          }
           next.add({...partial, day: r});
         }
         next.add({
@@ -333,7 +377,16 @@ class WeeklyPlanner {
       );
     }
     final unknownDiners = profile.diners
-        .where((d) => d.participates && !d.rulesKnown)
+        .where(
+          (d) =>
+              days.values.any(
+                (day) => dinersForDay(
+                  day,
+                  profile,
+                ).any((active) => active.id == d.id),
+              ) &&
+              !d.rulesKnown,
+        )
         .toList();
     if (unknownDiners.isNotEmpty) {
       warnings.add(

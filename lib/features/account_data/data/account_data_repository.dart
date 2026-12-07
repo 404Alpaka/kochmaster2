@@ -50,6 +50,7 @@ const sharedAccountKeys = {
   'recurringWeekLists',
   'shoppingPurchaseLedger',
   'householdDinerRules',
+  'householdMealSettings',
   'recipeCostEstimates',
   'budgetCostClass',
   'usePlanningStock',

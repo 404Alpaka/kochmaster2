@@ -1050,6 +1050,7 @@ extension _CookingViews on _PlanningPageState {
         'key': cookingSession.key,
         'date': dateKey(cookingSession.cookedOn ?? pantryToday),
         'recipeId': cookingSession.recipe!.id,
+        'sourceRecipeIds':cookingSession.recipe!.originIds.toList(),
         'name': cookingSession.recipe!.name,
         'portions': cookingSession.portions,
         'savedLeftovers': cookingSession.remainingCookedPortions,

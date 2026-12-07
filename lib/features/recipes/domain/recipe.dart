@@ -32,6 +32,13 @@ const recipeNutritionFields = [
   'carbs_g_per_serving',
   'fat_g_per_serving',
 ];
+const recipeMealTypeLabels = {
+  'breakfast': 'Frühstück',
+  'lunch': 'Mittagessen',
+  'dinner': 'Abendessen / Abendbrot',
+  'snack': 'Snack',
+  'dessert': 'Dessert',
+};
 const recipePlanningFields = [
   'primary_side',
   'dish_type',
@@ -106,6 +113,7 @@ class Recipe {
     this.adaptationRules = const [],
     this.householdVariants = const [],
     this.sourceRecipeId,
+    this.mealTypes,
   });
   final String id;
   final String name;
@@ -135,6 +143,7 @@ class Recipe {
   final List<Map<String, dynamic>> adaptationRules;
   final List<HouseholdRecipeVariant> householdVariants;
   final String? sourceRecipeId;
+  final Set<String>? mealTypes;
 
   Set<String> get originIds => householdVariants.isEmpty
       ? {sourceRecipeId ?? id}
@@ -142,13 +151,20 @@ class Recipe {
 
   /// Variant references describe that group's share of the aggregate recipe.
   Iterable<IngredientAmount> get instructionIngredients sync* {
-    if (householdVariants.isEmpty) { yield* ingredients; return; }
+    if (householdVariants.isEmpty) {
+      yield* ingredients;
+      return;
+    }
     for (var n = 0; n < householdVariants.length; n++) {
       final v = householdVariants[n];
       for (final i in v.recipe.ingredients) {
-        yield IngredientAmount(i.ingredientId, i.name,
-          i.quantity * v.portions / v.recipe.servings, i.unit,
-          stepKey: 'group$n:${i.referenceKey}');
+        yield IngredientAmount(
+          i.ingredientId,
+          i.name,
+          i.quantity * v.portions / v.recipe.servings,
+          i.unit,
+          stepKey: 'group$n:${i.referenceKey}',
+        );
       }
     }
   }
@@ -157,11 +173,16 @@ class Recipe {
 /// The current product plans dinners. Keep breakfast recipes in the catalog
 /// for administration and future meal slots, but omit them from dinner discovery.
 bool isDinnerRecipe(Recipe recipe) {
+  if (recipe.householdVariants.any((v) => !isDinnerRecipe(v.recipe))) {
+    return false;
+  }
+  if (recipe.mealTypes != null) return recipe.mealTypes!.contains('dinner');
+  if (recipe.categories.any(const {'dessert', 'cake'}.contains)) return false;
   if (recipe.categories.contains('breakfast')) return false;
   // Older/imported recipes can lack categories. Recognize explicit breakfast
   // dish names, never ingredient names (oats can also be used in dinner dishes).
   return !RegExp(
-    r'\b(porridge|proddige|haferbrei|oatmeal|overnight[ -]+oats|müsli|muesli|granola)\b',
+    r'\b(porridge|proddige|haferbrei|oatmeal|overnight[ -]+oats|müsli|muesli|granola|brownies?|tiramisu|crumble)\b|(?:pancakes?|pfannkuchen).*\b(beeren|banane|suess|süß|schoko)',
     caseSensitive: false,
   ).hasMatch(recipe.name);
 }
@@ -171,8 +192,13 @@ abstract interface class RecipeRepository {
 }
 
 class HouseholdRecipeVariant {
-  const HouseholdRecipeVariant({required this.recipe, required this.portions,
-    required this.dinerNames, required this.dinerIds, this.note = ''});
+  const HouseholdRecipeVariant({
+    required this.recipe,
+    required this.portions,
+    required this.dinerNames,
+    required this.dinerIds,
+    this.note = '',
+  });
   final Recipe recipe;
   final int portions;
   final List<String> dinerNames, dinerIds;
@@ -180,14 +206,22 @@ class HouseholdRecipeVariant {
 }
 
 Map<String, dynamic> recipeSnapshot(Recipe recipe) => {
-  if (recipe.adaptationRules.isNotEmpty) 'adaptation_rules': recipe.adaptationRules,
+  if (recipe.mealTypes != null)
+    'meal_types': recipe.mealTypes!.toList()..sort(),
+  if (recipe.adaptationRules.isNotEmpty)
+    'adaptation_rules': recipe.adaptationRules,
   if (recipe.sourceRecipeId != null) 'source_recipe_id': recipe.sourceRecipeId,
-  if (recipe.householdVariants.isNotEmpty) 'household_variants': [
-    for (final v in recipe.householdVariants) {
-      'recipe': recipeSnapshot(v.recipe), 'portions': v.portions,
-      'diner_names': v.dinerNames, 'diner_ids': v.dinerIds, 'note': v.note,
-    },
-  ],
+  if (recipe.householdVariants.isNotEmpty)
+    'household_variants': [
+      for (final v in recipe.householdVariants)
+        {
+          'recipe': recipeSnapshot(v.recipe),
+          'portions': v.portions,
+          'diner_names': v.dinerNames,
+          'diner_ids': v.dinerIds,
+          'note': v.note,
+        },
+    ],
   'calories_kcal_per_serving': recipe.caloriesPerServing,
   'protein_g_per_serving': recipe.proteinPerServing,
   'carbs_g_per_serving': recipe.carbsPerServing,
@@ -221,20 +255,28 @@ Map<String, dynamic> recipeSnapshot(Recipe recipe) => {
   ],
 };
 Recipe recipeFromSnapshot(Map<String, dynamic> data) => Recipe(
+  mealTypes: (data['meal_types'] as List?)?.cast<String>().toSet(),
   adaptationRules: (data['adaptation_rules'] as List? ?? [])
-      .map((r) => Map<String, dynamic>.from(r as Map)).toList(),
+      .map((r) => Map<String, dynamic>.from(r as Map))
+      .toList(),
   sourceRecipeId: data['source_recipe_id'] as String?,
   householdVariants: (data['household_variants'] as List? ?? []).map((value) {
     final v = value as Map;
     final child = Map<String, dynamic>.from(v['recipe'] as Map);
     if ((child['household_variants'] as List? ?? []).isNotEmpty ||
-        (v['portions'] as num) <= 0) {
+        v['portions'] is! int ||
+        (v['portions'] as int) <= 0 ||
+        (v['diner_ids'] as List).isEmpty ||
+        (v['diner_ids'] as List).length != (v['diner_names'] as List).length) {
       throw const FormatException('Ungültige Haushaltsvariante');
     }
-    return HouseholdRecipeVariant(recipe: recipeFromSnapshot(child),
+    return HouseholdRecipeVariant(
+      recipe: recipeFromSnapshot(child),
       portions: (v['portions'] as num).toInt(),
       dinerNames: (v['diner_names'] as List).cast<String>(),
-      dinerIds: (v['diner_ids'] as List).cast<String>(), note: v['note'] as String? ?? '');
+      dinerIds: (v['diner_ids'] as List).cast<String>(),
+      note: v['note'] as String? ?? '',
+    );
   }).toList(),
   caloriesPerServing: (data['calories_kcal_per_serving'] as num?)?.toDouble(),
   proteinPerServing: (data['protein_g_per_serving'] as num?)?.toDouble(),
@@ -291,13 +333,20 @@ bool matchesVerifiedRestrictions(
 String ingredientToken(String key) => '{{ingredient:$key}}';
 String ingredientText(IngredientAmount item, double factor) =>
     '${(item.quantity * factor).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} ${item.unit} ${item.name}';
-String renderRecipeStep(Recipe recipe, String step, {int? portions}) =>
-    step.replaceAllMapped(RegExp(r'\{\{group_portions:(\d+)\}\}'), (m) {
+String renderRecipeStep(Recipe recipe, String step, {int? portions}) => step
+    .replaceAllMapped(RegExp(r'\{\{group_portions:(\d+)\}\}'), (m) {
       final n = int.parse(m[1]!);
       if (n >= recipe.householdVariants.length) return '[Gruppe fehlt]';
-      final value = recipe.householdVariants[n].portions * (portions ?? recipe.servings) / recipe.servings;
-      return value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
-    }).replaceAllMapped(RegExp(r'\{\{ingredient:([^}]+)\}\}'), (match) {
+      final value =
+          recipe.householdVariants[n].portions *
+          (portions ?? recipe.servings) /
+          recipe.servings;
+      return value
+          .toStringAsFixed(2)
+          .replaceFirst(RegExp(r'\.?0+$'), '')
+          .replaceAll('.', ',');
+    })
+    .replaceAllMapped(RegExp(r'\{\{ingredient:([^}]+)\}\}'), (match) {
       for (final item in recipe.instructionIngredients) {
         if (item.referenceKey == match[1]) {
           return ingredientText(

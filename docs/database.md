@@ -60,6 +60,8 @@ in dieser Reihenfolge ausführen:
 | `202612060002_household_push.sql` | Haushaltsbezogene Push-Benachrichtigungen |
 | `202612070001_complete_recipe_information.sql` | Rezeptinformationen, Nährwertschätzungen und geschützte redaktionelle Sicherungen; siehe [Rezeptpflege](recipe-enrichment.md) |
 | `202612070002_archive_legacy_recipe_catalog.sql` | Fehlende Beschreibungen und Importhistorie übernehmen; die drei alten `km_…`-Tabellen privat archivieren |
+| `202612070003_household_food_preferences.sql` | Persönliche gemeinsame Essensprofile, Tagesauswahl, eigene Profilspeicherung und explizite Rezept-Mahlzeiten |
+| `202612070004_curated_meal_types_and_adaptations.sql` | Mahlzeiten für alle 88 Rezepte und 13 geprüfte Rezeptanpassungen; siehe [gemeinsame Essensplanung](household-food-preferences.md) |
 
 Bei bestehenden Projekten zuerst prüfen, welche Migrationen bereits angewendet
 wurden. Die Dateien sind keine beliebig wiederholbaren Setup-Skripte.

@@ -42,6 +42,9 @@ void main() {
       expect(find.text('Feste Regeln noch unbekannt'), findsOneWidget);
       await tester.tap(find.text('Feste Regeln bearbeiten'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.widgetWithText(CheckboxListTile, 'Milch'),
+      );
       await tester.tap(find.widgetWithText(CheckboxListTile, 'Milch'));
       await tester.pumpAndSettle();
       final declaration = find.widgetWithText(

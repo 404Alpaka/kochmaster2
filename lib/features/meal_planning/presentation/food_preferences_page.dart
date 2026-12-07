@@ -25,10 +25,13 @@ class FoodPreferencesPage extends StatefulWidget {
     required this.initial,
     this.week,
     this.creatingPlan = false,
+    this.onEditPeople,
+    this.onEditHouseholdPlanning,
   });
   final FoodPreferences initial;
   final DateTime? week;
   final bool creatingPlan;
+  final VoidCallback? onEditPeople, onEditHouseholdPlanning;
   @override
   State<FoodPreferencesPage> createState() => _FoodPreferencesPageState();
 }
@@ -124,6 +127,12 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                 'Deine Angaben gelten für neue Vorschläge. Du kannst sie später ändern.',
               ),
               const SizedBox(height: 16),
+              if(widget.onEditPeople!=null) OutlinedButton.icon(
+                onPressed:widget.onEditPeople,icon:const Icon(Icons.people_outline),
+                label:const Text('Personen & Essensprofile')),
+              if(widget.onEditHouseholdPlanning!=null) TextButton(
+                onPressed:widget.onEditHouseholdPlanning,
+                child:const Text('Rücksichtnahme & Mitessende pro Tag')),
               section(
                 'Für wie viele?',
                 'Die Zutaten passen sich an deine Portionen an.',

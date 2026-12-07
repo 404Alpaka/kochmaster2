@@ -133,6 +133,11 @@ extension _MealAdaptationViews on _PlanningPageState {
     final previous = day == null ? null : plan[day];
     final source = previous?.recipe ?? recipe;
     if (source == null || source.ingredients.isEmpty) return;
+    if(source.householdVariants.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text(
+        'Für Änderungen je Person die Essensprofile anpassen und den Vorschlag neu erstellen.')));
+      return;
+    }
     final targetWeek = week;
     final scope = activeHouseholdId;
     final result = await Navigator.of(context).push<Recipe>(

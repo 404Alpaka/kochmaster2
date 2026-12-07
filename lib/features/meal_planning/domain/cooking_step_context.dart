@@ -16,7 +16,8 @@ List<IngredientAmount> ingredientsForCookingStep(
   return [
     for (final item in recipe.instructionIngredients)
       if (references.contains(item.referenceKey) ||
-          (references.isEmpty && item.name.trim().isNotEmpty &&
+          ((references.isEmpty || recipe.householdVariants.isEmpty) &&
+              item.name.trim().isNotEmpty &&
               RegExp(
                 '(^|[^a-zäöüß])${RegExp.escape(item.name.trim())}(?=\$|[^a-zäöüß])',
                 caseSensitive: false,

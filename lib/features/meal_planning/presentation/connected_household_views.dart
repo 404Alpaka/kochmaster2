@@ -2,12 +2,21 @@ part of 'planning_page.dart';
 
 extension _ConnectedHouseholdViews on _PlanningPageState {
   List<PlanningDiner> get planningDiners => activeHousehold == null
-      ? []
+      ? [
+          for (final entry in householdDinerRules.entries)
+            PlanningDiner.fromJson(
+              entry.key,
+              entry.value['name'] as String? ?? 'Person',
+              entry.value,
+            ),
+        ]
       : [
           for (final member in activeHousehold!.members)
             PlanningDiner.fromJson(
               member['user_id'] as String,
-              member['email'] as String? ?? 'Mitglied',
+              householdDinerRules[member['user_id']]?['name'] as String? ??
+                  member['email'] as String? ??
+                  'Mitglied',
               householdDinerRules[member['user_id']] ?? {},
             ),
           for (final entry in householdDinerRules.entries.where(
@@ -25,20 +34,44 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
       offlineEditMessage();
       return;
     }
-    if (activeHousehold == null) return;
     final target = activeHouseholdId;
     final result = await Navigator.of(context).push<List<PlanningDiner>>(
       MaterialPageRoute(
         builder: (_) => HouseholdDinersPage(
           initial: planningDiners,
           readOnly: readOnlyShared,
+          currentUserId: widget.user?.id,
+          expectedPeople: servings,
         ),
       ),
     );
-    if (result == null ||
-        !mounted ||
-        readOnlyShared ||
-        activeHouseholdId != target) {
+    if (result == null || !mounted || activeHouseholdId != target) {
+      return;
+    }
+    if (readOnlyShared) {
+      final own = result.where((d) => d.id == widget.user?.id).firstOrNull;
+      if (own == null || target == null || householdRepository == null) return;
+      try {
+        await householdRepository!.saveMyDinerProfile(
+          target,
+          own.toJson(),
+          sharedRevision,
+        );
+        await refreshPlanningHousehold();
+        if (mounted) update(() {});
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                error is PostgrestException && error.code == '40001'
+                    ? 'Der Haushalt hat sich geändert. Bitte Profil erneut öffnen und speichern.'
+                    : 'Dein Personenprofil konnte nicht gespeichert werden. Bitte erneut versuchen.',
+              ),
+            ),
+          );
+        }
+      }
       return;
     }
     update(() {
@@ -46,6 +79,49 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
         ..clear()
         ..addAll({for (final d in result) d.id: d.toJson()});
     });
+    savePreferences();
+  }
+
+  Set<String>? dinerIdsOnDay(int day) =>
+      householdMealSettings.dayDiners[dateKey(week.add(Duration(days: day)))];
+  int dinerPortionsOnDay(int day) {
+    if (planningDiners.isEmpty) return servings;
+    final ids = dinerIdsOnDay(day);
+    final count = planningDiners
+        .where((d) => ids?.contains(d.id) ?? d.participates)
+        .length;
+    return ids != null
+        ? count
+        : count > servings
+        ? count
+        : servings;
+  }
+
+  Future<void> editHouseholdMealSettings() async {
+    if (cloudOffline) {
+      offlineEditMessage();
+      return;
+    }
+    final scope = activeHouseholdId;
+    final result = await Navigator.of(context).push<HouseholdMealSettings>(
+      MaterialPageRoute(
+        builder: (_) => HouseholdMealSettingsPage(
+          initial: householdMealSettings,
+          diners: planningDiners,
+          week: week,
+          readOnly: readOnlyShared,
+          defaultPortions: servings,
+        ),
+      ),
+    );
+    if (result == null ||
+        !mounted ||
+        readOnlyShared ||
+        activeHouseholdId != scope) {
+      return;
+    }
+    update(() => householdMealSettings = result);
+    acceptedDays.clear();
     savePreferences();
   }
 
@@ -383,6 +459,12 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
       householdWishesButton(),
       gap(12),
       recipeAction('Mitessende & feste Regeln', false, editPlanningDiners),
+      gap(12),
+      recipeAction(
+        'Gemeinsame Essensplanung',
+        false,
+        editHouseholdMealSettings,
+      ),
       gap(16),
       section(activeHousehold!.name),
       Text(

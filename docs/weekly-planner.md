@@ -1,5 +1,10 @@
 # Regelbasierter Wochenplaner
 
+Erweiterung vom 07.12.2026: [persönliche Essensprofile, Tagesanwesenheit,
+Rezeptanpassungen und Abendessen-Zuordnung](household-food-preferences.md).
+Gemeinsam geteilte Geschmacksprofile ergänzen die nachfolgend beschriebenen
+festen Regeln; private Bewertungen und Notizen bleiben weiterhin persönlich.
+
 Zunächst werden Allergien, Ernährungsregeln, persönliche Ausschlüsse,
 Ein-Stern-Bewertungen, Tageszeitlimits und eine Pause von 30 Kalendertagen
 geprüft. Erst danach vergleicht eine Beam Search mit Breite 50 mögliche Wochen.
@@ -70,14 +75,15 @@ Unter „Mitessende & feste Regeln“ werden aktive Mitglieder und zusätzliche
 Personen mit ihren ausdrücklich bestätigten Ernährungsregeln erfasst.
 Nicht mitessende Personen lassen sich abwählen. Bei aktiven Personen mit
 unbestätigten Angaben entstehen keine automatischen Freigaben. Alle festen
-Regeln der aktiven Personen gelten gemeinsam; Geschmack, Sterne, Favoriten
-und private Notizen bleiben beim persönlichen Profil des Planenden.
+Regeln werden für die jeweils zugeteilte Portion geprüft. Ausdrücklich geteilte
+Abneigungen und Lieblingszutaten ergänzen die Planung; Sterne, Favoriten und
+private Notizen bleiben beim persönlichen Profil des Planenden.
 
 Vor einem neuen Haushaltsvorschlag werden die aktuelle Mitgliederliste und der
 geteilte Regelstand geladen. Private Profile anderer Konten werden nicht gelesen
 oder automatisch geteilt. Gemeinsame Deklarationen, Vorräte, Kostenangaben und
 Budgetwünsche sind ausdrücklich geteilte Haushaltsdaten. Zuschauer können diese
-Angaben ansehen, aber nicht bearbeiten. Die Speicherung verwendet die vorhandene
+Angaben ansehen und nur ihr eigenes Essensprofil bearbeiten. Die Speicherung verwendet die vorhandene
 Versionsprüfung. Alte Clients können die neuen Deklarationen nicht versehentlich
 beim Speichern eines älteren Dokuments entfernen.
 

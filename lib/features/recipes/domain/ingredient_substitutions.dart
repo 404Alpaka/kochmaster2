@@ -85,6 +85,7 @@ class IngredientSubstitutions {
     required IngredientAmount ingredient,
     Iterable<IngredientAmount> knownIngredients = const [],
   }) {
+    if(recipe.householdVariants.isNotEmpty) return [];
     final normalized = normalizeQuantity(
       ingredient.quantity,
       ingredient.unit,
