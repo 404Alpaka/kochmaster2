@@ -6,6 +6,50 @@ extension _RecipeDiscovery on _PlanningPageState {
       collectionPage == 0 &&
       openedRecipe == null &&
       cookingSession.page == 0;
+
+  List<Recipe> get discoveryFilteredRecipes {
+    final search = query.trim().toLowerCase();
+    return dinnerRecipes.where((recipe) {
+      final inStock = recipe.ingredients.any(
+        (ingredient) => pantry.any(
+          (item) =>
+              (item['name'] as String).toLowerCase() ==
+              ingredient.name.toLowerCase(),
+        ),
+      );
+      return !hiddenRecipes.contains(recipe.id) &&
+          (search.isEmpty ||
+              recipe.name.toLowerCase().contains(search) ||
+              recipe.ingredients.any(
+                (ingredient) => ingredient.name.toLowerCase().contains(search),
+              )) &&
+          (recipeCategory == null ||
+              recipe.categories.contains(recipeCategory) ||
+              (recipeCategory == 'vegetarian' &&
+                  recipe.categories.contains('vegan'))) &&
+          (recipeFilter != 1 || rememberedRecipes.contains(recipe.id)) &&
+          (recipeFilter != 2 || favoriteRecipes.contains(recipe.id)) &&
+          (recipeFilter != 3 || inStock);
+    }).toList();
+  }
+
+  void loadMoreDiscoveryRecipes() {
+    if (!recipeDiscoveryActive ||
+        _discoveryAutoLoadPending ||
+        !recipeDiscoveryScrollController.hasClients) {
+      return;
+    }
+    if (recipeDiscoveryScrollController.position.extentAfter > 500 ||
+        discoveryFilteredRecipes.length <= discoveryVisibleLimit) {
+      return;
+    }
+    _discoveryAutoLoadPending = true;
+    revealMoreDiscoveryRecipes();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _discoveryAutoLoadPending = false;
+    });
+  }
+
   Widget recipePinnedHeader() => Container(
     padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
     color: Theme.of(context).scaffoldBackgroundColor,
@@ -355,27 +399,7 @@ extension _RecipeDiscovery on _PlanningPageState {
   }
 
   List<Widget> recipeDiscoveryView() {
-    final filtered = dinnerRecipes.where((recipe) {
-      final search = query.trim().toLowerCase();
-      final inStock = recipe.ingredients.any(
-        (i) => pantry.any(
-          (p) => (p['name'] as String).toLowerCase() == i.name.toLowerCase(),
-        ),
-      );
-      return !hiddenRecipes.contains(recipe.id) &&
-          (search.isEmpty ||
-              recipe.name.toLowerCase().contains(search) ||
-              recipe.ingredients.any(
-                (i) => i.name.toLowerCase().contains(search),
-              )) &&
-          (recipeCategory == null ||
-              recipe.categories.contains(recipeCategory) ||
-              (recipeCategory == 'vegetarian' &&
-                  recipe.categories.contains('vegan'))) &&
-          (recipeFilter != 1 || rememberedRecipes.contains(recipe.id)) &&
-          (recipeFilter != 2 || favoriteRecipes.contains(recipe.id)) &&
-          (recipeFilter != 3 || inStock);
-    }).toList();
+    final filtered = discoveryFilteredRecipes;
     final searching =
         query.trim().isNotEmpty || recipeCategory != null || recipeFilter != 0;
     final now = DateTime.now();
@@ -475,16 +499,6 @@ extension _RecipeDiscovery on _PlanningPageState {
         if (recipeFilter == 0)
           section(searching ? 'Weitere Treffer' : 'Weitere Rezepte'),
         recipeGrid(remainingRecipes.take(discoveryVisibleLimit).toList()),
-        if (remainingRecipes.length > discoveryVisibleLimit) ...[
-          gap(12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => update(() => discoveryVisibleLimit += 12),
-              child: const Text('Weitere Rezepte laden'),
-            ),
-          ),
-        ],
       ],
       gap(18),
       Text(

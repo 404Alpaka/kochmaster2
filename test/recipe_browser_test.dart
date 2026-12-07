@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kochmaster/app/kochmaster_app.dart';
+import 'package:kochmaster/features/meal_planning/presentation/planning_page.dart';
+import 'package:kochmaster/features/recipes/domain/recipe.dart';
 
 import 'scroll_helpers.dart';
 
@@ -155,4 +157,65 @@ void main() {
     expect(find.byTooltip('Rezept importieren'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets(
+    'Rezeptliste lädt beim Scrollen weiter und stellt die Position nach Details wieder her',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final recipes = List.generate(
+        40,
+        (index) => Recipe(
+          id: 'dish-$index',
+          name: 'Gericht $index',
+          minutes: 20,
+          servings: 2,
+          ingredients: [
+            IngredientAmount('ingredient-$index', 'Zutat $index', 100, 'g'),
+          ],
+          steps: ['Zutat $index zubereiten.'],
+          categories: const {'main'},
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(home: PlanningPage(recipes: recipes, isDemo: true)),
+      );
+      await tester.tap(find.text('Rezepte'));
+      await tester.pumpAndSettle();
+      expect(find.text('Weitere Rezepte laden'), findsNothing);
+
+      final lastRecipeCard = find.byKey(
+        const ValueKey('compact-recipe-card-dish-39'),
+      );
+      for (
+        var attempt = 0;
+        attempt < 12 && lastRecipeCard.evaluate().isEmpty;
+        attempt++
+      ) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+        await tester.pumpAndSettle();
+      }
+      expect(lastRecipeCard, findsOneWidget);
+
+      final selectedRecipe = find.text('Gericht 24');
+      await tester.ensureVisible(selectedRecipe);
+      await tester.pumpAndSettle();
+      final list = tester.widget<ListView>(find.byType(ListView).first);
+      final beforeDetails = list.controller!.offset;
+      await tester.tap(selectedRecipe);
+      await tester.pumpAndSettle();
+      expect(find.text('Zubereitung ansehen'), findsNothing);
+      expect(find.text('Zubereitung'), findsOneWidget);
+
+      final backButton = find.widgetWithText(TextButton, 'Rezepte');
+      await tester.ensureVisible(backButton);
+      await tester.tap(backButton);
+      await tester.pumpAndSettle();
+      final returnedList = tester.widget<ListView>(find.byType(ListView).first);
+      expect(returnedList.controller!.offset, closeTo(beforeDetails, 1));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

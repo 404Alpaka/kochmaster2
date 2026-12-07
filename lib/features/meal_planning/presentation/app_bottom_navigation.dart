@@ -26,7 +26,7 @@ class AppBottomNavigation extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      minimum: const EdgeInsets.fromLTRB(12, 4, 12, 6),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
@@ -48,7 +48,7 @@ class AppBottomNavigation extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                 child: Container(
                   key: const ValueKey('bottom-navigation-surface'),
-                  padding: const EdgeInsets.all(5),
+                  padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     color: colors.surface.withValues(alpha: dark ? .88 : .82),
                     borderRadius: BorderRadius.circular(40),
@@ -78,10 +78,10 @@ class AppBottomNavigation extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(32),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeOut,
+                                    curve: Curves.easeOutCubic,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 2,
-                                      vertical: 10,
+                                      vertical: 7,
                                     ),
                                     decoration: BoxDecoration(
                                       color: selectedTab == tab
@@ -94,28 +94,57 @@ class AppBottomNavigation extends StatelessWidget {
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(
-                                          selectedTab == tab
-                                              ? activeIcon
-                                              : icon,
-                                          size: 24,
-                                          color: selectedTab == tab
-                                              ? colors.primary
-                                              : colors.onSurface,
+                                        SizedBox(
+                                          height: 22,
+                                          child: AnimatedSwitcher(
+                                            duration: const Duration(
+                                              milliseconds: 220,
+                                            ),
+                                            switchInCurve: Curves.easeOutBack,
+                                            switchOutCurve: Curves.easeInCubic,
+                                            transitionBuilder:
+                                                (child, animation) =>
+                                                    FadeTransition(
+                                                      opacity: animation,
+                                                      child: ScaleTransition(
+                                                        scale: Tween<double>(
+                                                          begin: .72,
+                                                          end: 1,
+                                                        ).animate(animation),
+                                                        child: child,
+                                                      ),
+                                                    ),
+                                            child: Icon(
+                                              selectedTab == tab
+                                                  ? activeIcon
+                                                  : icon,
+                                              key: ValueKey(selectedTab == tab),
+                                              size: 22,
+                                              color: selectedTab == tab
+                                                  ? colors.primary
+                                                  : colors.onSurface,
+                                            ),
+                                          ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          label,
-                                          textAlign: TextAlign.center,
+                                        const SizedBox(height: 2),
+                                        AnimatedDefaultTextStyle(
+                                          duration: const Duration(
+                                            milliseconds: 180,
+                                          ),
+                                          curve: Curves.easeOutCubic,
                                           style: TextStyle(
-                                            fontSize: 11,
-                                            height: 1.2,
+                                            fontSize: 10,
+                                            height: 1.1,
                                             fontWeight: selectedTab == tab
                                                 ? FontWeight.w700
                                                 : FontWeight.w500,
                                             color: selectedTab == tab
                                                 ? colors.primary
                                                 : colors.onSurface,
+                                          ),
+                                          child: Text(
+                                            label,
+                                            textAlign: TextAlign.center,
                                           ),
                                         ),
                                       ],

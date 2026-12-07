@@ -358,7 +358,6 @@ extension _HomeViews on _PlanningPageState {
                   ?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
-          if (accountConnected) householdNoticesButton(),
           cookingAssistantButton(),
           const SizedBox(width: 6),
           IconButton.filledTonal(

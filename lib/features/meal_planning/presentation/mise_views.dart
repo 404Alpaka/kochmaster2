@@ -64,6 +64,10 @@ extension _MiseViews on _PlanningPageState {
       tab = value;
       cookingSession.page = 0;
       openedRecipe = null;
+      _recipeReturnTab = null;
+      _recipeReturnCollectionPage = null;
+      _recipeDiscoveryReturnOffset = null;
+      _weekOverviewReturnOffset = null;
     });
     if (leavingCooking) unawaited(CookingRuntime.disableKeepScreenOn());
   }
@@ -128,29 +132,43 @@ extension _MiseViews on _PlanningPageState {
               Expanded(
                 child: Builder(
                   builder: (contentContext) => AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
+                    duration: const Duration(milliseconds: 300),
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeInCubic,
                     layoutBuilder: (currentChild, previousChildren) => Stack(
                       fit: StackFit.expand,
                       children: [...previousChildren, ?currentChild],
                     ),
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0.018, 0),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
+                    transitionBuilder: (child, animation) {
+                      final fade = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutCubic,
+                      );
+                      return FadeTransition(
+                        opacity: fade,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: .985,
+                            end: 1,
+                          ).animate(fade),
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0.018, 0),
+                              end: Offset.zero,
+                            ).animate(fade),
+                            child: child,
+                          ),
+                        ),
+                      );
+                    },
                     child: ListView(
                       controller: weekOverviewActive
                           ? weekOverviewScrollController
+                          : tab == 0
+                          ? recipeDiscoveryScrollController
                           : null,
                       key: ValueKey(
-                        'mise-page-$tab-${dateKey(week)}-${openedRecipe?.id ?? 'overview'}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage',
+                        'mise-page-$tab-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage',
                       ),
                       padding: EdgeInsets.fromLTRB(
                         weekOverviewActive ||
@@ -171,6 +189,7 @@ extension _MiseViews on _PlanningPageState {
                       children: [
                         if (accountConnected &&
                             tab != 5 &&
+                            tab != 0 &&
                             !weekOverviewActive &&
                             !pantryOverviewActive &&
                             !realShoppingActive)
@@ -646,9 +665,9 @@ extension _MiseViews on _PlanningPageState {
             child: Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
-                onPressed: () => update(() => openedRecipe = null),
+                onPressed: closeRecipeDetails,
                 icon: const Icon(Icons.arrow_back, size: 18),
-                label: Text(collectionPage > 0 ? 'Meine Sammlung' : 'Rezepte'),
+                label: Text(recipeReturnLabel),
               ),
             ),
           ),
@@ -817,11 +836,6 @@ extension _MiseViews on _PlanningPageState {
               );
             },
           ),
-        ),
-        TextButton.icon(
-          onPressed: () => update(() => recipeShowPreparation = true),
-          icon: const Icon(Icons.chevron_right),
-          label: const Text('Zubereitung ansehen'),
         ),
       ] else ...[
         panel(

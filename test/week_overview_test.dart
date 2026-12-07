@@ -50,6 +50,39 @@ void main() {
     return store;
   }
 
+  testWidgets('opening a planned recipe returns to the same week position', (
+    tester,
+  ) async {
+    await open(tester);
+    final list = tester.widget<ListView>(find.byType(ListView).first);
+    final controller = list.controller!;
+    expect(controller.position.maxScrollExtent, greaterThan(120));
+    controller.jumpTo(120);
+    await tester.pumpAndSettle();
+
+    final mealCard = find.byKey(const ValueKey('week-meal-card'));
+    await tester.ensureVisible(mealCard);
+    await tester.pumpAndSettle();
+    final beforeDetails = controller.offset;
+    await tester.tap(
+      find.descendant(of: mealCard, matching: find.byType(InkWell)).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextButton, 'Plan'), findsOneWidget);
+    expect(find.text('Deine Woche'), findsNothing);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Plan'));
+    await tester.pumpAndSettle();
+    final dynamic state = tester.state(find.byType(PlanningPage));
+    expect(state.tab, 1);
+    expect(state.openedRecipe, isNull);
+    expect(controller.offset, closeTo(beforeDetails, 1));
+    await tester.ensureVisible(mealCard);
+    await tester.pumpAndSettle();
+    expect(mealCard, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [320.0, 390.0, 1280.0]) {
     for (final dark in [false, true]) {
       testWidgets(

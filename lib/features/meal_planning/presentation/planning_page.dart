@@ -267,12 +267,18 @@ class _PlanningPageState extends State<PlanningPage>
   String query = '';
   int discoveryVisibleLimit = 12;
   int recipeFilter = 0;
+  bool _discoveryAutoLoadPending = false;
   final recipeCategoryAnchor = GlobalKey();
   final rememberedRecipes = <String>{};
   final favoriteRecipes = <String>{};
   final hiddenRecipes = <String>{};
   int selectedDay = DateTime.now().weekday - 1;
   final weekOverviewScrollController = ScrollController();
+  final recipeDiscoveryScrollController = ScrollController();
+  int? _recipeReturnTab;
+  int? _recipeReturnCollectionPage;
+  double? _recipeDiscoveryReturnOffset;
+  double? _weekOverviewReturnOffset;
   double budget = 75;
   double? planBudget;
   bool planBudgetInitialized = false;
@@ -412,6 +418,10 @@ class _PlanningPageState extends State<PlanningPage>
   void update(VoidCallback change) {
     setState(change);
     if (draftStorageReady) savePlanningDraft();
+  }
+
+  void revealMoreDiscoveryRecipes() {
+    if (mounted) setState(() => discoveryVisibleLimit += 12);
   }
 
   Map<String, dynamic> preferencesData() => {
@@ -746,6 +756,9 @@ class _PlanningPageState extends State<PlanningPage>
     unawaited(CookingRuntime.disableKeepScreenOn());
     searchController.dispose();
     weekOverviewScrollController.dispose();
+    recipeDiscoveryScrollController
+      ..removeListener(loadMoreDiscoveryRecipes)
+      ..dispose();
     super.dispose();
   }
 
@@ -782,6 +795,7 @@ class _PlanningPageState extends State<PlanningPage>
   @override
   void initState() {
     super.initState();
+    recipeDiscoveryScrollController.addListener(loadMoreDiscoveryRecipes);
     WidgetsBinding.instance.addObserver(this);
     final invitation = Uri.base.queryParameters['household_invite'];
     if (invitation != null) {
@@ -1216,12 +1230,95 @@ class _PlanningPageState extends State<PlanningPage>
   Recipe? openedRecipe;
   int detailServings = 2;
 
-  void details(Recipe recipe) => update(() {
-    tab = 0;
-    openedRecipe = recipe;
-    detailServings = recipe.servings;
-    recipeShowPreparation = false;
-  });
+  void details(Recipe recipe) {
+    if (openedRecipe == null) {
+      _recipeReturnTab = tab;
+      _recipeReturnCollectionPage = collectionPage;
+      _recipeDiscoveryReturnOffset =
+          tab == 0 &&
+              collectionPage == 0 &&
+              recipeDiscoveryScrollController.hasClients
+          ? recipeDiscoveryScrollController.offset
+          : null;
+      _weekOverviewReturnOffset =
+          weekOverviewActive && weekOverviewScrollController.hasClients
+          ? weekOverviewScrollController.offset
+          : null;
+    }
+    update(() {
+      tab = 0;
+      openedRecipe = recipe;
+      detailServings = recipe.servings;
+      recipeShowPreparation = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          openedRecipe?.id != recipe.id ||
+          !recipeDiscoveryScrollController.hasClients ||
+          recipeDiscoveryScrollController.positions.length != 1) {
+        return;
+      }
+      recipeDiscoveryScrollController.jumpTo(0);
+    });
+  }
+
+  void closeRecipeDetails() {
+    final returnTab = _recipeReturnTab ?? tab;
+    final returnCollectionPage = _recipeReturnCollectionPage ?? collectionPage;
+    final discoveryOffset = _recipeDiscoveryReturnOffset;
+    final overviewOffset = _weekOverviewReturnOffset;
+    _recipeReturnTab = null;
+    _recipeReturnCollectionPage = null;
+    _recipeDiscoveryReturnOffset = null;
+    _weekOverviewReturnOffset = null;
+    update(() {
+      openedRecipe = null;
+      tab = returnTab;
+      collectionPage = returnCollectionPage;
+    });
+    _restoreRecipeReturnPosition(
+      recipeDiscoveryScrollController,
+      discoveryOffset,
+      returnTab,
+    );
+    _restoreRecipeReturnPosition(
+      weekOverviewScrollController,
+      overviewOffset,
+      returnTab,
+    );
+  }
+
+  void _restoreRecipeReturnPosition(
+    ScrollController controller,
+    double? offset,
+    int returnTab,
+  ) {
+    if (offset == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          tab != returnTab ||
+          openedRecipe != null ||
+          !controller.hasClients ||
+          controller.positions.length != 1) {
+        return;
+      }
+      final position = controller.position;
+      controller.jumpTo(
+        offset
+            .clamp(position.minScrollExtent, position.maxScrollExtent)
+            .toDouble(),
+      );
+    });
+  }
+
+  String get recipeReturnLabel => switch (_recipeReturnTab) {
+    1 => 'Plan',
+    2 => 'Vorrat',
+    3 => 'Einkauf',
+    4 => 'Haushalt',
+    5 => 'Start',
+    _ => collectionPage > 0 ? 'Meine Sammlung' : 'Rezepte',
+  };
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -1238,7 +1335,7 @@ class _PlanningPageState extends State<PlanningPage>
         // Leaving the cooking view keeps its persisted progress available.
         selectTab(5);
       } else if (openedRecipe != null) {
-        update(() => openedRecipe = null);
+        closeRecipeDetails();
       } else if (tab == 2 && pantryPage != 0) {
         update(() => pantryPage = 0);
       } else if (tab == 3 && (shoppingExample || shoppingPage != 0)) {

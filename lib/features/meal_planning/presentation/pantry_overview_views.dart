@@ -341,7 +341,6 @@ extension _PantryOverviewViews on _PlanningPageState {
       Row(
         children: [
           Expanded(child: title('Dein Vorrat')),
-          if (accountConnected) householdNoticesButton(),
           IconButton(
             tooltip: 'Haltbarkeit & Erinnerungen',
             onPressed: showPantryReminderSettings,

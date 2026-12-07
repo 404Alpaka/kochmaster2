@@ -235,7 +235,6 @@ extension _ShoppingListViews on _PlanningPageState {
       Row(
         children: [
           Expanded(child: title('Dein Einkauf')),
-          if (accountConnected && realShoppingActive) householdNoticesButton(),
           IconButton(
             tooltip: 'Einkaufsliste kopieren',
             onPressed: entries.isEmpty ? null : copyShoppingList,

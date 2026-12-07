@@ -36,6 +36,7 @@ void main() {
         );
         final surface = find.byKey(const ValueKey('bottom-navigation-surface'));
         expect(tester.getRect(surface).bottom, 866);
+        expect(tester.getRect(surface).height, lessThan(76));
         expect(tester.getRect(surface).left, greaterThanOrEqualTo(12));
         expect(tester.getRect(surface).right, lessThanOrEqualTo(width - 12));
         expect(

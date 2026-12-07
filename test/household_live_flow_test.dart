@@ -160,12 +160,26 @@ void main() {
       await tester.tap(find.text('Plan').last);
       await tester.pumpAndSettle();
       expect(find.text(recipes.last.name), findsWidgets);
+      expect(
+        find.byKey(const ValueKey('household-notifications')),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Vorrat').last);
       await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('household-notifications')),
+        findsNothing,
+      );
+      expect(find.byTooltip('Haltbarkeit & Erinnerungen'), findsOneWidget);
       await reveal(tester, find.text('Neuer Haushaltsreis'));
       expect(find.text('Neuer Haushaltsreis'), findsOneWidget);
       await tester.tap(find.text('Einkauf').last);
       await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('household-notifications')),
+        findsNothing,
+      );
+      expect(find.byTooltip('Einkaufsliste kopieren'), findsOneWidget);
       await reveal(tester, find.byKey(const ValueKey('shopping-completed')));
       await tester.tap(find.byKey(const ValueKey('shopping-completed')));
       await tester.pumpAndSettle();
@@ -188,6 +202,12 @@ void main() {
         find.text('Kim hat das gemeinsame Rezept geändert.'),
         findsOneWidget,
       );
+      expect(
+        find.byKey(const ValueKey('household-notifications')),
+        findsNothing,
+      );
+      await tester.tap(find.text('Plan').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('household-notifications')));
       await account.settleAccount(tester);
       expect(find.text('Rezept bearbeitet'), findsOneWidget);
