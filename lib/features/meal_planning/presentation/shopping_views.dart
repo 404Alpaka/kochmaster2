@@ -414,7 +414,7 @@ extension _ShoppingViews on _PlanningPageState {
           }),
           child: const Text('Beispiel-Vergleich ansehen'),
         ),
-        OutlinedButton.icon(
+        FilledButton.icon(
           onPressed: readOnlyPlanning ? null : addShoppingItem,
           icon: const Icon(Icons.add),
           label: const Text('Artikel hinzufügen'),
@@ -491,7 +491,7 @@ extension _ShoppingViews on _PlanningPageState {
                         side: BorderSide(
                           color: selectedMarket == index
                               ? AppColors.sage
-                              : const Color(0xFFD8DED2),
+                              : AppColors.illustrationBase,
                         ),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -514,7 +514,7 @@ extension _ShoppingViews on _PlanningPageState {
                                           fontSize: 9,
                                           fontWeight: FontWeight.w600,
                                           color: selectedMarket == index
-                                              ? const Color(0xFFF4E9BD)
+                                              ? AppColors.warningHighlight
                                               : AppColors.sage,
                                         ),
                                       )
@@ -584,10 +584,10 @@ extension _ShoppingViews on _PlanningPageState {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF80501D),
+                color: AppColors.warningText,
               ),
             ),
-            color: const Color(0xFFF6E7CD),
+            color: AppColors.warningBackground,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),
           gap(12),
@@ -798,7 +798,7 @@ extension _ShoppingViews on _PlanningPageState {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF84531E),
+              color: AppColors.warningText,
             ),
           ),
           gap(10),
@@ -826,7 +826,7 @@ extension _ShoppingViews on _PlanningPageState {
           ),
         ],
       ),
-      color: const Color(0xFFF6E9CF),
+      color: AppColors.warningBackground,
       padding: const EdgeInsets.all(16),
     ),
     gap(14),

@@ -26,6 +26,8 @@ class AccountBackend {
   final writes = <Map<String, dynamic>>[];
   String role = 'editor';
   bool missing = false;
+  String missingCode = '42P01';
+  String missingMessage = 'table does not exist';
   bool offline = false;
   int stateRevision = 0;
   Map<String, dynamic> shared = {'pantry': <dynamic>[]};
@@ -80,10 +82,7 @@ class AccountBackend {
       if (path == 'is_recipe_admin') return response(false);
       if (offline) throw http.ClientException('offline');
       if (missing) {
-        return response({
-          'code': '42P01',
-          'message': 'table does not exist',
-        }, 404);
+        return response({'code': missingCode, 'message': missingMessage}, 404);
       }
       if (path == 'household_notifications') {
         return response(notices.where((n) => n['recipient_id'] == id).toList());
@@ -405,33 +404,50 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
-  testWidgets(
-    'Missing migration gives a concrete error and does not overwrite local data',
-    (tester) async {
-      final backend = AccountBackend()..missing = true;
-      final client = (await tester.runAsync(
-        () async => backend.client(accountA),
-      ))!;
-      await tester.runAsync(() => login(client));
-      addTearDown(() async {
+  for (final failure in [
+    (
+      code: '42P01',
+      message: 'table does not exist',
+      migration: '202611170003_account_data_and_households.sql',
+    ),
+    (
+      code: '42883',
+      message:
+          'function public.validate_everyday_shopping(jsonb) does not exist',
+      migration: '202612070005_repair_shopping_validation.sql',
+    ),
+  ]) {
+    testWidgets(
+      'Missing ${failure.code} gives the correct repair and does not overwrite local data',
+      (tester) async {
+        final backend = AccountBackend()
+          ..missing = true
+          ..missingCode = failure.code
+          ..missingMessage = failure.message;
+        final client = (await tester.runAsync(
+          () async => backend.client(accountA),
+        ))!;
+        await tester.runAsync(() => login(client));
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox());
+          await tester.runAsync(client.dispose);
+        });
+
+        await tester.pumpWidget(planning(client));
+
+        await settleAccount(tester);
+
+        expect(
+          find.textContaining(failure.migration),
+          findsOneWidget,
+          reason: tester
+              .widgetList<Text>(find.byType(Text))
+              .map((w) => w.data)
+              .join(' | '),
+        );
+        expect(backend.writes, isEmpty);
         await tester.pumpWidget(const SizedBox());
-        await tester.runAsync(client.dispose);
-      });
-
-      await tester.pumpWidget(planning(client));
-
-      await settleAccount(tester);
-
-      expect(
-        find.textContaining('202611170003_account_data_and_households.sql'),
-        findsOneWidget,
-        reason: tester
-            .widgetList<Text>(find.byType(Text))
-            .map((w) => w.data)
-            .join(' | '),
-      );
-      expect(backend.writes, isEmpty);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+      },
+    );
+  }
 }

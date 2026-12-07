@@ -54,26 +54,6 @@ extension _WeekOverview on _PlanningPageState {
       children: [
         Expanded(
           child: Text(
-            'mise.',
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w600, fontSize: 26),
-          ),
-        ),
-        if (accountConnected)
-          householdNoticesButton()
-        else if (widget.client != null)
-          IconButton(
-            tooltip: 'Anmelden für Haushaltsmeldungen',
-            onPressed: account,
-            icon: const Icon(Icons.notifications_none_outlined),
-          ),
-      ],
-    ),
-    gap(18),
-    Row(
-      children: [
-        Expanded(
-          child: Text(
             'Deine Woche',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               fontSize: 32,
@@ -103,6 +83,22 @@ extension _WeekOverview on _PlanningPageState {
             ),
             icon: const Icon(Icons.edit_outlined, size: 20),
           ),
+        ],
+        if (accountConnected || widget.client != null) ...[
+          const SizedBox(width: 6),
+          if (accountConnected)
+            householdNoticesButton(outlined: true)
+          else
+            IconButton.outlined(
+              tooltip: 'Anmelden für Haushaltsmeldungen',
+              onPressed: account,
+              style: IconButton.styleFrom(
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              icon: const Icon(Icons.notifications_none_outlined, size: 20),
+            ),
         ],
       ],
     ),

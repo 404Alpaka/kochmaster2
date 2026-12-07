@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/config/app_config.dart';
 import '../features/recipes/domain/recipe.dart';
 import '../features/recipes/data/cached_recipe_repository.dart';
 
@@ -69,7 +70,7 @@ class _RecipeLoaderState extends State<RecipeLoader> {
         );
       }
       return Scaffold(
-        appBar: AppBar(title: const Text('Kochmaster')),
+        appBar: AppBar(title: const Text(AppConfig.appName)),
         body: Center(
           child: snapshot.hasError
               ? Column(

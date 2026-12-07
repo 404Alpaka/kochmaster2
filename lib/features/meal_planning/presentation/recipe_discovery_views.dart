@@ -7,9 +7,22 @@ extension _RecipeDiscovery on _PlanningPageState {
       openedRecipe == null &&
       cookingSession.page == 0;
 
+  List<Recipe> get discoveryCatalog {
+    if (recipeCategory != 'dessert' && recipeCategory != 'cake') {
+      return dinnerRecipes;
+    }
+    return recipes
+        .where(
+          (recipe) =>
+              recipe.categories.any(const {'dessert', 'cake'}.contains) ||
+              recipe.mealTypes?.contains('dessert') == true,
+        )
+        .toList();
+  }
+
   List<Recipe> get discoveryFilteredRecipes {
     final search = query.trim().toLowerCase();
-    return dinnerRecipes.where((recipe) {
+    return discoveryCatalog.where((recipe) {
       final inStock = recipe.ingredients.any(
         (ingredient) => pantry.any(
           (item) =>
@@ -62,11 +75,8 @@ extension _RecipeDiscovery on _PlanningPageState {
             Expanded(
               child: Text(
                 'Rezepte entdecken',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontSize: 30,
-                  height: 1.15,
-                  letterSpacing: -0.6,
-                ),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 30, height: 1.15, letterSpacing: -0.6),
               ),
             ),
             const SizedBox(width: 8),
@@ -191,11 +201,11 @@ extension _RecipeDiscovery on _PlanningPageState {
   };
 
   Color categoryAccent(String key) => switch (key) {
-    'meat' || 'grilling' => const Color(0xFF9B614E),
-    'fish' => const Color(0xFF467A87),
-    'vegetarian' || 'vegan' || 'salad' => const Color(0xFF547B4C),
-    'dessert' || 'cake' || 'baking' => const Color(0xFF9A6A7D),
-    'pasta' || 'rice' || 'potato' || 'bread' => const Color(0xFFA1783E),
+    'meat' || 'grilling' => AppColors.categoryMeat,
+    'fish' => AppColors.categoryFish,
+    'vegetarian' || 'vegan' || 'salad' => AppColors.categoryVegetables,
+    'dessert' || 'cake' || 'baking' => AppColors.categoryDessert,
+    'pasta' || 'rice' || 'potato' || 'bread' => AppColors.categoryStarch,
     _ => AppColors.sage,
   };
 
@@ -215,8 +225,7 @@ extension _RecipeDiscovery on _PlanningPageState {
     void select() => update(() {
       recipeFilter = filter == null || selected ? 0 : filter;
       discoveryVisibleLimit = 12;
-      recipeCategory =
-          filter != null || key == 'all' || recipeCategory == key
+      recipeCategory = filter != null || key == 'all' || recipeCategory == key
           ? null
           : key;
     });
@@ -393,11 +402,6 @@ extension _RecipeDiscovery on _PlanningPageState {
     final featured = filtered.isEmpty
         ? null
         : filtered[searching ? 0 : dayIndex % filtered.length];
-    final popular = filtered.where((r) => r.favoriteCount > 0).toList()
-      ..sort((a, b) {
-        final value = b.favoriteCount.compareTo(a.favoriteCount);
-        return value == 0 ? a.name.compareTo(b.name) : value;
-      });
     final remainingRecipes = filtered
         .where((recipe) => recipeFilter != 0 || recipe.id != featured?.id)
         .toList();
@@ -411,9 +415,8 @@ extension _RecipeDiscovery on _PlanningPageState {
             style: IconButton.styleFrom(
               shape: const CircleBorder(),
               side: BorderSide(
-                color: Theme.of(context).colorScheme.outline.withValues(
-                  alpha: .55,
-                ),
+                color: Theme.of(context).colorScheme.outline
+                    .withValues(alpha: .55),
               ),
             ),
             icon: const Icon(Icons.tune_rounded, size: 20),
@@ -464,7 +467,7 @@ extension _RecipeDiscovery on _PlanningPageState {
       if (filtered.isEmpty)
         panel(
           Text(
-            dinnerRecipes.isEmpty
+            discoveryCatalog.isEmpty
                 ? 'Noch keine veröffentlichten Rezepte vorhanden.'
                 : recipeFilter == 2
                 ? 'Noch keine Favoriten für diese Auswahl. Markiere ein Rezept mit „Favorit“.'
@@ -478,11 +481,6 @@ extension _RecipeDiscovery on _PlanningPageState {
         ),
       if (featured != null && recipeFilter == 0)
         recipeCard(featured, featured: true),
-      if (!searching && popular.isNotEmpty) ...[
-        gap(26),
-        section('Beliebte Rezepte'),
-        recipeGrid(popular.take(4).toList()),
-      ],
       if ((recipeFilter != 0 && filtered.isNotEmpty) ||
           filtered.length > 1) ...[
         gap(20),
@@ -493,7 +491,7 @@ extension _RecipeDiscovery on _PlanningPageState {
       gap(22),
       Center(
         child: Text(
-          '${filtered.length} von ${dinnerRecipes.length} Rezepten',
+          '${filtered.length} von ${discoveryCatalog.length} Rezepten',
           style: muted,
         ),
       ),

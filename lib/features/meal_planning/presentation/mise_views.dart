@@ -20,13 +20,23 @@ extension _MiseViews on _PlanningPageState {
   );
   Widget section(String text, {Widget? action}) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        ?action,
-      ],
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final heading = Text(text, style: Theme.of(context).textTheme.titleLarge);
+        if (action != null &&
+            constraints.maxWidth < 360 &&
+            MediaQuery.textScalerOf(context).scale(1) > 1.2) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              heading,
+              const SizedBox(height: 6),
+              Align(alignment: Alignment.centerLeft, child: action),
+            ],
+          );
+        }
+        return Row(children: [Expanded(child: heading), ?action]);
+      },
     ),
   );
 
@@ -1296,8 +1306,8 @@ extension _MiseViews on _PlanningPageState {
               value: expenses == null || budget <= 0
                   ? 0
                   : (expenses! / budget).clamp(0, 1),
-              backgroundColor: const Color(0xFF547F64),
-              color: const Color(0xFFB9CEA1),
+              backgroundColor: AppColors.avatarBackground,
+              color: AppColors.avatarForeground,
               minHeight: 6,
             ),
           ),

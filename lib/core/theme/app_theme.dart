@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_colors.dart';
+
+export 'app_colors.dart';
+
 final appThemeMode = ValueNotifier<ThemeMode>(ThemeMode.light);
 
 class _AppPageTransitionsBuilder extends PageTransitionsBuilder {
@@ -50,38 +54,6 @@ class _AppPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Farben des Redesigns „Warm & editorial“.
-///
-/// Die bisherigen Namen bleiben bestehen, damit alle Seiten automatisch die
-/// neue Palette übernehmen.
-class AppColors {
-  /// Hauptfarbe: tiefes Salbeigrün für Buttons, Auswahl und Links.
-  static const sage = Color(0xFF2F5D46);
-
-  /// Zweitfarbe: Ziegel/Terrakotta für kleine Labels und Hervorhebungen.
-  static const terracotta = Color(0xFFA4552A);
-
-  /// Papier: Seitenhintergrund im hellen Modus.
-  static const lightBackground = Color(0xFFF5EFE3);
-
-  /// Karte: etwas hellere Fläche auf dem Papier.
-  static const card = Color(0xFFFBF7EF);
-
-  /// Tinte: Text und dunkle Flächen.
-  static const lightText = Color(0xFF1F2A24);
-  static const muted = Color(0xFF5E665F);
-
-  /// Feine Linien und Kartenränder.
-  static const line = Color(0xFFE2D8C4);
-  static const softGreen = Color(0xFFE6EADB);
-  static const cream = Color(0xFFEFE6D3);
-
-  static const darkBackground = Color(0xFF14130F);
-  static const darkSurface = Color(0xFF1F1D18);
-  static const darkLine = Color(0xFF3A372F);
-  static const darkText = Color(0xFFEFE9DD);
-}
-
 class AppTheme {
   static const cardRadius = 24.0;
   static const controlRadius = 16.0;
@@ -89,6 +61,7 @@ class AppTheme {
   // Gewicht und engeren Zeichenabstand.
   static const displayFont = 'HankenGrotesk';
   static const bodyFont = 'HankenGrotesk';
+  static const editorialFont = 'SourceSerif4';
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
@@ -104,24 +77,32 @@ class AppTheme {
           seedColor: AppColors.sage,
           brightness: brightness,
         ).copyWith(
-          primary: dark ? const Color(0xFFA9CDB5) : AppColors.sage,
+          primary: dark ? AppColors.darkPrimary : AppColors.sage,
           onPrimary: dark ? AppColors.darkBackground : AppColors.card,
-          secondary: dark ? const Color(0xFFE0A47E) : AppColors.terracotta,
+          secondary: dark ? AppColors.darkSecondary : AppColors.terracotta,
           onSecondary: dark ? AppColors.darkBackground : Colors.white,
           surface: dark ? AppColors.darkSurface : AppColors.card,
           onSurface: ink,
-          onSurfaceVariant: dark ? const Color(0xFFBDB6A8) : AppColors.muted,
-          outline: dark ? const Color(0xFF6B665B) : const Color(0xFFB9AD95),
+          onSurfaceVariant: dark ? AppColors.darkMuted : AppColors.muted,
+          outline: dark ? AppColors.darkOutline : AppColors.lightOutline,
           outlineVariant: line,
-          primaryContainer: dark ? const Color(0xFF26342B) : AppColors.softGreen,
-          onPrimaryContainer: dark ? const Color(0xFFCFE5D6) : AppColors.sage,
-          surfaceContainerLowest: dark ? AppColors.darkBackground : Colors.white,
-          surfaceContainerLow: dark ? const Color(0xFF1A1914) : AppColors.card,
+          primaryContainer: dark
+              ? AppColors.darkPrimaryContainer
+              : AppColors.softGreen,
+          onPrimaryContainer: dark
+              ? AppColors.darkOnPrimaryContainer
+              : AppColors.sage,
+          surfaceContainerLowest: dark
+              ? AppColors.darkBackground
+              : Colors.white,
+          surfaceContainerLow: dark ? AppColors.darkSurfaceLow : AppColors.card,
           surfaceContainer: dark ? AppColors.darkSurface : AppColors.cream,
-          surfaceContainerHigh: dark ? const Color(0xFF282520) : AppColors.cream,
+          surfaceContainerHigh: dark
+              ? AppColors.darkSurfaceHigh
+              : AppColors.cream,
           surfaceContainerHighest: dark
-              ? const Color(0xFF302D27)
-              : const Color(0xFFE8DDC8),
+              ? AppColors.darkSurfaceHighest
+              : AppColors.surfaceHighest,
           inverseSurface: dark ? AppColors.darkText : AppColors.lightText,
           onInverseSurface: dark ? AppColors.darkBackground : AppColors.card,
         );
@@ -167,11 +148,7 @@ class AppTheme {
         displayMedium: display(text.displayMedium, spacing: -1),
         displaySmall: display(text.displaySmall, spacing: -0.8),
         headlineLarge: display(text.headlineLarge, spacing: -0.8),
-        headlineMedium: display(
-          text.headlineMedium,
-          size: 28,
-          spacing: -0.6,
-        ),
+        headlineMedium: display(text.headlineMedium, size: 28, spacing: -0.6),
         headlineSmall: display(text.headlineSmall, spacing: -0.4),
         titleLarge: display(text.titleLarge, size: 20, spacing: -0.2),
         titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -335,8 +312,11 @@ class AppTheme {
           alpha: dark ? .6 : .38,
         ),
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        titleTextStyle: display(text.headlineSmall, size: 23, spacing: -0.3)
-            ?.copyWith(height: 1.2),
+        titleTextStyle: display(
+          text.headlineSmall,
+          size: 23,
+          spacing: -0.3,
+        )?.copyWith(height: 1.2),
         contentTextStyle: text.bodyMedium?.copyWith(
           color: scheme.onSurfaceVariant,
           fontSize: 15,
@@ -455,9 +435,8 @@ class AppTheme {
               : scheme.surfaceContainerHighest,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? Colors.transparent
-              : line,
+          (states) =>
+              states.contains(WidgetState.selected) ? Colors.transparent : line,
         ),
       ),
       checkboxTheme: CheckboxThemeData(

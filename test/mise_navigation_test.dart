@@ -5,7 +5,7 @@ import 'package:kochmaster/app/kochmaster_app.dart';
 import 'scroll_helpers.dart';
 
 void main() {
-  testWidgets('mise Navigation, Spruchwechsel, Vorrat und Haushalt', (
+  testWidgets('Zutio. Navigation, Spruchwechsel, Vorrat und Haushalt', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 900);
@@ -18,7 +18,7 @@ void main() {
     await tester.tap(find.text('Rezepte'));
     await tester.pumpAndSettle();
     expect(find.text('Rezepte entdecken'), findsOneWidget);
-    expect(find.text('mise.'), findsNothing);
+    expect(find.text('Zutio.'), findsNothing);
     await tester.tap(find.text('Vorrat'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

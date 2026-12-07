@@ -28,29 +28,50 @@ extension _PantryReminderViews on _PlanningPageState {
     await syncPantryReminders();
   }
 
-  Widget urgentPantryHomeCard() => panel(
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Haltbarkeit prüfen',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        gap(6),
-        Text(
-          urgentPantry.take(3).map((p) => p['name']).join(', '),
-          style: muted,
-        ),
-        TextButton(
-          onPressed: () => update(() {
-            tab = 2;
-            pantryPage = 6;
-            pantrySuggestionPortions = servings;
-          }),
-          child: const Text('Passende Rezepte finden'),
-        ),
-      ],
+  Widget urgentPantryHomeCard() => InkWell(
+    key: const ValueKey('home-urgent-pantry'),
+    borderRadius: BorderRadius.circular(16),
+    onTap: () => update(() {
+      tab = 2;
+      pantryPage = 6;
+      pantrySuggestionPortions = servings;
+    }),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Icon(
+            Icons.eco_outlined,
+            color: Theme.of(context).colorScheme.secondary,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  daysUntilDue(urgentPantry.first)! < 0
+                      ? 'Haltbarkeit prüfen'
+                      : 'Bald aufbrauchen',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                gap(3),
+                Text(
+                  '${urgentPantry.first['name']} · ${dueLabel(urgentPantry.first)}',
+                  style: muted,
+                ),
+                if (urgentPantry.length > 1)
+                  Text(
+                    '${urgentPantry.length - 1} weitere im Vorrat',
+                    style: muted,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Icon(Icons.north_east, size: 19),
+        ],
+      ),
     ),
-    color: AppColors.softGreen,
   );
 }

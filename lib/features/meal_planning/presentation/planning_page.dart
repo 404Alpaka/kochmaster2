@@ -8,6 +8,7 @@ import '../../auth/data/session_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/quantities.dart';
 import '../../../core/local_store.dart';
 import '../../../core/pantry_reminders.dart';

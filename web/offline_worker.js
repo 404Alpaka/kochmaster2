@@ -11,7 +11,7 @@ self.addEventListener('push', event => {
     let data = {};
     try { data = event.data?.json() || {}; } catch (_) { /* Show a generic household update. */ }
     await self.registration.showNotification(String(data.title || 'Neues aus deinem Haushalt').slice(0, 120), {
-      body: String(data.body || 'Öffne mise., um die Änderung anzusehen.').slice(0, 500),
+      body: String(data.body || 'Öffne Zutio., um die Änderung anzusehen.').slice(0, 500),
       tag: `mise-household-${String(data.id || 'update')}`,
       icon: new URL('icons/Icon-192.png', base).href,
       data: {url: base.href},

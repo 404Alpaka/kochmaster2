@@ -3,11 +3,11 @@ part of 'planning_page.dart';
 extension _PantryOverviewViews on _PlanningPageState {
   Color get pantryUrgentSurface =>
       Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF3B3021)
+      ? AppColors.darkWarningBackground
       : AppColors.cream;
   Color get pantryUrgentInk => Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFF2D7A7)
-      : const Color(0xFF75430E);
+      ? AppColors.darkWarningText
+      : AppColors.warningText;
   bool get pantryOverviewActive =>
       tab == 2 &&
       pantryPage == 0 &&

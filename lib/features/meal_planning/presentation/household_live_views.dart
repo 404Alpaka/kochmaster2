@@ -268,15 +268,29 @@ extension _HouseholdLiveViews on _PlanningPageState {
     }
   }
 
-  Widget householdNoticesButton() => IconButton(
-    key: const ValueKey('household-notifications'),
-    tooltip: 'Haushaltsmeldungen',
-    onPressed: openHouseholdNotices,
-    icon: Badge(
+  Widget householdNoticesButton({bool outlined = false}) {
+    final icon = Badge(
       isLabelVisible: householdNotices.any((n) => !n.read),
-      child: const Icon(Icons.notifications_none_outlined),
-    ),
-  );
+      child: Icon(Icons.notifications_none_outlined, size: outlined ? 20 : null),
+    );
+    if (outlined) {
+      return IconButton.outlined(
+        key: const ValueKey('household-notifications'),
+        tooltip: 'Haushaltsmeldungen',
+        onPressed: openHouseholdNotices,
+        style: IconButton.styleFrom(
+          side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+        icon: icon,
+      );
+    }
+    return IconButton(
+      key: const ValueKey('household-notifications'),
+      tooltip: 'Haushaltsmeldungen',
+      onPressed: openHouseholdNotices,
+      icon: icon,
+    );
+  }
 
   Future<void> openHouseholdNotices() async {
     await refreshHouseholdNotices();

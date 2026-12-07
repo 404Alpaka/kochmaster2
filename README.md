@@ -1,4 +1,9 @@
-# Kochmaster
+# Zutio.
+
+Der App-Name wird für die Flutter-Oberfläche zentral in
+`lib/core/config/app_config.dart` festgelegt. Die Plattform-Anzeigenamen stehen
+zusätzlich in den jeweiligen Manifesten. Paket-, Anmelde- und Speicherkennungen
+bleiben für bestehende Installationen kompatibel.
 
 Der [Funktionsausbau](docs/next-functions.md) ergänzt Bonbudget, Wochenvorlagen,
 Web-Push-Vorbereitung, Offline-Bearbeitung, Rezeptprüfung und mobile Anmeldelinks.

@@ -1,5 +1,5 @@
 name: kochmaster
-description: "A new Flutter project."
+description: "Zutio. – Gutes Essen. Clever geplant."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -76,6 +76,12 @@ flutter:
   # Redesign: Hanken Grotesk für Überschriften und Text. Feste Schnitte aus
   # der variablen Google-Font (SIL OFL, siehe assets/fonts).
   fonts:
+    - family: SourceSerif4
+      fonts:
+        - asset: assets/fonts/SourceSerif4-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/SourceSerif4-SemiBold.ttf
+          weight: 600
     - family: HankenGrotesk
       fonts:
         - asset: assets/fonts/HankenGrotesk-Regular.ttf

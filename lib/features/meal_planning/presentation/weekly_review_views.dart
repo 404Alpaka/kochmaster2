@@ -129,7 +129,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
               Text(secondNote, style: muted.copyWith(fontSize: 12)),
             ],
           ),
-          color: incomplete ? const Color(0xFFF6E9CF) : AppColors.softGreen,
+          color: incomplete ? AppColors.warningBackground : AppColors.softGreen,
           padding: const EdgeInsets.all(12),
         ),
       ),

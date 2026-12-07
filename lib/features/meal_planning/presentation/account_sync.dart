@@ -36,6 +36,10 @@ extension _AccountSync on _PlanningPageState {
           /* Preserve the original code for non-JSON errors. */
         }
       }
+      if (code == '42883' &&
+          error.message.contains('validate_everyday_shopping')) {
+        return 'Die Datenbank-Prüfung für Einkaufsdaten fehlt. Bitte die Migration 202612070005_repair_shopping_validation.sql ausführen. Deine ungespeicherten Änderungen bleiben hier erhalten.';
+      }
       if (['42P01', 'PGRST202', 'PGRST205', '42883'].contains(code)) {
         return 'Die Datenbank-Erweiterung für Kontodaten und Haushalte fehlt. Bitte die Migration 202611170003_account_data_and_households.sql ausführen.';
       }

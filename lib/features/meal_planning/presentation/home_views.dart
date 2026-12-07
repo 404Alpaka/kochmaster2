@@ -1,6 +1,15 @@
 part of 'planning_page.dart';
 
 extension _HomeViews on _PlanningPageState {
+  TextStyle homeDisplay(double size, {Color? color}) => TextStyle(
+    fontFamily: AppTheme.editorialFont,
+    fontSize: size,
+    height: 1.1,
+    letterSpacing: -.6,
+    fontWeight: FontWeight.w400,
+    color: color ?? Theme.of(context).colorScheme.onSurface,
+  );
+
   Future<bool> editFoodPreferences({bool creatingPlan = false}) async {
     if (cloudOffline) {
       offlineEditMessage();
@@ -11,8 +20,8 @@ extension _HomeViews on _PlanningPageState {
         builder: (_) => FoodPreferencesPage(
           week: week,
           creatingPlan: creatingPlan,
-          onEditPeople:editPlanningDiners,
-          onEditHouseholdPlanning:editHouseholdMealSettings,
+          onEditPeople: editPlanningDiners,
+          onEditHouseholdPlanning: editHouseholdMealSettings,
           initial: FoodPreferences(
             diet: diet,
             exclusions: {...exclusions},
@@ -116,11 +125,7 @@ extension _HomeViews on _PlanningPageState {
             ],
           ),
           gap(12),
-          Text(
-            'Dein erster Wochenplan',
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontSize: 26, height: 1.15),
-          ),
+          Text('Dein erster Wochenplan', style: homeDisplay(28)),
           gap(6),
           Text(
             'Ein paar Vorlieben. Ein Plan, der zu dir passt.',
@@ -230,9 +235,10 @@ extension _HomeViews on _PlanningPageState {
           firstPlanCard()
         else
           homePlanCard(),
-        gap(24),
+        if (urgentPantry.isNotEmpty) ...[gap(18), urgentPantryHomeCard()],
+        gap(18),
         section(
-          'Ideen für heute',
+          todayMeal != null ? 'Eine Idee für morgen' : 'Ideen für heute',
           action: TextButton(
             key: const ValueKey('home-browse-recipes'),
             onPressed: () => selectTab(0),
@@ -262,10 +268,6 @@ extension _HomeViews on _PlanningPageState {
               ),
             ),
           ),
-        if (candidates.length > 1) ...[
-          gap(10),
-          homeRecipeCard(candidates.firstWhere((r) => r.id != suggestion!.id)),
-        ],
       ],
     );
     final shortcuts = Column(
@@ -348,9 +350,9 @@ extension _HomeViews on _PlanningPageState {
         children: [
           Expanded(
             child: Text(
-              'mise.',
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w600, fontSize: 26),
+              AppConfig.appName,
+              style: homeDisplay(28)
+                  .copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.3),
             ),
           ),
           cookingAssistantButton(),
@@ -372,21 +374,26 @@ extension _HomeViews on _PlanningPageState {
       eyebrow(homeDateLabel(today), color: muted.color),
       gap(6),
       Text(
-        name.isEmpty ? 'Was gibt’s heute?' : 'Hallo, $name!',
-        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-          fontSize: 34,
-          height: 1.15,
-          letterSpacing: -0.8,
-        ),
+        name.isNotEmpty
+            ? 'Hallo, $name!'
+            : continuing
+            ? 'Weiter am Herd.'
+            : todayMeal != null
+            ? 'Der Abend\nkann kommen.'
+            : 'Was gibt’s heute?',
+        style: homeDisplay(36),
       ),
       gap(6),
       Text(
-        'Einfach planen, entspannt kochen.',
+        continuing
+            ? 'Dein Kochvorgang wartet auf dich.'
+            : todayMeal != null
+            ? 'Für heute ist schon gesorgt.'
+            : 'Einfach planen, entspannt kochen.',
         style: muted.copyWith(fontSize: 15),
       ),
       gap(22),
       if (pendingGuestPlan != null) ...[guestPlanNotice(), gap(16)],
-      if (urgentPantry.isNotEmpty) ...[urgentPantryHomeCard(), gap(16)],
       LayoutBuilder(
         builder: (context, constraints) {
           if (constraints.maxWidth >= 760) {
@@ -426,37 +433,108 @@ extension _HomeViews on _PlanningPageState {
 
   Widget homePlanCard() {
     final colors = Theme.of(context).colorScheme;
+    final meals = draft ?? plan;
     return Card(
       margin: EdgeInsets.zero,
-      child: ListTile(
+      child: InkWell(
         key: const ValueKey('home-open-plan'),
-        contentPadding: const EdgeInsets.all(16),
-        leading: homeIconBadge(Icons.calendar_today_outlined, size: 44),
-        title: Text(
-          draft != null ? 'Entwurf fortsetzen' : 'Dein Wochenplan',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontSize: 19,
-            color: colors.onSurface,
+        onTap: () => selectTab(1),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      draft != null ? 'Entwurf fortsetzen' : 'Deine Woche',
+                      style: homeDisplay(22),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Zum Plan',
+                    style: muted.copyWith(color: colors.primary),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.arrow_forward, size: 16, color: colors.primary),
+                ],
+              ),
+              gap(5),
+              Text(
+                draft != null
+                    ? 'Noch nicht übernommen'
+                    : '${meals.length} von 7 Abendessen geplant',
+                style: muted.copyWith(fontSize: 12),
+              ),
+              gap(14),
+              Row(
+                children: [
+                  for (var day = 0; day < 7; day++)
+                    Expanded(
+                      child: Semantics(
+                        label:
+                            '${_PlanningPageState.days[day]}, '
+                            '${compactWeekDate(week.add(Duration(days: day)))}, '
+                            '${meals.containsKey(day) ? 'geplant' : 'frei'}',
+                        excludeSemantics: true,
+                        child: Column(
+                          children: [
+                            Text(
+                              const [
+                                'Mo',
+                                'Di',
+                                'Mi',
+                                'Do',
+                                'Fr',
+                                'Sa',
+                                'So',
+                              ][day],
+                              style: muted.copyWith(fontSize: 11),
+                            ),
+                            gap(6),
+                            Container(
+                              width: 30,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color:
+                                    dateKey(week.add(Duration(days: day))) ==
+                                        dateKey(pantryToday)
+                                    ? colors.primary
+                                    : meals.containsKey(day)
+                                    ? colors.primaryContainer
+                                    : colors.surface,
+                                border: Border.all(
+                                  color: colors.outlineVariant,
+                                ),
+                              ),
+                              child: Text(
+                                '${week.add(Duration(days: day)).day}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color:
+                                      dateKey(week.add(Duration(days: day))) ==
+                                          dateKey(pantryToday)
+                                      ? colors.onPrimary
+                                      : meals.containsKey(day)
+                                      ? colors.onPrimaryContainer
+                                      : colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              draft != null
-                  ? 'Noch nicht übernommen'
-                  : '${plan.length} von 7 Tagen geplant',
-              style: muted,
-            ),
-            gap(4),
-            Text(
-              '${compactWeekDate(week)} – ${compactWeekDate(week.add(const Duration(days: 6)))}',
-              style: muted.copyWith(fontSize: 12),
-            ),
-          ],
-        ),
-        trailing: const Icon(Icons.chevron_right, size: 20),
-        onTap: () => selectTab(1),
       ),
     );
   }
@@ -476,59 +554,106 @@ extension _HomeViews on _PlanningPageState {
     return Card(
       key: const ValueKey('home-today-card'),
       margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
         children: [
           if (recipeImageSource(recipe) != null)
-            recipePhoto(recipe, height: 176),
+            Positioned.fill(child: recipePhoto(recipe, height: 440)),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.photoShade.withValues(alpha: .08),
+                    AppColors.photoShade.withValues(alpha: .18),
+                    AppColors.photoShade.withValues(alpha: .94),
+                  ],
+                  stops: const [0, .35, 1],
+                ),
+              ),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-            eyebrow(
-              continuing
-                  ? 'Weiter am Herd'
-                  : cooked
-                  ? 'Heute schon gekocht'
-                  : prepared
-                  ? 'Für heute vorbereitet'
-                  : 'Heute auf deinem Teller',
-            ),
-            gap(6),
-            Text(
-              recipe.name,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontSize: 25,
-                height: 1.2,
-              ),
-            ),
-            gap(4),
-            Text(subtitle, style: muted.copyWith(fontSize: 14)),
-            gap(16),
-            FilledButton.icon(
-              key: const ValueKey('home-start-cooking'),
-              onPressed: loading || saving ? null : openTodayCooking,
-              icon: Icon(
-                continuing
-                    ? Icons.play_arrow_rounded
-                    : cooked
-                    ? Icons.menu_book_outlined
-                    : prepared
-                    ? Icons.arrow_forward
-                    : Icons.restaurant_outlined,
-                size: 20,
-              ),
-              label: Text(
-                continuing
-                    ? 'Kochvorgang fortsetzen'
-                    : cooked
-                    ? 'Rezept ansehen'
-                    : prepared
-                    ? 'Zum Gericht'
-                    : 'Kochen starten',
-              ),
-            ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.photoText,
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Text(
+                            continuing
+                                ? 'Weiter am Herd'
+                                : cooked
+                                ? 'Heute schon gekocht'
+                                : prepared
+                                ? 'Für heute vorbereitet'
+                                : 'Heute geplant',
+                            style: const TextStyle(
+                              color: AppColors.sage,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    recipeHeartButton(recipe),
+                  ],
+                ),
+                gap(108),
+                Text(
+                  recipe.name,
+                  style: homeDisplay(30, color: AppColors.photoText),
+                ),
+                gap(10),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppColors.photoText,
+                    fontSize: 13,
+                  ),
+                ),
+                gap(18),
+                FilledButton(
+                  key: const ValueKey('home-start-cooking'),
+                  onPressed: loading || saving ? null : openTodayCooking,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.photoText,
+                    foregroundColor: AppColors.sage,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          continuing
+                              ? 'Kochvorgang fortsetzen'
+                              : cooked
+                              ? 'Rezept ansehen'
+                              : prepared
+                              ? 'Zum Gericht'
+                              : 'Kochen starten',
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.north_east, size: 18),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -609,12 +734,27 @@ extension _HomeViews on _PlanningPageState {
 
   String homeDateLabel(DateTime day) {
     const weekdays = [
-      'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag',
-      'Freitag', 'Samstag', 'Sonntag',
+      'Montag',
+      'Dienstag',
+      'Mittwoch',
+      'Donnerstag',
+      'Freitag',
+      'Samstag',
+      'Sonntag',
     ];
     const months = [
-      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
-      'August', 'September', 'Oktober', 'November', 'Dezember',
+      'Januar',
+      'Februar',
+      'März',
+      'April',
+      'Mai',
+      'Juni',
+      'Juli',
+      'August',
+      'September',
+      'Oktober',
+      'November',
+      'Dezember',
     ];
     return '${weekdays[day.weekday - 1]}, ${day.day}. ${months[day.month - 1]}';
   }

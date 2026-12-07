@@ -4,15 +4,17 @@ import 'dart:ui';
 
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/config/app_config.dart';
+
 class AccountDataExporter {
   const AccountDataExporter();
 
   Future<bool> save(Map<String, dynamic> data, Rect origin) async {
     final fileName =
-        'mise-daten-${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.json';
+        '${AppConfig.appName.toLowerCase().replaceAll('.', '')}-daten-${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.json';
     final result = await SharePlus.instance.share(
       ShareParams(
-        title: 'Meine mise.-Daten',
+        title: 'Meine ${AppConfig.appName}-Daten',
         files: [
           XFile.fromData(
             Uint8List.fromList(

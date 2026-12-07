@@ -120,7 +120,10 @@ void main() {
     expect(find.text('Dein Einkauf'), findsOneWidget);
     expect(find.text('Supermarktvergleich'), findsNothing);
     expect(find.text('Preis offen'), findsNothing);
-    final item = find.widgetWithText(CheckboxListTile, recipe.ingredients.first.name);
+    final item = find.widgetWithText(
+      CheckboxListTile,
+      recipe.ingredients.first.name,
+    );
     await reveal(tester, item);
     await tester.tap(item);
     await tester.pumpAndSettle();
@@ -140,7 +143,7 @@ void main() {
     expect(store.saveCalls, 1);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('mise.'), findsOneWidget);
+    expect(find.text('Zutio.'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

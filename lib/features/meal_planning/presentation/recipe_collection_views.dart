@@ -839,7 +839,7 @@ extension _RecipeCollectionViews on _PlanningPageState {
     surveyCard(
       'Zutaten & Allergene noch prüfen',
       'Als persönliches Rezept speicherbar. Angaben sind nicht redaktionell geprüft und gelten nicht als verlässliche Allergendaten für die automatische Planung mit festen Ausschlüssen. Nährwerte werden nicht geschätzt.',
-      color: const Color(0xFFF6E9CF),
+      color: AppColors.warningBackground,
     ),
     gap(18),
     if (personalRecipeDraft['existing'] == true) ...[

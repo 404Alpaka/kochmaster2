@@ -26,7 +26,7 @@ extension _ShoppingListViews on _PlanningPageState {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    IconButton.outlined(
+                    IconButton.filled(
                       key: const ValueKey('shopping-add-item'),
                       tooltip: 'Artikel hinzufügen',
                       onPressed: blocked ? null : addShoppingItem,
@@ -51,7 +51,7 @@ extension _ShoppingListViews on _PlanningPageState {
                 )
               : SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
+                  child: FilledButton.icon(
                     key: const ValueKey('shopping-add-item'),
                     onPressed: blocked ? null : addShoppingItem,
                     icon: const Icon(Icons.add, size: 20),

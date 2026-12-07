@@ -1,5 +1,8 @@
 # Supabase einrichten
 
+Aktuelle Bestandsprüfung vom 07.12.2026: [Datenbankfunktionen und fehlende
+Erweiterungen](database-audit-20261207.md).
+
 Veröffentlichte Rezepte und Zutaten kommen aus Supabase. Private Wochenpläne
 und Einkaufsstatus liegen in `user_week_plans`. Kontodaten und echte Haushalte
 benötigen die zusätzliche Migration aus [households.md](households.md).
@@ -22,8 +25,8 @@ flutter run -d chrome --dart-define-from-file=config/supabase.local.json
 
 Ohne zusätzliche Konfiguration lädt die App das hinterlegte Kochmaster-Projekt. Der Demo-Modus wird mit --dart-define=USE_DEMO=true aktiviert. Bei konfigurierter Datenbank werden
 Verbindungsfehler angezeigt, ohne still auf Beispieldaten zurückzufallen.
-Die Oberfläche lädt aktuell maximal 100 Rezepte; Pagination folgt vor einem
-größeren Katalog. Freigeschaltete Rezept-Admins bearbeiten und veröffentlichen
+Die Oberfläche lädt den gesamten veröffentlichten Katalog seitenweise in stabiler
+Reihenfolge. Freigeschaltete Rezept-Admins bearbeiten und veröffentlichen
 Rezepte in der App; siehe [Rezeptverwaltung](admin.md).
 
 ## Migrationen
@@ -62,6 +65,8 @@ in dieser Reihenfolge ausführen:
 | `202612070002_archive_legacy_recipe_catalog.sql` | Fehlende Beschreibungen und Importhistorie übernehmen; die drei alten `km_…`-Tabellen privat archivieren |
 | `202612070003_household_food_preferences.sql` | Persönliche gemeinsame Essensprofile, Tagesauswahl, eigene Profilspeicherung und explizite Rezept-Mahlzeiten |
 | `202612070004_curated_meal_types_and_adaptations.sql` | Mahlzeiten für alle 88 Rezepte und 13 geprüfte Rezeptanpassungen; siehe [gemeinsame Essensplanung](household-food-preferences.md) |
+| `202612070005_repair_shopping_validation.sql` | Fehlende Einkaufsprüfung ergänzen, ohne aktuelle Speicherfunktionen oder gespeicherte Daten zu ersetzen |
+| `202612070006_zutio_recipe_expansion.sql` | 100 zusätzliche Abendessen, zehn Desserts und zehn Vorspeisen mit vollständigen Rezept- und Planungsdaten; siehe [Katalogerweiterung](zutio-recipe-expansion.md) |
 
 Bei bestehenden Projekten zuerst prüfen, welche Migrationen bereits angewendet
 wurden. Die Dateien sind keine beliebig wiederholbaren Setup-Skripte.

@@ -8,14 +8,7 @@ class SupabaseRecipeRepository implements RecipeRepository {
 
   @override
   Future<List<Recipe>> getAll() async {
-    final rowsFuture = client
-        .from('recipes')
-        .select('*,recipe_ingredients(*,ingredients(name))')
-        .eq('is_published', true)
-        .isFilter('deleted_at', null)
-        .order('name')
-        .limit(100)
-        .timeout(const Duration(seconds: 15));
+    final rowsFuture = _loadAllRows();
     final counts = <String, int>{};
     final popularityFuture = client
         .rpc('recipe_popularity')
@@ -36,13 +29,34 @@ class SupabaseRecipeRepository implements RecipeRepository {
         .map((row) => recipeFromRow(row, favoriteCount: counts[row['id']] ?? 0))
         .toList();
   }
+
+  Future<List<Map<String, dynamic>>> _loadAllRows() async {
+    const pageSize = 100;
+    final rows = <Map<String, dynamic>>[];
+    for (var offset = 0; ; offset += pageSize) {
+      final page = await client
+          .from('recipes')
+          .select('*,recipe_ingredients(*,ingredients(name))')
+          .eq('is_published', true)
+          .isFilter('deleted_at', null)
+          .order('name', ascending: true)
+          .order('id', ascending: true)
+          .range(offset, offset + pageSize - 1)
+          .timeout(const Duration(seconds: 15));
+      rows.addAll(page);
+      if (page.length < pageSize) return rows;
+    }
+  }
 }
 
 Recipe recipeFromRow(Map<String, dynamic> row, {int favoriteCount = 0}) =>
     Recipe(
-      mealTypes:row.containsKey('meal_types') ? (row['meal_types'] as List? ?? []).cast<String>().toSet() : null,
+      mealTypes: row.containsKey('meal_types')
+          ? (row['meal_types'] as List? ?? []).cast<String>().toSet()
+          : null,
       adaptationRules: (row['adaptation_rules'] as List? ?? [])
-          .map((r) => Map<String, dynamic>.from(r as Map)).toList(),
+          .map((r) => Map<String, dynamic>.from(r as Map))
+          .toList(),
       caloriesPerServing: (row['calories_kcal_per_serving'] as num?)
           ?.toDouble(),
       proteinPerServing: (row['protein_g_per_serving'] as num?)?.toDouble(),

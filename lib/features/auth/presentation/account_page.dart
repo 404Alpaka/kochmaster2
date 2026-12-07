@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/app_config.dart';
 import 'auth_messages.dart';
 import 'password_reset_page.dart';
 import '../data/session_storage.dart';
@@ -144,7 +145,9 @@ class _AccountPageState extends State<AccountPage> {
               padding: const EdgeInsets.all(24),
               children: [
                 Text(
-                  register ? 'Dein Kochmaster-Konto' : 'Willkommen zurück',
+                  register
+                      ? 'Dein ${AppConfig.appName}-Konto'
+                      : 'Willkommen zurück',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 12),

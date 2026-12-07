@@ -124,7 +124,7 @@
   };
   window.miseLookupBarcode = async code => {
     if (!/^\d{8,14}$/.test(code)) throw new Error('Ungültige Barcodenummer.');
-    const response = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name_de,product_name,quantity,categories_tags&app_name=Kochmaster', {signal: AbortSignal.timeout(15000)});
+    const response = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name_de,product_name,quantity,categories_tags&app_name=Zutio', {signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw new Error('Die Produktdatenbank ist momentan nicht erreichbar. Bitte später erneut versuchen oder manuell erfassen.');
     const data = await response.json();
     return JSON.stringify(data.status === 1 ? data.product : null);

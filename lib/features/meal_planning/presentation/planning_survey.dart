@@ -294,7 +294,7 @@ extension _PlanningSurvey on _PlanningPageState {
     surveyCard(
       'Allergien sind keine Geschmackssache.',
       'Feste Ausschlüsse gelten immer. Bei Ausschlüssen werden nur Rezepte mit geprüften Zutaten- und Allergendaten vorgeschlagen.',
-      color: const Color(0xFFF6E9CF),
+      color: AppColors.warningBackground,
     ),
     gap(12),
     Text(

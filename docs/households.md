@@ -110,3 +110,26 @@ node tool/test_account_households.mjs
 Die lokale Testlaufzeit verwendet eine minimale Auth-Nachbildung. Der SQL-Test
 soll zusätzlich im Supabase-Entwicklungsprojekt ausgeführt werden; dort nutzt er
 die echten Auth-Funktionen und hinterlässt durch ROLLBACK keine Testdaten.
+
+## Fehlende Einkaufsprüfung reparieren
+
+Am 07.12.2026 schlug eine authentifizierte Haushalts-Speicherung mit `42883`
+fehl: `function public.validate_everyday_shopping(jsonb) does not exist`.
+Die Haushalts- und Kontotabellen waren vorhanden; die bisherige Fehlermeldung
+verwies dennoch pauschal auf die alte Kontomigration. Eine anonyme API-Prüfung
+erkennt diesen Fall nicht, weil der Zugriff bereits vor dem Funktionsaufruf
+abgewiesen wird.
+
+`202612070005_repair_shopping_validation.sql` stellt ausschließlich die bereits
+definierte Einkaufsprüfung wieder her. Bestehende Speicherfunktionen samt
+Essensprofilen, Belegen, Rollen und Versionsvergleich bleiben erhalten.
+Die Hilfsfunktion bleibt für öffentliche und angemeldete API-Rollen direkt
+gesperrt. Die Reparatur ist wiederholbar und verändert keine gespeicherten Daten.
+
+Live übernommen und in der betroffenen App geprüft: Die ausstehende
+Haushaltsänderung wurde erneut gespeichert, die API lieferte die neue Revision
+und der Fehlerbanner verschwand. Der App-Code zeigt für diesen Fehler künftig
+die passende Reparatur an. `node tool/test_shopping_validation_repair.mjs`
+stellt den echten Fehler nach und prüft Datenbestand, Wiederholung, erfolgreiche
+Speicherung und bestehende Zugriffssperren. Alle sieben Konten-/Haushalts-Tests
+und die gezielte Flutter-Analyse sind erfolgreich.

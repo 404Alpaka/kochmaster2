@@ -806,7 +806,7 @@ extension _PantryViews on _PlanningPageState {
               ],
             ],
           ),
-          color: const Color(0xFFF6E9CF),
+          color: AppColors.warningBackground,
           padding: const EdgeInsets.all(16),
         ),
         gap(18),

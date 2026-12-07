@@ -34,6 +34,8 @@ void main() {
       expect(find.text('Merken'), findsNothing);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, 200));
+      await tester.pumpAndSettle();
       // Ein Tipp aufs Lesezeichen merkt sofort.
       await tester.tap(find.byTooltip('Merken: Tomaten-Spinat-Pasta'));
       await tester.pumpAndSettle();
@@ -131,7 +133,7 @@ void main() {
     await tester.tap(find.text('Rezepte'));
     await tester.pumpAndSettle();
     expect(find.text('Rezepte entdecken'), findsOneWidget);
-    expect(find.text('mise.'), findsNothing);
+    expect(find.text('Zutio.'), findsNothing);
     expect(find.textContaining('Personen'), findsNothing);
     await tester.enterText(find.byType(TextField), '  Spinat  ');
     await tester.pumpAndSettle();
