@@ -26,7 +26,7 @@ class AppBottomNavigation extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+      minimum: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
@@ -48,7 +48,7 @@ class AppBottomNavigation extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                 child: Container(
                   key: const ValueKey('bottom-navigation-surface'),
-                  padding: const EdgeInsets.all(3),
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     color: colors.surface.withValues(alpha: dark ? .88 : .82),
                     borderRadius: BorderRadius.circular(40),
@@ -81,7 +81,7 @@ class AppBottomNavigation extends StatelessWidget {
                                     curve: Curves.easeOutCubic,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 2,
-                                      vertical: 7,
+                                      vertical: 8,
                                     ),
                                     decoration: BoxDecoration(
                                       color: selectedTab == tab
@@ -95,7 +95,7 @@ class AppBottomNavigation extends StatelessWidget {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         SizedBox(
-                                          height: 22,
+                                          height: 24,
                                           child: AnimatedSwitcher(
                                             duration: const Duration(
                                               milliseconds: 220,
@@ -119,22 +119,22 @@ class AppBottomNavigation extends StatelessWidget {
                                                   ? activeIcon
                                                   : icon,
                                               key: ValueKey(selectedTab == tab),
-                                              size: 22,
+                                              size: 23,
                                               color: selectedTab == tab
                                                   ? colors.primary
                                                   : colors.onSurface,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
+                                        const SizedBox(height: 3),
                                         AnimatedDefaultTextStyle(
                                           duration: const Duration(
                                             milliseconds: 180,
                                           ),
                                           curve: Curves.easeOutCubic,
                                           style: TextStyle(
-                                            fontSize: 10,
-                                            height: 1.1,
+                                            fontSize: 10.5,
+                                            height: 1.15,
                                             fontWeight: selectedTab == tab
                                                 ? FontWeight.w700
                                                 : FontWeight.w500,
@@ -142,9 +142,13 @@ class AppBottomNavigation extends StatelessWidget {
                                                 ? colors.primary
                                                 : colors.onSurface,
                                           ),
-                                          child: Text(
-                                            label,
-                                            textAlign: TextAlign.center,
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              label,
+                                              maxLines: 1,
+                                              textAlign: TextAlign.center,
+                                            ),
                                           ),
                                         ),
                                       ],

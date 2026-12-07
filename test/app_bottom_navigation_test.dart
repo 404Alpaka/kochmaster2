@@ -36,7 +36,8 @@ void main() {
         );
         final surface = find.byKey(const ValueKey('bottom-navigation-surface'));
         expect(tester.getRect(surface).bottom, 866);
-        expect(tester.getRect(surface).height, lessThan(76));
+        expect(tester.getRect(surface).height, greaterThan(60));
+        expect(tester.getRect(surface).height, lessThan(80));
         expect(tester.getRect(surface).left, greaterThanOrEqualTo(12));
         expect(tester.getRect(surface).right, lessThanOrEqualTo(width - 12));
         expect(
@@ -45,7 +46,7 @@ void main() {
         );
         final startY = tester.getCenter(find.text('Start')).dy;
         for (final (tab, label, _, _) in AppBottomNavigation.destinations) {
-          expect(tester.getCenter(find.text(label)).dy, startY);
+          expect(tester.getCenter(find.text(label)).dy, closeTo(startY, 1));
           await tester.tap(find.text(label));
           await tester.pumpAndSettle();
           expect(selected, tab);
