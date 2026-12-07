@@ -267,49 +267,206 @@ extension _PantryViews on _PlanningPageState {
     if (ingredientId != null && !ingredientOptions.containsKey(ingredientId)) {
       ingredientOptions[ingredientId] = name;
     }
-    var amount = (item ?? initial)?['amount'] as String? ?? '';
+    final ingredientUnits = {
+      for (final r in recipes)
+        for (final i in r.ingredients) i.ingredientId: i.unit,
+    };
+    final initialAmount = splitAmountText(
+      (item ?? initial)?['amount'] as String? ?? '',
+    );
+    final nameController = TextEditingController(text: name);
+    final amountController = TextEditingController(
+      text: initialAmount?.$1 ?? '',
+    );
+    var unit = initialAmount == null || initialAmount.$2.isEmpty
+        ? 'g'
+        : initialAmount.$2;
+    var unitTouched = initialAmount != null && initialAmount.$2.isNotEmpty;
     var location = (item ?? initial)?['location'] as String? ?? 'Kühlschrank';
     var expires = (item ?? initial)?['expires'] as String?;
     final form = GlobalKey<FormState>();
-    final result = await showDialog<String>(
+    final result = await showEditSheet<String>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(
-            item == null ? 'Lebensmittel erfassen' : 'Lebensmittel bearbeiten',
-          ),
-          content: SingleChildScrollView(
-            child: Form(
-              key: form,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+        builder: (context, setDialogState) => Form(
+          key: form,
+          child: EditSheet(
+            eyebrow: receipt ? 'Kassenbon' : 'Vorrat',
+            title: item == null
+                ? 'Lebensmittel erfassen'
+                : 'Lebensmittel bearbeiten',
+            primaryLabel: item == null ? 'Hinzufügen' : 'Speichern',
+            onPrimary: () {
+              if (form.currentState!.validate()) {
+                Navigator.pop(context, 'save');
+              }
+            },
+            destructiveLabel: item != null ? 'Entfernen' : null,
+            onDestructive: () => Navigator.pop(context, 'delete'),
+            children: [
+              EditField(
+                label: 'Was hast du da?',
+                hint: ingredientId != null
+                    ? 'Mit Rezepten verknüpft: wird in Plan und Einkauf berücksichtigt.'
+                    : null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: nameController,
+                      decoration: InputDecoration(
+                        labelText: 'Lebensmittel',
+                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                        suffixIcon: ingredientId != null
+                            ? Icon(
+                                Icons.restaurant_menu,
+                                size: 18,
+                                color: Theme.of(context).colorScheme.primary,
+                              )
+                            : null,
+                      ),
+                      textCapitalization: TextCapitalization.sentences,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Bitte ein Lebensmittel eingeben.'
+                          : null,
+                      onChanged: (v) => setDialogState(() {
+                        name = v;
+                        ingredientId = matchingIngredientId(
+                          v,
+                          ingredientOptions,
+                        );
+                      }),
+                    ),
+                    if (ingredientId == null)
+                      ProductSuggestionChips(
+                        suggestions: suggestProducts(
+                          name,
+                          ingredients: ingredientOptions,
+                          ingredientUnits: ingredientUnits,
+                        ),
+                        onSelected: (suggestion) => setDialogState(() {
+                          name = suggestion.name;
+                          nameController.value = TextEditingValue(
+                            text: suggestion.name,
+                            selection: TextSelection.collapsed(
+                              offset: suggestion.name.length,
+                            ),
+                          );
+                          ingredientId = suggestion.ingredientId;
+                          if (!unitTouched && suggestion.unit != null) {
+                            unit = suggestion.unit!;
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+              EditField(
+                label: 'Wie viel?',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: amountController,
+                      decoration: InputDecoration(
+                        labelText: 'Menge',
+                        suffixText: unit,
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      validator: (v) {
+                        final parsed = splitAmountText(v ?? '');
+                        final value = double.tryParse(
+                          (parsed?.$1 ?? '').replaceAll(',', '.'),
+                        );
+                        return value == null || value <= 0
+                            ? 'Bitte eine Menge eingeben, z. B. 500.'
+                            : null;
+                      },
+                      // „500 g“ direkt ins Feld getippt: Einheit übernehmen.
+                      onChanged: (v) {
+                        final parsed = splitAmountText(v);
+                        if (parsed != null && parsed.$2.isNotEmpty) {
+                          setDialogState(() {
+                            unit = parsed.$2;
+                            unitTouched = true;
+                          });
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    UnitChips(
+                      value: unit,
+                      onChanged: (value) => setDialogState(() {
+                        unit = value;
+                        unitTouched = true;
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+              EditField(
+                label: 'Wo liegt es?',
+                child: PillChoice(
+                  options: [
+                    for (final value in <String>{
+                      'Kühlschrank',
+                      'Gefrierfach',
+                      'Trocken',
+                      location,
+                    })
+                      value,
+                  ],
+                  value: location,
+                  icons: const {
+                    'Kühlschrank': Icons.kitchen_outlined,
+                    'Gefrierfach': Icons.ac_unit,
+                    'Trocken': Icons.inventory_2_outlined,
+                  },
+                  onChanged: (value) => setDialogState(() => location = value),
+                ),
+              ),
+              EditField(
+                label: 'Haltbar bis',
+                child: EditTile(
+                  icon: Icons.event_outlined,
+                  title: expires == null
+                      ? 'Haltbarkeitsdatum ergänzen'
+                      : 'Bis ${displayDate(DateTime.parse(expires!))}',
+                  trailing: expires == null
+                      ? const Icon(Icons.chevron_right, size: 20)
+                      : IconButton(
+                          tooltip: 'Datum entfernen',
+                          onPressed: () =>
+                              setDialogState(() => expires = null),
+                          icon: const Icon(Icons.close, size: 18),
+                        ),
+                  onTap: () async {
+                    final date = await showDatePicker(
+                      context: context,
+                      initialDate:
+                          DateTime.tryParse(expires ?? '') ?? pantryToday,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                    );
+                    if (date != null && context.mounted) {
+                      setDialogState(() => expires = dateKey(date));
+                    }
+                  },
+                ),
+              ),
+              // Feinzuordnung für Sonderfälle, eingeklappt.
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text(
+                  'Zuordnung zur Rezeptzutat',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
                 children: [
-                  TextFormField(
-                    initialValue: name,
-                    decoration: const InputDecoration(
-                      labelText: 'Lebensmittel',
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Bitte ein Lebensmittel eingeben.'
-                        : null,
-                    onChanged: (v) {
-                      name = v;
-                      ingredientId = null;
-                    },
-                  ),
-                  gap(12),
-                  TextFormField(
-                    initialValue: amount,
-                    decoration: const InputDecoration(
-                      labelText: 'Menge, z. B. 500 g',
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? 'Bitte eine Menge eingeben.'
-                        : null,
-                    onChanged: (v) => amount = v,
-                  ),
-                  gap(12),
                   DropdownButtonFormField<String>(
+                    key: ValueKey('pantry-ingredient-$ingredientId'),
+                    borderRadius: BorderRadius.circular(18),
                     initialValue: ingredientId,
                     isExpanded: true,
                     decoration: const InputDecoration(
@@ -331,76 +488,18 @@ extension _PantryViews on _PlanningPageState {
                           ),
                         ),
                     ],
-                    onChanged: (v) => ingredientId = v,
+                    onChanged: (v) => setDialogState(() => ingredientId = v),
                   ),
-                  gap(12),
-                  DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: location,
-                    decoration: const InputDecoration(labelText: 'Lagerort'),
-                    items: [
-                      for (final value in <String>{
-                        'Kühlschrank',
-                        'Gefrierfach',
-                        'Trocken',
-                        location,
-                      })
-                        DropdownMenuItem(value: value, child: Text(value)),
-                    ],
-                    onChanged: (v) => location = v ?? location,
-                  ),
-                  gap(12),
-                  TextButton.icon(
-                    icon: const Icon(Icons.event_outlined),
-                    label: Text(
-                      expires == null
-                          ? 'Haltbarkeitsdatum ergänzen'
-                          : 'Bis ${displayDate(DateTime.parse(expires!))}',
-                    ),
-                    onPressed: () async {
-                      final date = await showDatePicker(
-                        context: context,
-                        initialDate:
-                            DateTime.tryParse(expires ?? '') ?? pantryToday,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime(2100),
-                      );
-                      if (date != null && context.mounted) {
-                        setDialogState(() => expires = dateKey(date));
-                      }
-                    },
-                  ),
-                  if (expires != null)
-                    TextButton(
-                      onPressed: () => setDialogState(() => expires = null),
-                      child: const Text('Datum entfernen'),
-                    ),
+                  const SizedBox(height: 8),
                 ],
               ),
-            ),
+            ],
           ),
-          actions: [
-            if (item != null)
-              TextButton(
-                onPressed: () => Navigator.pop(context, 'delete'),
-                child: const Text('Entfernen'),
-              ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Abbrechen'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (form.currentState!.validate()) {
-                  Navigator.pop(context, 'save');
-                }
-              },
-              child: Text(item == null ? 'Hinzufügen' : 'Speichern'),
-            ),
-          ],
         ),
       ),
     );
+    // Controller nicht sofort freigeben: Der Dialog animiert noch heraus.
+    final amountText = amountController.text;
     if (!mounted || result == null) return;
     if (!receipt && pantryActionsBlocked) return;
     update(() {
@@ -409,12 +508,14 @@ extension _PantryViews on _PlanningPageState {
         return;
       }
       final target = item ?? <String, dynamic>{};
+      final number = splitAmountText(amountText)?.$1 ?? '';
       target.addAll({
         'name': name.trim(),
-        'amount': amount.trim(),
+        'amount': '$number $unit'.trim(),
         'location': location,
         'expires': expires,
-        'ingredientId': ingredientId,
+        'ingredientId':
+            ingredientId ?? matchingIngredientId(name, ingredientOptions),
       });
       if (item == null) pantry.add(target);
     });

@@ -70,6 +70,11 @@ import 'package:flutter/services.dart'
     show Clipboard, ClipboardData, PlatformException;
 
 import '../../shopping/domain/build_shopping_list.dart';
+import '../../shopping/domain/grocery_catalog.dart';
+import 'quantity_inputs.dart';
+import 'edit_sheet.dart';
+import 'recipe_speed_dial.dart';
+import 'top_toast.dart';
 import '../../shopping/domain/shopping_categories.dart';
 import '../../shopping/domain/everyday_shopping.dart';
 import '../../shopping/presentation/recurring_shopping_page.dart';
@@ -275,6 +280,12 @@ class _PlanningPageState extends State<PlanningPage>
   final recipeCategoryAnchor = GlobalKey();
   final rememberedRecipes = <String>{};
   final favoriteRecipes = <String>{};
+
+  /// Eigene Rezeptordner: {'id', 'name', 'recipes': [Rezept-IDs]}.
+  final recipeFolders = <Map<String, dynamic>>[];
+
+  /// Geöffneter Ordner auf der Gemerkt-Seite (null = Ordnerübersicht).
+  String? openRecipeFolder;
   final hiddenRecipes = <String>{};
   int selectedDay = DateTime.now().weekday - 1;
   final weekOverviewScrollController = ScrollController();
@@ -436,6 +447,7 @@ class _PlanningPageState extends State<PlanningPage>
     'menuTemplates': menuTemplates.map((t) => t.toJson()).toList(),
     'rememberedRecipes': rememberedRecipes.toList(),
     'favoriteRecipes': favoriteRecipes.toList(),
+    'recipeFolders': recipeFolders,
     'hiddenRecipes': hiddenRecipes.toList(),
     'planBudget': planBudget,
     'planBudgetInitialized': planBudgetInitialized,
@@ -596,6 +608,7 @@ class _PlanningPageState extends State<PlanningPage>
       );
     plannerSeed = (data['plannerSeed'] as num?)?.toInt() ?? 0;
     favoriteRecipes.clear();
+    recipeFolders.clear();
     hiddenRecipes.clear();
     weeklyReviews.clear();
     nextWeekHints.clear();
@@ -619,6 +632,16 @@ class _PlanningPageState extends State<PlanningPage>
     favoriteRecipes.addAll(
       List<String>.from(data['favoriteRecipes'] as List? ?? []),
     );
+    // Favoriten sind ein Ordner innerhalb von „Gemerkt“.
+    rememberedRecipes.addAll(favoriteRecipes);
+    for (final folder in data['recipeFolders'] as List? ?? const []) {
+      if (folder is! Map) continue;
+      recipeFolders.add({
+        'id': folder['id'] as String? ?? 'f${recipeFolders.length}',
+        'name': folder['name'] as String? ?? 'Ordner',
+        'recipes': List<String>.from(folder['recipes'] as List? ?? []),
+      });
+    }
     hiddenRecipes.addAll(
       List<String>.from(data['hiddenRecipes'] as List? ?? []),
     );

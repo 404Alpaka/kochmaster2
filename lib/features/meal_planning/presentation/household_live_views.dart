@@ -355,7 +355,7 @@ extension _HouseholdLiveViews on _PlanningPageState {
                   for (final day in conflict.days.toList()..sort()) ...[
                     Text(
                       _PlanningPageState.days[day],
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     RadioGroup<bool>(
                       groupValue: choices[day],

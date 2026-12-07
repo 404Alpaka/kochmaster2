@@ -38,7 +38,7 @@ void main() {
       await tester.pumpAndSettle();
       final action = find.byTooltip('Rezeptaktionen für Tomaten-Spinat-Pasta');
       await reveal(tester, action);
-      await tester.tap(action);
+      await tester.longPress(action);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Zum Wochenplan hinzufügen'));
       await tester.pumpAndSettle();

@@ -283,8 +283,11 @@ extension _CookingViews on _PlanningPageState {
 
   Widget cookingPortionControl() => Row(
     children: [
-      IconButton(
+      IconButton.outlined(
         tooltip: 'Weniger Kochportionen',
+        style: IconButton.styleFrom(
+          side: BorderSide(color: Theme.of(context).colorScheme.outline),
+        ),
         onPressed: cookingSession.portions <= 1
             ? null
             : () {
@@ -297,11 +300,18 @@ extension _CookingViews on _PlanningPageState {
         child: Text(
           '${cookingSession.portions} Portionen',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontFamily: AppTheme.displayFont,
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
-      IconButton(
+      IconButton.outlined(
         tooltip: 'Mehr Kochportionen',
+        style: IconButton.styleFrom(
+          side: BorderSide(color: Theme.of(context).colorScheme.outline),
+        ),
         onPressed: cookingSession.portions >= 30
             ? null
             : () {
@@ -355,9 +365,18 @@ extension _CookingViews on _PlanningPageState {
 
   Widget cookingIngredientRows(List<IngredientAmount> ingredients) => Column(
     children: [
-      for (final item in ingredients)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+      for (final (index, item) in ingredients.indexed)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            border: index == 0
+                ? null
+                : Border(
+                    top: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                  ),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -369,7 +388,7 @@ extension _CookingViews on _PlanningPageState {
                   child: Text(
                     amountLabel(item.quantity, item.unit),
                     textAlign: TextAlign.right,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -387,23 +406,47 @@ extension _CookingViews on _PlanningPageState {
       leaveCooking,
     ),
     gap(14),
-    title('Zeit zu kochen.'),
-    gap(12),
+    if (recipeImageSource(cookingSession.recipe!) != null) ...[
+      ClipRRect(
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        child: recipePhoto(cookingSession.recipe!, height: 180),
+      ),
+      gap(20),
+    ],
+    Text(
+      'Zeit zu kochen.',
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        fontSize: 32,
+        height: 1.15,
+        letterSpacing: -0.7,
+      ),
+    ),
+    gap(8),
     Text(
       '${cookingSession.day == null ? 'Heute' : _PlanningPageState.days[cookingSession.day!]} · ${displayDate(cookingSession.date!)}${cookingSession.day == null ? '' : ' · aus deinem Plan'}',
       style: muted,
     ),
-    gap(18),
-    surveyCard(
+    gap(20),
+    eyebrow('Heute auf dem Herd'),
+    gap(6),
+    Text(
       cookingSession.recipe!.name,
-      mealDescription(cookingSession.recipe!, cookingSession.portions),
+      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+        fontSize: 24,
+        height: 1.2,
+      ),
     ),
-    gap(18),
+    gap(6),
+    Text(
+      mealDescription(cookingSession.recipe!, cookingSession.portions),
+      style: muted.copyWith(fontSize: 14),
+    ),
+    gap(20),
     if (cookingSession.cookedEntries.contains(cookingSession.key)) ...[
       surveyCard(
         '✓ Bereits als gekocht gespeichert',
         'Dieser Kochvorgang wurde abgeschlossen. Vorräte und Reste werden kein zweites Mal gebucht.',
-        color: AppColors.softGreen,
+        color: Theme.of(context).colorScheme.primaryContainer,
       ),
       gap(18),
     ] else ...[
@@ -411,20 +454,19 @@ extension _CookingViews on _PlanningPageState {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Heute mehr kochen, morgen weniger tun.',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-            gap(10),
+            gap(12),
             cookingPortionControl(),
-            gap(10),
+            gap(12),
             Text(
               'Die Zutaten werden für ${cookingSession.portions} Portionen berechnet. Übrige Portionen legst du nach dem Kochen fest.',
-              style: muted.copyWith(color: AppColors.lightText),
+              style: muted,
             ),
           ],
         ),
-        color: AppColors.softGreen,
       ),
       gap(18),
     ],
@@ -436,12 +478,20 @@ extension _CookingViews on _PlanningPageState {
           cookingIngredientRows(cookingIngredients),
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
     ),
-    gap(18),
+    gap(24),
+    if (cookingSession.recipe!.steps.isNotEmpty) section('So gehst du vor'),
     for (var i = 0; i < cookingSession.recipe!.steps.length; i++)
       TextButton(
-        style: TextButton.styleFrom(alignment: Alignment.centerLeft),
+        style: TextButton.styleFrom(
+          alignment: Alignment.centerLeft,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+          ),
+        ),
         onPressed: cookingSession.cookedEntries.contains(cookingSession.key)
             ? null
             : () {
@@ -452,8 +502,47 @@ extension _CookingViews on _PlanningPageState {
                 });
                 unawaited(persistCookingProgress());
               },
-        child: Text(
-          '${i + 1}  ${renderRecipeStep(cookingSession.recipe!, cookingSession.recipe!.steps[i], portions: cookingSession.portions)}',
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
+              ),
+              child: Text(
+                '${i + 1}',
+                style: TextStyle(
+                  fontFamily: AppTheme.displayFont,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                  renderRecipeStep(
+                    cookingSession.recipe!,
+                    cookingSession.recipe!.steps[i],
+                    portions: cookingSession.portions,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.45,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     if (cookingSession.recipe!.steps.isEmpty)
@@ -492,7 +581,8 @@ extension _CookingViews on _PlanningPageState {
   ];
   Widget cookingTimerCard(int index, CookingTimer timer) {
     final dark = timer.running;
-    final color = dark ? Colors.white : AppColors.lightText;
+    final scheme = Theme.of(context).colorScheme;
+    final color = dark ? scheme.onPrimary : scheme.onPrimaryContainer;
     return panel(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -506,7 +596,8 @@ extension _CookingViews on _PlanningPageState {
                 ? 'PAUSIERT'
                 : 'TIMER BEREIT'}',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 11,
+              letterSpacing: 1.3,
               fontWeight: FontWeight.w600,
               color: color,
             ),
@@ -519,8 +610,10 @@ extension _CookingViews on _PlanningPageState {
               child: Text(
                 timerLabel(timer.remaining),
                 style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w600,
+                  fontFamily: AppTheme.displayFont,
+                  fontSize: 52,
+                  height: 1.1,
+                  fontWeight: FontWeight.w500,
                   color: color,
                 ),
               ),
@@ -566,7 +659,7 @@ extension _CookingViews on _PlanningPageState {
           ),
         ],
       ),
-      color: dark ? AppColors.sage : AppColors.softGreen,
+      color: dark ? scheme.primary : scheme.primaryContainer,
       padding: const EdgeInsets.all(20),
     );
   }
@@ -597,37 +690,31 @@ extension _CookingViews on _PlanningPageState {
           for (var i = 0; i < steps.length; i++)
             Expanded(
               child: Container(
-                height: 5,
+                height: 4,
                 margin: const EdgeInsets.only(right: 6),
                 decoration: BoxDecoration(
                   color: i <= cookingSession.step
                       ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
             ),
         ],
       ),
       gap(18),
+      eyebrow('SCHRITT ${cookingSession.step + 1} VON ${steps.length}'),
+      gap(12),
       Text(
-        'SCHRITT ${cookingSession.step + 1} VON ${steps.length}',
+        steps[cookingSession.step],
+        key: const ValueKey('cooking-current-instruction'),
         style: TextStyle(
-          color: Theme.of(context).colorScheme.primary,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      gap(18),
-      panel(
-        Text(
-          steps[cookingSession.step],
-          key: const ValueKey('cooking-current-instruction'),
-          style: const TextStyle(
-            fontSize: 22,
-            height: 1.5,
-            fontWeight: FontWeight.w600,
-          ),
+          fontFamily: AppTheme.displayFont,
+          fontSize: 25,
+          height: 1.4,
+          fontWeight: FontWeight.w500,
+          letterSpacing: -0.2,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
       if (ingredients.isNotEmpty) ...[
@@ -638,17 +725,18 @@ extension _CookingViews on _PlanningPageState {
             children: [
               Text(
                 'Zutaten in diesem Schritt',
-                style: AppTheme.light.textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               gap(4),
               Text(
                 'Gesamtmengen für ${cookingSession.portions} Portionen',
-                style: muted.copyWith(color: AppColors.lightText),
+                style: muted,
               ),
+              gap(6),
               cookingIngredientRows(ingredients),
             ],
           ),
-          color: AppColors.softGreen,
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
         ),
       ],
       gap(18),
@@ -812,9 +900,16 @@ extension _CookingViews on _PlanningPageState {
       color: Theme.of(context).colorScheme.primary,
     ),
     gap(12),
-    title('Gekocht. Gut genutzt.'),
+    Text(
+      'Gekocht. Gut genutzt.',
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        fontSize: 32,
+        height: 1.15,
+        letterSpacing: -0.7,
+      ),
+    ),
     gap(8),
-    Text(cookingSession.recipe!.name, style: muted),
+    Text(cookingSession.recipe!.name, style: muted.copyWith(fontSize: 15)),
     gap(20),
     panel(
       Column(
@@ -822,17 +917,17 @@ extension _CookingViews on _PlanningPageState {
         children: [
           Text(
             'Was bleibt für später?',
-            style: AppTheme.light.textTheme.titleMedium,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           gap(14),
           Text(
             '${cookingSession.portions} Portionen gekocht',
-            style: muted.copyWith(color: AppColors.lightText),
+            style: muted,
           ),
           gap(12),
           Row(
             children: [
-              IconButton(
+              IconButton.outlined(
                 key: const ValueKey('cooking-leftovers-decrease'),
                 tooltip: 'Weniger Portionen aufheben',
                 onPressed: cookingSession.remainingCookedPortions > 0
@@ -846,12 +941,13 @@ extension _CookingViews on _PlanningPageState {
                   '${cookingSession.remainingCookedPortions} aufheben',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: AppTheme.displayFont,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
-              IconButton(
+              IconButton.outlined(
                 key: const ValueKey('cooking-leftovers-increase'),
                 tooltip: 'Mehr Portionen aufheben',
                 onPressed:
@@ -874,6 +970,7 @@ extension _CookingViews on _PlanningPageState {
           if (cookingSession.remainingCookedPortions > 0) ...[
             gap(20),
             DropdownButtonFormField<String>(
+              borderRadius: BorderRadius.circular(18),
               isExpanded: true,
               initialValue: cookingSession.cookedStorage,
               decoration: const InputDecoration(labelText: 'Aufbewahrung'),
@@ -908,7 +1005,7 @@ extension _CookingViews on _PlanningPageState {
           ),
         ],
       ),
-      color: AppColors.softGreen,
+      color: Theme.of(context).colorScheme.primaryContainer,
     ),
     gap(18),
     panel(
@@ -975,7 +1072,7 @@ extension _CookingViews on _PlanningPageState {
         children: [
           Text(
             'Das wird gespeichert',
-            style: AppTheme.light.textTheme.titleMedium,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           gap(14),
           Text(
@@ -988,16 +1085,16 @@ extension _CookingViews on _PlanningPageState {
                     cookingSession.uses.any((use) => use.used > 0)
                 ? 'Die oben geprüften Mengen werden vom Vorrat abgezogen.'
                 : 'Deine Vorratsmengen bleiben unverändert.',
-            style: muted.copyWith(color: AppColors.lightText),
+            style: muted,
           ),
           gap(8),
           Text(
             'Mit „Gekocht speichern“ bestätigst du diese Angaben.',
-            style: muted.copyWith(color: AppColors.lightText),
+            style: muted,
           ),
         ],
       ),
-      color: AppColors.cream,
+      color: Theme.of(context).colorScheme.surfaceContainer,
     ),
   ];
 

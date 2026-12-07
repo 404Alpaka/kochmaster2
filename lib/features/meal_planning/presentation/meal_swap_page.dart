@@ -52,7 +52,7 @@ class _MealSwapPageState extends State<MealSwapPage> {
                   SizedBox(height: 12),
                   Text(
                     'Gerade passt kein anderes Rezept',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   SizedBox(height: 8),
                   Text(

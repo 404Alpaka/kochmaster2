@@ -120,7 +120,7 @@ void main() {
         await reveal(tester, find.text('Meine Rezepte'));
         await tester.tap(find.text('Meine Rezepte'));
         await tester.pumpAndSettle();
-        expect(find.text('Meine Rezepte'), findsOneWidget);
+        expect(find.text('Gemerkt'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

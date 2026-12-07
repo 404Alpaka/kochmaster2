@@ -353,7 +353,7 @@ extension _ProfileViews on _PlanningPageState {
       label,
       style: TextStyle(
         fontSize: 12,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         letterSpacing: 1,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -483,7 +483,7 @@ extension _ProfileViews on _PlanningPageState {
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 22,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -498,7 +498,7 @@ extension _ProfileViews on _PlanningPageState {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       gap(2),

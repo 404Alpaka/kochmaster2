@@ -296,6 +296,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
     section('Kochtermine ergänzen'),
     for (final day in reviewedCookingDays) ...[
       DropdownButtonFormField<String>(
+        borderRadius: BorderRadius.circular(18),
         initialValue: (reviewDraft['statuses'] as Map)['$day'] as String,
         decoration: InputDecoration(
           labelText:

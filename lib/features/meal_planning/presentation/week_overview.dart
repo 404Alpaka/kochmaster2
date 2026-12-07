@@ -56,7 +56,7 @@ extension _WeekOverview on _PlanningPageState {
           child: Text(
             'mise.',
             style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
+                ?.copyWith(fontWeight: FontWeight.w600, fontSize: 26),
           ),
         ),
         if (accountConnected)
@@ -69,29 +69,48 @@ extension _WeekOverview on _PlanningPageState {
           ),
       ],
     ),
-    gap(8),
+    gap(18),
     Row(
       children: [
-        Expanded(child: title('Deine Woche')),
-        IconButton(
+        Expanded(
+          child: Text(
+            'Deine Woche',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontSize: 32,
+              height: 1.15,
+              letterSpacing: -0.7,
+            ),
+          ),
+        ),
+        IconButton.outlined(
           tooltip: 'Wochenplan-Vorlagen',
           onPressed: weekControlsBlocked ? null : manageWeekTemplates,
-          icon: const Icon(Icons.bookmarks_outlined),
+          style: IconButton.styleFrom(
+            side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
+          icon: const Icon(Icons.bookmarks_outlined, size: 20),
         ),
-        if (!empty)
-          IconButton(
+        if (!empty) ...[
+          const SizedBox(width: 6),
+          IconButton.outlined(
             key: const ValueKey('edit-week'),
             tooltip: 'Wochenplan bearbeiten',
             onPressed: weekControlsBlocked ? null : editExistingPlan,
-            icon: const Icon(Icons.edit_outlined),
+            style: IconButton.styleFrom(
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
+            icon: const Icon(Icons.edit_outlined, size: 20),
           ),
+        ],
       ],
     ),
-    gap(8),
-    weekPicker(compact: true),
     gap(12),
+    weekPicker(compact: true),
+    gap(14),
     weekDaySelector(),
-    gap(20),
+    gap(24),
     if (empty) ...[
       weekActionCard(),
       Align(
@@ -113,7 +132,7 @@ extension _WeekOverview on _PlanningPageState {
     ] else ...[
       Text(
         '${dateKey(week.add(Duration(days: selectedDay))) == dateKey(pantryToday) ? 'Heute · ' : ''}${_PlanningPageState.days[selectedDay]}, ${compactWeekDate(week.add(Duration(days: selectedDay)))}',
-        style: Theme.of(context).textTheme.titleMedium,
+        style: Theme.of(context).textTheme.titleLarge,
       ),
       gap(12),
       weekActionCard(),
@@ -123,7 +142,8 @@ extension _WeekOverview on _PlanningPageState {
         TextButton(onPressed:weekControlsBlocked ? null : ()=>openMealAdjustments(selectedDay),
           child:const Text('Abendessen auswählen')),
       ],
-      gap(16),
+      gap(26),
+      if (plan.keys.any((d) => d != selectedDay)) section('Weitere Tage'),
       for (final day
           in (plan.keys.where((d) => d != selectedDay).toList()..sort()))
         weekRecipeRow(
@@ -146,7 +166,7 @@ extension _WeekOverview on _PlanningPageState {
       surveyCard(
         'Deine Wünsche für diese Woche',
         nextWeekHints[dateKey(week)]!['note'] as String? ?? '',
-        color: AppColors.softGreen,
+        color: Theme.of(context).colorScheme.primaryContainer,
       ),
       if (nextWeekHints[dateKey(week)]!['checkPrepared'] == true)
         recipeAction(
@@ -203,22 +223,29 @@ extension _WeekOverview on _PlanningPageState {
                 excludeSemantics: true,
                 onTap: saving || loading ? null : () => selectWeekDay(day),
                 child: Material(
-                  color: selectedDay == day
-                      ? colors.primary
-                      : colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(16),
+                  color: selectedDay == day ? colors.primary : colors.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: BorderSide(
+                      color: selectedDay == day
+                          ? colors.primary
+                          : colors.outlineVariant,
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     key: ValueKey('week-day-$day'),
-                    borderRadius: BorderRadius.circular(16),
                     onTap: saving || loading ? null : () => selectWeekDay(day),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Column(
                         children: [
                           Text(
                             _PlanningPageState.days[day].substring(0, 2),
                             style: TextStyle(
                               fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: .4,
                               color: selectedDay == day
                                   ? colors.onPrimary
                                   : colors.onSurfaceVariant,
@@ -228,7 +255,9 @@ extension _WeekOverview on _PlanningPageState {
                           Text(
                             '${week.add(Duration(days: day)).day}',
                             style: TextStyle(
-                              fontWeight: FontWeight.w700,
+                              fontFamily: AppTheme.displayFont,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
                               color: selectedDay == day
                                   ? colors.onPrimary
                                   : colors.onSurface,
@@ -243,7 +272,7 @@ extension _WeekOverview on _PlanningPageState {
                               color: plan.containsKey(day)
                                   ? (selectedDay == day
                                         ? colors.onPrimary
-                                        : colors.primary)
+                                        : colors.secondary)
                                   : Colors.transparent,
                             ),
                           ),
@@ -267,13 +296,13 @@ extension _WeekOverview on _PlanningPageState {
   }) => Card(
     margin: const EdgeInsets.only(bottom: 10),
     child: ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       leading: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: SizedBox(
-          width: 56,
-          height: 56,
-          child: recipePhoto(recipe, height: 56),
+          width: 58,
+          height: 58,
+          child: recipePhoto(recipe, height: 58),
         ),
       ),
       title: Column(
@@ -283,13 +312,15 @@ extension _WeekOverview on _PlanningPageState {
             Text(
               eyebrow,
               style: muted.copyWith(
-                fontSize: 11,
-                color: Theme.of(context).colorScheme.primary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: .3,
+                color: Theme.of(context).colorScheme.secondary,
               ),
             ),
           Text(
             recipe.name,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium,
           ),
         ],
       ),
@@ -457,7 +488,7 @@ extension _WeekOverview on _PlanningPageState {
                                             child: Text(
                                               '${meal.servings}',
                                               style: const TextStyle(
-                                                fontWeight: FontWeight.w700,
+                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                           ),

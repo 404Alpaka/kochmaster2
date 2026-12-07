@@ -36,26 +36,28 @@ class AppBottomNavigation extends StatelessWidget {
               borderRadius: BorderRadius.circular(40),
               boxShadow: [
                 BoxShadow(
-                  color: colors.onSurface.withValues(alpha: .10),
-                  blurRadius: 24,
-                  offset: const Offset(0, 6),
+                  color: colors.onSurface.withValues(alpha: dark ? .24 : .07),
+                  blurRadius: 30,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(40),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
                 child: Container(
                   key: const ValueKey('bottom-navigation-surface'),
                   padding: const EdgeInsets.all(4),
+                  // Transparente Milchglas-Leiste: der Inhalt scheint
+                  // weichgezeichnet durch, Text bleibt durch den Blur lesbar.
                   decoration: BoxDecoration(
-                    color: colors.surface.withValues(alpha: dark ? .88 : .82),
+                    color: colors.surface.withValues(alpha: dark ? .58 : .52),
                     borderRadius: BorderRadius.circular(40),
                     border: Border.all(
                       color: dark
-                          ? colors.outlineVariant
-                          : Colors.white.withValues(alpha: .9),
+                          ? colors.outlineVariant.withValues(alpha: .7)
+                          : Colors.white.withValues(alpha: .6),
                     ),
                   ),
                   child: Material(
@@ -85,9 +87,7 @@ class AppBottomNavigation extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: selectedTab == tab
-                                          ? colors.primaryContainer.withValues(
-                                              alpha: .85,
-                                            )
+                                          ? colors.primary
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(32),
                                     ),
@@ -121,7 +121,7 @@ class AppBottomNavigation extends StatelessWidget {
                                               key: ValueKey(selectedTab == tab),
                                               size: 23,
                                               color: selectedTab == tab
-                                                  ? colors.primary
+                                                  ? colors.onPrimary
                                                   : colors.onSurface,
                                             ),
                                           ),
@@ -136,10 +136,10 @@ class AppBottomNavigation extends StatelessWidget {
                                             fontSize: 10.5,
                                             height: 1.15,
                                             fontWeight: selectedTab == tab
-                                                ? FontWeight.w700
+                                                ? FontWeight.w600
                                                 : FontWeight.w500,
                                             color: selectedTab == tab
-                                                ? colors.primary
+                                                ? colors.onPrimary
                                                 : colors.onSurface,
                                           ),
                                           child: FittedBox(

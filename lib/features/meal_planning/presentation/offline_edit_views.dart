@@ -104,7 +104,7 @@ extension _OfflineEditViews on _PlanningPageState {
                   for (final path in conflict.paths) ...[
                     Text(
                       offlineConflictLabel(path),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     RadioGroup<bool>(
                       groupValue: choices[path],

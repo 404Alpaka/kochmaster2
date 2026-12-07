@@ -39,52 +39,53 @@ extension _WeekActionCard on _PlanningPageState {
     return Card(
       key: const ValueKey('week-meal-card'),
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Bild randlos oben in der Karte, wie auf der Startseite.
+          if (meal != null)
+            InkWell(
+              onTap: () => details(meal.recipe),
+              child: Stack(
+                children: [
+                  recipePhoto(meal.recipe, height: 190),
+                  if (isToday || cooked)
+                    Positioned(
+                      top: 12,
+                      left: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: ShapeDecoration(
+                          color: colors.surface,
+                          shape: const StadiumBorder(),
+                        ),
+                        child: Text(
+                          cooked
+                              ? (isToday
+                                    ? 'Heute erledigt ✓'
+                                    : 'Bereits erledigt ✓')
+                              : 'Heute',
+                          style: TextStyle(
+                            color: colors.secondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                            letterSpacing: .3,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (meal != null) ...[
-              InkWell(
-                onTap: () => details(meal.recipe),
-                borderRadius: BorderRadius.circular(16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Stack(
-                    children: [
-                      recipePhoto(meal.recipe, height: 165),
-                      if (isToday || cooked)
-                        Positioned(
-                          top: 10,
-                          left: 10,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colors.primaryContainer,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              cooked
-                                  ? (isToday
-                                        ? 'Heute erledigt ✓'
-                                        : 'Bereits erledigt ✓')
-                                  : 'Heute',
-                              style: TextStyle(
-                                color: colors.onSurface,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              gap(10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -94,9 +95,10 @@ extension _WeekActionCard on _PlanningPageState {
                       children: [
                         Text(
                           meal.recipe.name,
-                          style: Theme.of(context).textTheme.titleLarge,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontSize: 24, height: 1.2),
                         ),
-                        gap(3),
+                        gap(4),
                         Text(
                           '${meal.recipe.minutes} Min. · ${meal.servings} Portionen${meal.preparedMealId != null ? ' · vorbereitet' : ''}',
                           style: muted,
@@ -104,8 +106,11 @@ extension _WeekActionCard on _PlanningPageState {
                       ],
                     ),
                   ),
-                  IconButton.filledTonal(
+                  IconButton.outlined(
                     key: ValueKey('meal-adjustments-$selectedDay'),
+                    style: IconButton.styleFrom(
+                      side: BorderSide(color: colors.outlineVariant),
+                    ),
                     tooltip: 'Gericht anpassen',
                     onPressed: blocked
                         ? null
@@ -119,15 +124,15 @@ extension _WeekActionCard on _PlanningPageState {
               gap(8),
               Center(
                 child: Container(
-                  width: 84,
-                  height: 84,
+                  width: 76,
+                  height: 76,
                   decoration: BoxDecoration(
                     color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(28),
+                    shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.dinner_dining_outlined,
-                    size: 46,
+                    size: 36,
                     color: colors.primary,
                   ),
                 ),
@@ -139,7 +144,7 @@ extension _WeekActionCard on _PlanningPageState {
                     : 'Hier ist noch Platz für Genuss.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontSize: 24),
+                    ?.copyWith(fontSize: 25, height: 1.2),
               ),
               gap(8),
               Text(
@@ -195,7 +200,9 @@ extension _WeekActionCard on _PlanningPageState {
               Text('Mit vorhandenem Einkauf getauscht', style: muted),
             ],
           ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -174,14 +174,14 @@ extension _PantryOverviewViews on _PlanningPageState {
       child: OutlinedButton.icon(
         onPressed: pantryActionsBlocked ? null : () => changePantryAmount(item),
         style: OutlinedButton.styleFrom(
-          backgroundColor: colors.primaryContainer,
-          side: BorderSide.none,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          foregroundColor: colors.onSurface,
+          side: BorderSide(color: colors.outlineVariant),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         ),
-        icon: const Icon(Icons.edit_outlined, size: 15),
+        icon: Icon(Icons.edit_outlined, size: 15, color: colors.primary),
         label: Text(
           item['amount'] as String? ?? '',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -231,14 +231,15 @@ extension _PantryOverviewViews on _PlanningPageState {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: urgent ? pantryUrgentSurface : colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(9),
+                  shape: const StadiumBorder(),
                 ),
                 child: Text(
                   pantryExpiryBadge(item),
                   style: TextStyle(
                     fontSize: 12,
+                    fontWeight: FontWeight.w600,
                     color: urgent ? pantryUrgentInk : colors.primary,
                   ),
                 ),
@@ -295,13 +296,11 @@ extension _PantryOverviewViews on _PlanningPageState {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              leading: Icon(
-                pantryStorageIcon(location),
-                color: Theme.of(context).colorScheme.primary,
-              ),
+              contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+              leading: homeIconBadge(pantryStorageIcon(location)),
               title: Text(
                 location,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               trailing: Text('${items.length}', style: muted),
             ),
@@ -340,14 +339,27 @@ extension _PantryOverviewViews on _PlanningPageState {
     return [
       Row(
         children: [
-          Expanded(child: title('Dein Vorrat')),
-          IconButton(
+          Expanded(
+            child: Text(
+              'Dein Vorrat',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontSize: 32,
+                height: 1.15,
+                letterSpacing: -0.7,
+              ),
+            ),
+          ),
+          IconButton.outlined(
             tooltip: 'Haltbarkeit & Erinnerungen',
             onPressed: showPantryReminderSettings,
-            icon: const Icon(Icons.notifications_none_outlined),
+            style: IconButton.styleFrom(
+              side: BorderSide(color: colors.outlineVariant),
+            ),
+            icon: const Icon(Icons.notifications_none_outlined, size: 20),
           ),
         ],
       ),
+      gap(4),
       Text(
         empty
             ? 'Weniger wegwerfen. Mehr draus machen.'
@@ -406,12 +418,27 @@ extension _PantryOverviewViews on _PlanningPageState {
           key: const ValueKey('pantry-cook'),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
-            vertical: 8,
+            vertical: 10,
           ),
-          leading: Icon(Icons.restaurant_menu_outlined, color: colors.primary),
-          title: const Text(
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.restaurant_menu_outlined,
+              color: colors.primary,
+              size: 20,
+            ),
+          ),
+          title: Text(
             'Was kann ich kochen?',
-            style: TextStyle(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontSize: 19,
+              color: colors.onPrimaryContainer,
+            ),
           ),
           subtitle: const Text('Passende Rezepte aus deinem Vorrat.'),
           trailing: const Icon(Icons.chevron_right, size: 20),
@@ -467,6 +494,15 @@ extension _PantryOverviewViews on _PlanningPageState {
               ChoiceChip(
                 label: Text(label),
                 selected: pantryFilter == label,
+                showCheckmark: false,
+                labelStyle: TextStyle(
+                  fontWeight: pantryFilter == label
+                      ? FontWeight.w600
+                      : FontWeight.w500,
+                  color: pantryFilter == label
+                      ? colors.surface
+                      : colors.onSurface,
+                ),
                 onSelected: (_) => update(() => pantryFilter = label),
               ),
           ],
@@ -484,15 +520,13 @@ extension _PantryOverviewViews on _PlanningPageState {
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(
-                    pantryStorageIcon('Gekocht'),
-                    color: colors.primary,
-                  ),
-                  title: const Text(
+                  contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+                  leading: homeIconBadge(pantryStorageIcon('Gekocht')),
+                  title: Text(
                     'Gekocht',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  trailing: Text('${preparedMeals.length}'),
+                  trailing: Text('${preparedMeals.length}', style: muted),
                 ),
                 for (final meal in preparedMeals)
                   ListTile(
@@ -650,6 +684,7 @@ extension _PantryOverviewViews on _PlanningPageState {
                 ),
                 gap(8),
                 DropdownButtonFormField<int>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: pantrySuggestionMaxMinutes,
                   isExpanded: true,
                   decoration: const InputDecoration(

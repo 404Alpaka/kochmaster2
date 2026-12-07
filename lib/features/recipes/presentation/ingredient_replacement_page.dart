@@ -89,6 +89,7 @@ class _IngredientReplacementPageState extends State<IngredientReplacementPage> {
           ),
           const SizedBox(height: 24),
           DropdownButtonFormField<int>(
+            borderRadius: BorderRadius.circular(18),
             initialValue: ingredientIndex,
             isExpanded: true,
             decoration: const InputDecoration(

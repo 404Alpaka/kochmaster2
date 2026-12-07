@@ -20,6 +20,7 @@ class RecipePlanningFields extends StatelessWidget {
 
   Widget choice(String field, String label, Map<String, String> options) =>
       DropdownButtonFormField<String>(
+        borderRadius: BorderRadius.circular(18),
         key: ValueKey('planning-$field'),
         initialValue: values[field] as String?,
         isExpanded: true,

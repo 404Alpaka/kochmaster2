@@ -95,10 +95,11 @@ extension _HomeViews on _PlanningPageState {
   Widget firstPlanCard() {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
       decoration: BoxDecoration(
         color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,26 +108,18 @@ extension _HomeViews on _PlanningPageState {
             children: [
               Icon(
                 Icons.calendar_today_outlined,
-                size: 22,
-                color: colors.primary,
+                size: 18,
+                color: colors.secondary,
               ),
-              const SizedBox(width: 10),
-              Text(
-                'DEINE WOCHE',
-                style: TextStyle(
-                  fontSize: 11,
-                  letterSpacing: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: colors.primary,
-                ),
-              ),
+              const SizedBox(width: 8),
+              Expanded(child: eyebrow('Deine Woche')),
             ],
           ),
-          gap(14),
+          gap(12),
           Text(
             'Dein erster Wochenplan',
             style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontSize: 23),
+                ?.copyWith(fontSize: 26, height: 1.15),
           ),
           gap(6),
           Text(
@@ -293,7 +286,7 @@ extension _HomeViews on _PlanningPageState {
                     : '${pantry.length} ${pantry.length == 1 ? 'Eintrag' : 'Einträge'} im Vorrat',
                 onTap: () => selectTab(2),
               ),
-              const Divider(height: 1, indent: 56, endIndent: 16),
+              const Divider(height: 1, indent: 72, endIndent: 16),
               homeQuickAction(
                 key: const ValueKey('home-open-shopping'),
                 icon: Icons.shopping_basket_outlined,
@@ -301,7 +294,7 @@ extension _HomeViews on _PlanningPageState {
                 subtitle: 'Rezepte und eigene Artikel zusammen',
                 onTap: () => selectTab(3),
               ),
-              const Divider(height: 1, indent: 56, endIndent: 16),
+              const Divider(height: 1, indent: 72, endIndent: 16),
               homeQuickAction(
                 key: const ValueKey('guest-menus-entry'),
                 icon: Icons.celebration_outlined,
@@ -312,7 +305,7 @@ extension _HomeViews on _PlanningPageState {
                     : openMenus,
               ),
               if (!surveyCompleted) ...[
-                const Divider(height: 1, indent: 56, endIndent: 16),
+                const Divider(height: 1, indent: 72, endIndent: 16),
                 foodPreferencesCard(),
               ],
             ],
@@ -357,34 +350,41 @@ extension _HomeViews on _PlanningPageState {
             child: Text(
               'mise.',
               style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800),
+                  ?.copyWith(fontWeight: FontWeight.w600, fontSize: 26),
             ),
           ),
           cookingAssistantButton(),
-          const SizedBox(width: 6),
-          IconButton.filledTonal(
+          const SizedBox(width: 8),
+          IconButton.filled(
             tooltip: 'Zum Profil',
             onPressed: openHomeHousehold,
             style: IconButton.styleFrom(
               minimumSize: const Size(44, 44),
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              foregroundColor: Theme.of(context).colorScheme.primary,
+              shape: const CircleBorder(),
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
             ),
-            icon: const Icon(Icons.person_outline, size: 24),
+            icon: const Icon(Icons.person_outline, size: 22),
           ),
         ],
       ),
-      gap(18),
+      gap(22),
+      eyebrow(homeDateLabel(today), color: muted.color),
+      gap(6),
       Text(
         name.isEmpty ? 'Was gibt’s heute?' : 'Hallo, $name!',
-        style: Theme.of(context).textTheme.headlineMedium,
+        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+          fontSize: 34,
+          height: 1.15,
+          letterSpacing: -0.8,
+        ),
       ),
       gap(6),
       Text(
         'Einfach planen, entspannt kochen.',
-        style: muted.copyWith(fontSize: 14),
+        style: muted.copyWith(fontSize: 15),
       ),
-      gap(20),
+      gap(22),
       if (pendingGuestPlan != null) ...[guestPlanNotice(), gap(16)],
       if (urgentPantry.isNotEmpty) ...[urgentPantryHomeCard(), gap(16)],
       LayoutBuilder(
@@ -416,8 +416,8 @@ extension _HomeViews on _PlanningPageState {
     VoidCallback? onTap,
   }) => ListTile(
     key: key,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
-    leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    leading: homeIconBadge(icon),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
     subtitle: Text(subtitle, style: muted),
     trailing: const Icon(Icons.chevron_right, size: 20),
@@ -431,22 +431,13 @@ extension _HomeViews on _PlanningPageState {
       child: ListTile(
         key: const ValueKey('home-open-plan'),
         contentPadding: const EdgeInsets.all(16),
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: colors.primaryContainer,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(
-            Icons.calendar_today_outlined,
-            color: colors.primary,
-            size: 22,
-          ),
-        ),
+        leading: homeIconBadge(Icons.calendar_today_outlined, size: 44),
         title: Text(
           draft != null ? 'Entwurf fortsetzen' : 'Dein Wochenplan',
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontSize: 19,
+            color: colors.onSurface,
+          ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,19 +476,17 @@ extension _HomeViews on _PlanningPageState {
     return Card(
       key: const ValueKey('home-today-card'),
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (recipeImageSource(recipe) != null) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: recipePhoto(recipe, height: 150),
-              ),
-              gap(12),
-            ],
-            Text(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (recipeImageSource(recipe) != null)
+            recipePhoto(recipe, height: 176),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+            eyebrow(
               continuing
                   ? 'Weiter am Herd'
                   : cooked
@@ -505,13 +494,18 @@ extension _HomeViews on _PlanningPageState {
                   : prepared
                   ? 'Für heute vorbereitet'
                   : 'Heute auf deinem Teller',
-              style: muted.copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+            gap(6),
+            Text(
+              recipe.name,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontSize: 25,
+                height: 1.2,
+              ),
             ),
             gap(4),
-            Text(recipe.name, style: Theme.of(context).textTheme.titleLarge),
-            gap(5),
-            Text(subtitle, style: muted),
-            gap(14),
+            Text(subtitle, style: muted.copyWith(fontSize: 14)),
+            gap(16),
             FilledButton.icon(
               key: const ValueKey('home-start-cooking'),
               onPressed: loading || saving ? null : openTodayCooking,
@@ -535,8 +529,10 @@ extension _HomeViews on _PlanningPageState {
                     : 'Kochen starten',
               ),
             ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -553,13 +549,14 @@ extension _HomeViews on _PlanningPageState {
               message: 'Rezept ansehen',
               child: InkWell(
                 onTap: () => details(recipe),
+                onLongPress: () => recipeMenu(recipe),
                 borderRadius: BorderRadius.circular(24),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
                   child: Row(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                         child: SizedBox(
                           width: 72,
                           height: 80,
@@ -580,17 +577,17 @@ extension _HomeViews on _PlanningPageState {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            eyebrow(
+                              '${recipe.minutes} Min. · ${recipe.servings} ${recipe.servings == 1 ? 'Portion' : 'Portionen'}',
+                              color: muted.color,
+                            ),
+                            gap(4),
                             Text(
                               recipe.name,
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            gap(5),
-                            Text(
-                              '${recipe.minutes} Min. · ${recipe.servings} ${recipe.servings == 1 ? 'Portion' : 'Portionen'}',
-                              style: muted.copyWith(fontSize: 12),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(height: 1.3),
                             ),
                           ],
                         ),
@@ -607,6 +604,31 @@ extension _HomeViews on _PlanningPageState {
           ),
         ],
       ),
+    );
+  }
+
+  String homeDateLabel(DateTime day) {
+    const weekdays = [
+      'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag',
+      'Freitag', 'Samstag', 'Sonntag',
+    ];
+    const months = [
+      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',
+      'August', 'September', 'Oktober', 'November', 'Dezember',
+    ];
+    return '${weekdays[day.weekday - 1]}, ${day.day}. ${months[day.month - 1]}';
+  }
+
+  Widget homeIconBadge(IconData icon, {double size = 40}) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, color: colors.primary, size: size * .5),
     );
   }
 }

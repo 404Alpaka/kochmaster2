@@ -143,6 +143,7 @@ extension _EverydayShoppingViews on _PlanningPageState {
                   },
                 ),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: category,
                   decoration: const InputDecoration(
                     labelText: 'Einkaufsbereich',

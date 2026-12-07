@@ -9,17 +9,36 @@ extension _MiseViews on _PlanningPageState {
     height: 1.5,
   );
   Widget gap([double size = 20]) => SizedBox(height: size);
-  Widget title(String text) =>
-      Text(text, style: Theme.of(context).textTheme.headlineMedium);
+  /// Seitentitel: groß in Serif, überall gleich.
+  Widget title(String text) => Text(
+    text,
+    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+      fontSize: 32,
+      height: 1.15,
+      letterSpacing: -0.7,
+    ),
+  );
   Widget section(String text, {Widget? action}) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: Row(
       children: [
         Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
         ),
         ?action,
       ],
+    ),
+  );
+
+  /// Kleines Versal-Label über Titeln (Redesign „Warm & editorial“).
+  Widget eyebrow(String text, {Color? color}) => Text(
+    text.toUpperCase(),
+    style: TextStyle(
+      fontSize: 11,
+      height: 1.3,
+      letterSpacing: 1.3,
+      fontWeight: FontWeight.w600,
+      color: color ?? Theme.of(context).colorScheme.secondary,
     ),
   );
   Widget panel(
@@ -32,6 +51,9 @@ extension _MiseViews on _PlanningPageState {
     decoration: BoxDecoration(
       color: color ?? Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      border: color == null
+          ? Border.all(color: Theme.of(context).colorScheme.outlineVariant)
+          : null,
     ),
     child: Theme(
       // Highlight cards retain their deliberate light background. Keep their
@@ -98,7 +120,10 @@ extension _MiseViews on _PlanningPageState {
     floatingActionButton: recipeDiscoveryActive
         ? recipeDiscoveryControls()
         : null,
-    extendBody: false,
+    // Ohne Aktionsleiste läuft der Inhalt unter der transparenten
+    // Navigation weiter; die Listen-Innenabstände berücksichtigen das über
+    // MediaQuery.paddingOf(...).bottom.
+    extendBody: !hasBottomAction,
     body: SafeArea(
       bottom: false,
       child: Center(
@@ -132,35 +157,32 @@ extension _MiseViews on _PlanningPageState {
               Expanded(
                 child: Builder(
                   builder: (contentContext) => AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    switchInCurve: Curves.easeOutCubic,
+                    // „Fade through“: Die alte Ansicht blendet schnell aus,
+                    // die neue gleitet danach ruhig ein. Keine Skalierung und
+                    // kein langes Überlagern zweier Listen mehr.
+                    duration: const Duration(milliseconds: 280),
+                    reverseDuration: const Duration(milliseconds: 120),
+                    switchInCurve: const Interval(
+                      .25,
+                      1,
+                      curve: Curves.easeOutCubic,
+                    ),
                     switchOutCurve: Curves.easeInCubic,
                     layoutBuilder: (currentChild, previousChildren) => Stack(
                       fit: StackFit.expand,
+                      alignment: Alignment.topCenter,
                       children: [...previousChildren, ?currentChild],
                     ),
-                    transitionBuilder: (child, animation) {
-                      final fade = CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeOutCubic,
-                      );
-                      return FadeTransition(
-                        opacity: fade,
-                        child: ScaleTransition(
-                          scale: Tween<double>(
-                            begin: .985,
-                            end: 1,
-                          ).animate(fade),
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0.018, 0),
-                              end: Offset.zero,
-                            ).animate(fade),
-                            child: child,
-                          ),
-                        ),
-                      );
-                    },
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.015),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: RepaintBoundary(child: child),
+                      ),
+                    ),
                     child: ListView(
                       controller: weekOverviewActive
                           ? weekOverviewScrollController
@@ -168,7 +190,7 @@ extension _MiseViews on _PlanningPageState {
                           ? recipeDiscoveryScrollController
                           : null,
                       key: ValueKey(
-                        'mise-page-$tab-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage',
+                        'mise-page-$tab-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage-$openRecipeFolder',
                       ),
                       padding: EdgeInsets.fromLTRB(
                         weekOverviewActive ||
@@ -330,6 +352,7 @@ extension _MiseViews on _PlanningPageState {
 
   void showRecipeCollection() => update(() {
     collectionPage = 1;
+    openRecipeFolder = null;
     openedRecipe = null;
   });
 
@@ -374,38 +397,6 @@ extension _MiseViews on _PlanningPageState {
                   onTap: () {
                     Navigator.pop(context);
                     details(recipe);
-                  },
-                ),
-                ListTile(
-                  title: Text(
-                    rememberedRecipes.contains(recipe.id)
-                        ? 'Nicht mehr merken'
-                        : 'Merken',
-                  ),
-                  leading: Icon(
-                    rememberedRecipes.contains(recipe.id)
-                        ? Icons.bookmark
-                        : Icons.bookmark_border,
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    toggleRecipePreference(rememberedRecipes, recipe);
-                  },
-                ),
-                ListTile(
-                  title: Text(
-                    favoriteRecipes.contains(recipe.id)
-                        ? 'Aus Favoriten entfernen'
-                        : 'Als Favorit speichern',
-                  ),
-                  leading: Icon(
-                    favoriteRecipes.contains(recipe.id)
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                  ),
-                  onTap: () {
-                    Navigator.pop(context);
-                    toggleRecipePreference(favoriteRecipes, recipe);
                   },
                 ),
                 ListTile(
@@ -456,38 +447,93 @@ extension _MiseViews on _PlanningPageState {
     );
   }
 
-  Widget recipeHeartButton(Recipe recipe) => IconButton(
-    key: ValueKey('recipe-actions-${recipe.id}'),
-    tooltip: 'Rezeptaktionen für ${recipe.name}',
-    style: IconButton.styleFrom(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      foregroundColor: AppColors.sage,
-      fixedSize: const Size(40, 40),
-      shape: const CircleBorder(),
-    ),
-    onPressed: () => recipeMenu(recipe),
-    icon: Icon(
-      favoriteRecipes.contains(recipe.id)
-          ? Icons.favorite
-          : Icons.favorite_border,
-      size: 20,
-    ),
+  /// Gespeichert = gemerkt, Favorit oder in einem eigenen Ordner.
+  bool recipeIsSaved(String id) =>
+      rememberedRecipes.contains(id) ||
+      favoriteRecipes.contains(id) ||
+      recipeFolders.any((f) => (f['recipes'] as List).contains(id));
+
+  /// Ein Tipp merkt das Rezept sofort; ein Tipp auf ein gemerktes Rezept
+  /// öffnet die Ordnerauswahl.
+  void toggleRecipeSaved(Recipe recipe) {
+    if (cloudOffline) {
+      offlineEditMessage();
+      return;
+    }
+    if (recipeIsSaved(recipe.id)) {
+      chooseRecipeFolders(recipe);
+      return;
+    }
+    update(() => rememberedRecipes.add(recipe.id));
+    savePreferences();
+    // Fällt oben aus der Notch herunter und verschwindet von selbst.
+    showTopToast(
+      context,
+      icon: Icons.bookmark,
+      title: 'Gemerkt',
+      subtitle: recipe.name,
+      actionLabel: 'In Ordner',
+      onAction: () => chooseRecipeFolders(recipe),
+    );
+  }
+
+  /// Lesezeichen auf Rezeptkarten und Rezeptseite. (Name aus Kompatibilität.)
+  Widget recipeHeartButton(Recipe recipe) {
+    final saved = recipeIsSaved(recipe.id);
+    return IconButton(
+      key: ValueKey('recipe-save-${recipe.id}'),
+      tooltip: saved
+          ? 'Gemerkt: ${recipe.name}'
+          : 'Merken: ${recipe.name}',
+      style: IconButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.primary,
+        fixedSize: const Size(40, 40),
+        shape: const CircleBorder(),
+      ),
+      onPressed: () => toggleRecipeSaved(recipe),
+      icon: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 180),
+        transitionBuilder: (child, animation) =>
+            ScaleTransition(scale: animation, child: child),
+        child: Icon(
+          saved ? Icons.bookmark : Icons.bookmark_border,
+          key: ValueKey(saved),
+          size: 20,
+        ),
+      ),
+    );
+  }
+
+  /// Weitere Aktionen per langem Druck auf eine Rezeptkarte.
+  Widget recipeLongPressTarget(Recipe recipe, Widget child) => Tooltip(
+    message: 'Rezeptaktionen für ${recipe.name}',
+    triggerMode: TooltipTriggerMode.manual,
+    child: child,
   );
 
   Widget recipeCard(Recipe recipe, {bool featured = false}) {
     final scaler = MediaQuery.textScalerOf(context);
-    final titleStyle = TextStyle(
-      fontSize: featured ? 18 : 14,
-      height: 1.3,
-      fontWeight: FontWeight.w600,
-    );
+    final titleStyle = featured
+        ? TextStyle(
+            fontFamily: AppTheme.displayFont,
+            fontSize: 24,
+            height: 1.2,
+            fontWeight: FontWeight.w500,
+            letterSpacing: -0.3,
+            color: Theme.of(context).colorScheme.onSurface,
+          )
+        : const TextStyle(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600);
     final metadataStyle = muted.copyWith(fontSize: 12, height: 1.4);
     return Card(
       key: ValueKey(
         '${featured ? 'featured' : 'compact'}-recipe-card-${recipe.id}',
       ),
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(featured ? AppTheme.cardRadius : 20),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -498,7 +544,8 @@ extension _MiseViews on _PlanningPageState {
                 message: 'Rezept ansehen',
                 child: InkWell(
                   onTap: () => details(recipe),
-                  child: recipePhoto(recipe, height: featured ? 190 : 116),
+                  onLongPress: () => recipeMenu(recipe),
+                  child: recipePhoto(recipe, height: featured ? 210 : 120),
                 ),
               ),
               if (featured)
@@ -507,20 +554,20 @@ extension _MiseViews on _PlanningPageState {
                   left: 12,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+                      horizontal: 12,
+                      vertical: 6,
                     ),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      shape: const StadiumBorder(),
                     ),
-                    child: const Text(
+                    child: Text(
                       'REZEPT DES TAGES',
                       style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.sage,
-                        letterSpacing: .4,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.secondary,
+                        letterSpacing: 1.2,
                       ),
                     ),
                   ),
@@ -528,10 +575,15 @@ extension _MiseViews on _PlanningPageState {
               Positioned(top: 6, right: 6, child: recipeHeartButton(recipe)),
             ],
           ),
-          InkWell(
+          recipeLongPressTarget(
+            recipe,
+            InkWell(
             onTap: () => details(recipe),
+            onLongPress: () => recipeMenu(recipe),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+              padding: featured
+                  ? const EdgeInsets.fromLTRB(18, 16, 18, 18)
+                  : const EdgeInsets.fromLTRB(12, 12, 12, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -567,27 +619,15 @@ extension _MiseViews on _PlanningPageState {
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
                         onPressed: () => details(recipe),
-                        child: Text(
-                          'Rezept ansehen',
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
+                        child: const Text('Rezept ansehen'),
                       ),
                     ),
                   ],
                 ],
               ),
             ),
+          ),
           ),
         ],
       ),
@@ -598,11 +638,15 @@ extension _MiseViews on _PlanningPageState {
       TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-          backgroundColor: selected ? AppColors.sage : AppColors.softGreen,
-          foregroundColor: selected ? Colors.white : AppColors.lightText,
+          backgroundColor: selected
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).colorScheme.primaryContainer,
+          foregroundColor: selected
+              ? Theme.of(context).colorScheme.onPrimary
+              : Theme.of(context).colorScheme.onPrimaryContainer,
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+          shape: const StadiumBorder(),
         ),
         child: Text(label, style: const TextStyle(fontSize: 14)),
       );
@@ -627,11 +671,13 @@ extension _MiseViews on _PlanningPageState {
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
           minimumSize: const Size(0, 64),
           foregroundColor: selected
-              ? AppColors.sage
+              ? Theme.of(context).colorScheme.primary
               : Theme.of(context).colorScheme.onSurface,
-          backgroundColor: selected ? AppColors.softGreen : Colors.transparent,
+          backgroundColor: selected
+              ? Theme.of(context).colorScheme.primaryContainer
+              : Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
           ),
         ),
         child: Column(
@@ -648,36 +694,82 @@ extension _MiseViews on _PlanningPageState {
         ),
       ),
     );
+    final colors = Theme.of(context).colorScheme;
+    final hasPhoto = recipeImageSource(recipe) != null;
     return [
-      Row(
+      // Bild als Bühne: Zurück und Favorit liegen als runde Flächen darauf.
+      Stack(
         children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: closeRecipeDetails,
-                icon: const Icon(Icons.arrow_back, size: 18),
-                label: Text(recipeReturnLabel),
-              ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            child: hasPhoto
+                ? recipePhoto(recipe, height: 260)
+                : Container(
+                    height: 120,
+                    color: colors.primaryContainer,
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.restaurant_outlined,
+                      color: colors.primary,
+                      size: 32,
+                    ),
+                  ),
+          ),
+          Positioned(
+            top: 10,
+            left: 10,
+            right: 10,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                    onPressed: closeRecipeDetails,
+                    style: TextButton.styleFrom(
+                      backgroundColor: colors.surface.withValues(alpha: .92),
+                      foregroundColor: colors.onSurface,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    icon: const Icon(Icons.arrow_back, size: 18),
+                    label: Text(
+                      recipeReturnLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                recipeHeartButton(recipe),
+              ],
             ),
           ),
-          recipeHeartButton(recipe),
         ],
       ),
-      gap(8),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: recipePhoto(
-          recipe,
-          height: recipeImageSource(recipe) == null ? 88 : 190,
-        ),
-      ),
-      if (recipeImageSource(recipe) != null) ...[
-        gap(4),
+      if (hasPhoto) ...[
+        gap(6),
         Text(recipeImageCaption(recipe), style: muted.copyWith(fontSize: 10)),
       ],
       gap(16),
-      title(recipe.name),
+      if (recipe.categories.any(recipeCategoryLabels.containsKey)) ...[
+        eyebrow(
+          recipe.categories
+              .where(recipeCategoryLabels.containsKey)
+              .take(2)
+              .map((key) => recipeCategoryLabels[key]!)
+              .join(' · '),
+        ),
+        gap(6),
+      ],
+      Text(
+        recipe.name,
+        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+          fontSize: 30,
+          height: 1.15,
+          letterSpacing: -0.6,
+        ),
+      ),
       if (recipe.mealTypes?.isNotEmpty == true) ...[
         gap(6),
         Text(
@@ -696,8 +788,9 @@ extension _MiseViews on _PlanningPageState {
         if (v.note.isNotEmpty) Text(v.note, style: muted),
       ],
       gap(6),
+      gap(8),
       Wrap(
-        spacing: 16,
+        spacing: 8,
         runSpacing: 8,
         children: [
           recipeDetailFact(Icons.schedule, '${recipe.minutes} Min.'),
@@ -719,40 +812,61 @@ extension _MiseViews on _PlanningPageState {
         ],
       ),
       gap(18),
-      panel(
-        Row(
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          border: Border.symmetric(
+            horizontal: BorderSide(color: colors.outlineVariant),
+          ),
+        ),
+        child: Row(
           children: [
             Expanded(
               child: Text(
                 'Portionen',
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            IconButton(
+            IconButton.outlined(
               tooltip: 'Weniger Portionen',
               onPressed: detailServings > 1
                   ? () => update(() => detailServings--)
                   : null,
+              style: IconButton.styleFrom(
+                side: BorderSide(color: colors.outlineVariant),
+              ),
               icon: const Icon(Icons.remove, size: 16),
             ),
-            Text(
-              '$detailServings',
-              semanticsLabel: '$detailServings Portionen',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            SizedBox(
+              width: 40,
+              child: Text(
+                '$detailServings',
+                semanticsLabel: '$detailServings Portionen',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppTheme.displayFont,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w500,
+                  color: colors.onSurface,
+                ),
+              ),
             ),
-            IconButton(
+            IconButton.outlined(
               tooltip: 'Mehr Portionen',
               onPressed: detailServings < 30
                   ? () => update(() => detailServings++)
                   : null,
+              style: IconButton.styleFrom(
+                side: BorderSide(color: colors.outlineVariant),
+              ),
               icon: const Icon(Icons.add, size: 16),
             ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
-      gap(18),
+      gap(20),
       SegmentedButton<bool>(
+        showSelectedIcon: false,
         segments: const [
           ButtonSegment(value: false, label: Text('Zutaten')),
           ButtonSegment(value: true, label: Text('Zubereitung')),
@@ -783,9 +897,21 @@ extension _MiseViews on _PlanningPageState {
                   .single;
               return Column(
                 children: [
-                  for (final ingredientMatch in match.matches)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                  for (final (index, ingredientMatch)
+                      in match.matches.indexed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      decoration: BoxDecoration(
+                        border: index == 0
+                            ? null
+                            : Border(
+                                top: BorderSide(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.outlineVariant,
+                                ),
+                              ),
+                      ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -849,33 +975,51 @@ extension _MiseViews on _PlanningPageState {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'So kommt es auf den Tisch',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              gap(12),
+              gap(14),
               for (var i = 0; i < recipe.steps.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '${i + 1}',
-                        style: const TextStyle(
-                          color: AppColors.terracotta,
-                          fontWeight: FontWeight.w700,
+                      Container(
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.secondary,
+                          ),
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: TextStyle(
+                            fontFamily: AppTheme.displayFont,
+                            color: Theme.of(context).colorScheme.secondary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          renderRecipeStep(
-                            recipe,
-                            recipe.steps[i],
-                            portions: detailServings,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            renderRecipeStep(
+                              recipe,
+                              recipe.steps[i],
+                              portions: detailServings,
+                            ),
+                            style: muted.copyWith(
+                              fontSize: 15,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                           ),
-                          style: muted.copyWith(color: AppColors.lightText),
                         ),
                       ),
                     ],
@@ -895,14 +1039,6 @@ extension _MiseViews on _PlanningPageState {
             spacing: 16,
             runSpacing: 8,
             children: [
-              action(
-                rememberedRecipes.contains(recipe.id) ? 'Gemerkt' : 'Merken',
-                rememberedRecipes.contains(recipe.id)
-                    ? Icons.bookmark
-                    : Icons.bookmark_border,
-                () => toggleRecipePreference(rememberedRecipes, recipe),
-                selected: rememberedRecipes.contains(recipe.id),
-              ),
               action(
                 'Ausblenden',
                 Icons.visibility_off_outlined,
@@ -1010,17 +1146,29 @@ extension _MiseViews on _PlanningPageState {
     ];
   }
 
-  Widget recipeDetailFact(IconData icon, String label) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(
-        icon,
-        size: 18,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+  Widget recipeDetailFact(IconData icon, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: ShapeDecoration(
+      shape: StadiumBorder(
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
-      const SizedBox(width: 6),
-      Flexible(child: Text(label, style: muted)),
-    ],
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: Theme.of(context).colorScheme.secondary),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            style: muted.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+              height: 1.3,
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget recipeDetailActionBar() => Center(
@@ -1101,7 +1249,7 @@ extension _MiseViews on _PlanningPageState {
               Text(
                 expenses == null ? euro(budget) : '${euro(remaining)}\nübrig',
                 textAlign: TextAlign.right,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -1131,7 +1279,7 @@ extension _MiseViews on _PlanningPageState {
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 32,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -1221,10 +1369,14 @@ extension _MiseViews on _PlanningPageState {
                 child: TextButton(
                   style: compact
                       ? TextButton.styleFrom(
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .primaryContainer,
-                          shape: const StadiumBorder(),
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurface,
+                          shape: StadiumBorder(
+                            side: BorderSide(
+                              color: Theme.of(context).colorScheme.outlineVariant,
+                            ),
+                          ),
                           minimumSize: const Size(0, 40),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,

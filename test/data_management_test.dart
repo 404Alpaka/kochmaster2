@@ -241,7 +241,7 @@ void main() {
         'Rezeptaktionen für Tomaten-Spinat-Pasta',
       );
       await reveal(tester, recipeAction);
-      await tester.tap(recipeAction);
+      await tester.longPress(recipeAction);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Zum Wochenplan hinzufügen'));
       await tester.pumpAndSettle();

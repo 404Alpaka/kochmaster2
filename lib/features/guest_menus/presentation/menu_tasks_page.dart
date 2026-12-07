@@ -58,6 +58,7 @@ class _MenuTasksPageState extends State<MenuTasksPage> {
                       label.isEmpty ? 'Bitte beschreibe die Aufgabe.' : null,
                 ),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: '',
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Zuständig'),

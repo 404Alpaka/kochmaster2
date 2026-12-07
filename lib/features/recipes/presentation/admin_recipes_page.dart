@@ -325,7 +325,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
                     style: TextStyle(
                       fontSize: 11,
                       letterSpacing: 2,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.sage,
                     ),
                   ),

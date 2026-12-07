@@ -221,15 +221,10 @@ void main() {
         'Erbsen',
       );
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Menge, z. B. 500 g'),
+        find.widgetWithText(TextFormField, 'Menge'),
         '500 g',
       );
-      await reveal(
-        tester,
-        find.widgetWithText(DropdownButtonFormField<String>, 'Lagerort'),
-      );
-      await tester.tap(find.text('Kühlschrank').last);
-      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Gefrierfach').last);
       await tester.tap(find.text('Gefrierfach').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hinzufügen'));

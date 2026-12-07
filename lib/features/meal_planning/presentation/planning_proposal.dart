@@ -111,6 +111,7 @@ extension _PlanningProposal on _PlanningPageState {
                 ),
                 gap(12),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: costClass,
                   isExpanded: true,
                   decoration: const InputDecoration(
@@ -539,6 +540,7 @@ extension _PlanningProposal on _PlanningPageState {
               ),
             gap(10),
             DropdownButtonFormField<int>(
+              borderRadius: BorderRadius.circular(18),
               initialValue:
                   dayTimeLimits[dateKey(week.add(Duration(days: day)))] ??
                   maxMinutes,
@@ -750,6 +752,7 @@ extension _PlanningProposal on _PlanningPageState {
             ),
             gap(8),
             DropdownButtonFormField<String>(
+              borderRadius: BorderRadius.circular(18),
               initialValue: replacementReason,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Austauschgrund'),

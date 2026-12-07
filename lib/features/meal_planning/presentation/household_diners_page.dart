@@ -81,6 +81,7 @@ class _HouseholdDinersPageState extends State<HouseholdDinersPage> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: diet,
                   decoration: const InputDecoration(
                     labelText: 'Ernährungsweise',

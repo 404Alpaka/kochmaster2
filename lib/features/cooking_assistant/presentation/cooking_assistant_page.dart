@@ -430,7 +430,7 @@ class _CookingAssistantPageState extends State<CookingAssistantPage> {
             Text(
               'Was möchtest du kochen?',
               style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(

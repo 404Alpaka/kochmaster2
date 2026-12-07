@@ -151,9 +151,11 @@ extension _CookingAssistantViews on _PlanningPageState {
     onPressed: openCookingAssistant,
     style: IconButton.styleFrom(
       minimumSize: const Size(44, 44),
-      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-      foregroundColor: Theme.of(context).colorScheme.primary,
+      shape: const CircleBorder(),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      foregroundColor: Theme.of(context).colorScheme.onSurface,
+      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
     ),
-    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 22),
+    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 21),
   );
 }

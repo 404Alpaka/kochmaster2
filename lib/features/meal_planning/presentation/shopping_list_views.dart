@@ -90,17 +90,17 @@ extension _ShoppingListViews on _PlanningPageState {
       if (recorded > 0) 'Bereits in den Vorrat übernommen',
     ];
     Widget quantity() => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: ShapeDecoration(
         color: done ? colors.surface : colors.primaryContainer,
-        borderRadius: BorderRadius.circular(9),
+        shape: const StadiumBorder(),
       ),
       child: Text(
         done && entry.quantity == 0 && recorded > 0
             ? amountLabel(recorded, entry.item.unit)
             : purchaseLabel(entry),
         style: TextStyle(
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           fontSize: 14,
           color: done ? colors.onSurfaceVariant : colors.primary,
         ),
@@ -198,7 +198,7 @@ extension _ShoppingListViews on _PlanningPageState {
                 child: Text(
                   category,
                   style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
               Text('${entries.length}', style: muted.copyWith(fontSize: 12)),
@@ -235,10 +235,13 @@ extension _ShoppingListViews on _PlanningPageState {
       Row(
         children: [
           Expanded(child: title('Dein Einkauf')),
-          IconButton(
+          IconButton.outlined(
             tooltip: 'Einkaufsliste kopieren',
             onPressed: entries.isEmpty ? null : copyShoppingList,
-            icon: const Icon(Icons.copy_outlined, size: 21),
+            style: IconButton.styleFrom(
+              side: BorderSide(color: colors.outlineVariant),
+            ),
+            icon: const Icon(Icons.copy_outlined, size: 20),
           ),
         ],
       ),
@@ -312,7 +315,8 @@ extension _ShoppingListViews on _PlanningPageState {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: colors.primaryContainer,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            border: Border.all(color: colors.outlineVariant),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

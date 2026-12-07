@@ -59,7 +59,7 @@ void main() {
     );
     await tester.tap(find.text('Rezepte'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Rezeptauswahl ändern'), findsOneWidget);
+    expect(find.byTooltip('Rezept hinzufügen'), findsOneWidget);
     await tester.tap(find.text('Fleisch'));
     await tester.pumpAndSettle();
     expect(find.text('Suchergebnisse'), findsOneWidget);
@@ -73,8 +73,10 @@ void main() {
     );
     expect(find.text('Rezepte entdecken').hitTestable(), findsOneWidget);
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
-    await tester.tap(find.byTooltip('Rezeptauswahl ändern'));
+    await tester.tap(find.byTooltip('Rezept hinzufügen'));
     await tester.pumpAndSettle();
+    expect(find.byTooltip('Eigenes Rezept schreiben'), findsOneWidget);
+    expect(find.byTooltip('Von einer Webseite importieren'), findsOneWidget);
     expect(find.text('Meine Rezeptsammlung'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

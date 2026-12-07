@@ -796,7 +796,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
                         number,
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -1143,6 +1143,7 @@ class _RecipeEditorPageState extends State<RecipeEditorPage> {
                                       ),
                                       const SizedBox(height: 12),
                                       DropdownButtonFormField<String>(
+                                        borderRadius: BorderRadius.circular(18),
                                         initialValue: rows[i].unit,
                                         decoration: const InputDecoration(
                                           labelText: 'Einheit',

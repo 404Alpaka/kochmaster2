@@ -167,6 +167,7 @@ class _MenuLeftoversPageState extends State<MenuLeftoversPage> {
                   ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: courseKey,
                   isExpanded: true,
                   decoration: const InputDecoration(
@@ -242,6 +243,7 @@ class _MenuLeftoversPageState extends State<MenuLeftoversPage> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: location,
                   decoration: const InputDecoration(labelText: 'Lagerort'),
                   items: [

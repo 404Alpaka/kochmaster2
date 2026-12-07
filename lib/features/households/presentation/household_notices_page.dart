@@ -158,7 +158,7 @@ class _HouseholdNoticesPageState extends State<HouseholdNoticesPage> {
               title: Text(
                 notice.title,
                 style: TextStyle(
-                  fontWeight: notice.read ? FontWeight.normal : FontWeight.w700,
+                  fontWeight: notice.read ? FontWeight.normal : FontWeight.w600,
                 ),
               ),
               subtitle: Text(

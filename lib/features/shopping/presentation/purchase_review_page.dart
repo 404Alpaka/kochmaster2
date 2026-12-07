@@ -28,7 +28,7 @@ class _PurchaseReviewPageState extends State<PurchaseReviewPage> {
         children: [
           const Text(
             'Was hast du tatsächlich gekauft?',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -71,6 +71,7 @@ class _PurchaseReviewPageState extends State<PurchaseReviewPage> {
                         },
                       ),
                       DropdownButtonFormField<String>(
+                        borderRadius: BorderRadius.circular(18),
                         initialValue: locations[i],
                         isExpanded: true,
                         decoration: const InputDecoration(

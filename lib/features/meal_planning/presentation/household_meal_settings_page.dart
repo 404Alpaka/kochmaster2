@@ -58,6 +58,7 @@ class _HouseholdMealSettingsPageState extends State<HouseholdMealSettingsPage> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<HouseholdMealMode>(
+              borderRadius: BorderRadius.circular(18),
               initialValue: mode,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Rücksichtnahme'),

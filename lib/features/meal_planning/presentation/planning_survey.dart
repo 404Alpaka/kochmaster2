@@ -437,6 +437,7 @@ extension _PlanningSurvey on _PlanningPageState {
           ),
           gap(12),
           DropdownButtonFormField<int>(
+            borderRadius: BorderRadius.circular(18),
             isExpanded: true,
             initialValue: startDay,
             decoration: const InputDecoration(labelText: 'Starttag'),

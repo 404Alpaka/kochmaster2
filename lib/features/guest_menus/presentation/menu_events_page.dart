@@ -833,6 +833,7 @@ class _MenuEditorPageState extends State<MenuEditorPage> {
                   onChanged: (v) => name = v.trim(),
                 ),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: diet,
                   isExpanded: true,
                   decoration: const InputDecoration(

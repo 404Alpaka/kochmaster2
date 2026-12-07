@@ -394,6 +394,7 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
             ),
           ),
           DropdownButtonFormField<String>(
+            borderRadius: BorderRadius.circular(18),
             key: ValueKey('account-scope-${activeHouseholdId ?? 'private'}'),
             initialValue: activeHouseholdId ?? 'private',
             isExpanded: true,

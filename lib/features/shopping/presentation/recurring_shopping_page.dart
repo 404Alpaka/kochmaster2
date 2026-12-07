@@ -67,6 +67,7 @@ class _RecurringShoppingPageState extends State<RecurringShoppingPage> {
                       : null,
                 ),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: unit,
                   decoration: const InputDecoration(labelText: 'Einheit'),
                   items: [
@@ -131,7 +132,7 @@ class _RecurringShoppingPageState extends State<RecurringShoppingPage> {
       children: [
         const Text(
           'Was brauchst du jede Woche?',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
         const Text(

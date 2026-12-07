@@ -293,8 +293,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rezepte'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.byTooltip('Rezept importieren'));
-      await tester.tap(find.byTooltip('Rezept importieren'));
+      await tester.tap(find.byTooltip('Rezept hinzufügen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Von einer Webseite importieren'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rezept-Link'));
       await tester.pumpAndSettle();

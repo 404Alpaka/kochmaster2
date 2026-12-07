@@ -84,6 +84,7 @@ Future<MenuCourseTiming?> editMenuTiming(
                     ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<MenuHeatSource>(
+                    borderRadius: BorderRadius.circular(18),
                     initialValue: source,
                     isExpanded: true,
                     decoration: const InputDecoration(

@@ -155,6 +155,7 @@ class _PushSettingsPageState extends State<PushSettingsPage> {
         ),
         if (quiet) ...[
           DropdownButtonFormField<int>(
+            borderRadius: BorderRadius.circular(18),
             key: ValueKey('quiet-start-$start'),
             initialValue: start,
             decoration: const InputDecoration(labelText: 'Ruhe ab'),
@@ -169,6 +170,7 @@ class _PushSettingsPageState extends State<PushSettingsPage> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
+            borderRadius: BorderRadius.circular(18),
             key: ValueKey('quiet-end-$end'),
             initialValue: end,
             decoration: const InputDecoration(labelText: 'Ruhe bis'),

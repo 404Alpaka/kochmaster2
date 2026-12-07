@@ -193,6 +193,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
                   'Es entsteht eine getrennte Haushaltskopie als Entwurf. Der private Anlass und sein Einkauf bleiben erhalten. Bestätige die Kopie später im Haushalt.',
                 ),
                 DropdownButtonFormField<String>(
+                  borderRadius: BorderRadius.circular(18),
                   initialValue: target,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Zielhaushalt'),

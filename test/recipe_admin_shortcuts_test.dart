@@ -93,7 +93,7 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Rezeptaktionen für Reis'));
+    await tester.longPress(find.byTooltip('Rezeptaktionen für Reis'));
     await tester.pumpAndSettle();
   }
 
@@ -113,6 +113,8 @@ void main() {
     tester,
   ) async {
     await open(tester, admin: true);
+    await tester.tap(find.byTooltip('Rezept hinzufügen'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Rezept erstellen'));
     await tester.pumpAndSettle();
     expect(find.text('Neues Rezept'), findsOneWidget);

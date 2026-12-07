@@ -108,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
     final menu = find.byTooltip('Rezeptaktionen für Tomaten-Spinat-Pasta');
     await reveal(tester, menu);
-    await tester.tap(menu);
+    await tester.longPress(menu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rezept ansehen').last);
     await tester.pumpAndSettle();
