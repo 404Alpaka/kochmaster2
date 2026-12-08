@@ -10,47 +10,57 @@ extension _HomeViews on _PlanningPageState {
     color: color ?? Theme.of(context).colorScheme.onSurface,
   );
 
-  Future<bool> editFoodPreferences({bool creatingPlan = false}) async {
+  Future<bool> editFoodPreferences({
+    bool creatingPlan = false,
+    bool preferReweOffers = false,
+  }) async {
     if (cloudOffline) {
       offlineEditMessage();
       return false;
     }
-    final result = await Navigator.of(context).push<FoodPreferences>(
-      MaterialPageRoute(
-        builder: (_) => FoodPreferencesPage(
-          week: week,
-          creatingPlan: creatingPlan,
-          onEditPeople: editPlanningDiners,
-          onEditHouseholdPlanning: editHouseholdMealSettings,
-          initial: FoodPreferences(
-            diet: diet,
-            exclusions: {...exclusions},
-            servings: servings,
-            days: planningDays,
-            selectedDays: !surveyCompleted
-                ? {
-                    for (
-                      var day = dateKey(week) == dateKey(mondayOf(pantryToday))
-                          ? pantryToday.weekday - 1
-                          : 0;
-                      day < 7 &&
-                          day <
-                              (dateKey(week) == dateKey(mondayOf(pantryToday))
-                                      ? pantryToday.weekday - 1
-                                      : 0) +
-                                  3;
-                      day++
-                    )
-                      day,
-                  }
-                : planningDayIndices.toSet(),
-            minutes: maxMinutes,
-            budget: planBudgetInitialized ? planBudget : null,
+    final preferencesRoute = MaterialPageRoute<FoodPreferences>(
+      builder: (_) => FoodPreferencesPage(
+        week: week,
+        creatingPlan: creatingPlan,
+        offersController: offersController,
+        ingredientOptions: planningIngredientOptions,
+        onEditPeople: editPlanningDiners,
+        onEditHouseholdPlanning: editHouseholdMealSettings,
+        initial: FoodPreferences(
+          diet: diet,
+          exclusions: {...exclusions},
+          servings: servings,
+          days: planningDays,
+          selectedDays: !surveyCompleted
+              ? {
+                  for (
+                    var day = dateKey(week) == dateKey(mondayOf(pantryToday))
+                        ? pantryToday.weekday - 1
+                        : 0;
+                    day < 7 &&
+                        day <
+                            (dateKey(week) == dateKey(mondayOf(pantryToday))
+                                    ? pantryToday.weekday - 1
+                                    : 0) +
+                                3;
+                    day++
+                  )
+                    day,
+                }
+              : planningDayIndices.toSet(),
+          minutes: maxMinutes,
+          budget: planBudgetInitialized ? planBudget : null,
+          offerPlanning: planningOfferOptions.copyWith(
+            enabled: preferReweOffers ? true : null,
           ),
         ),
       ),
     );
+    final result = await Navigator.of(context).push(preferencesRoute);
+    // Apply the new proposal after the preferences screen has left the tree.
+    await preferencesRoute.completed;
     if (result == null || !mounted) return false;
+    offersController.updatePlanning(result.offerPlanning);
     update(() {
       diet = result.diet;
       exclusions

@@ -574,6 +574,7 @@ extension _PlanningSurvey on _PlanningPageState {
 
   PlannerProfile get plannerProfile => PlannerProfile(
     resources: planningResources,
+    offers: planningOffers,
     diners: planningDiners,
     householdMode: householdMealSettings.mode,
     diet: diet,
@@ -726,6 +727,12 @@ extension _PlanningSurvey on _PlanningPageState {
       }
     }
     if (!mounted) return;
+    if (planningOfferOptions.enabled) {
+      update(() => loading = true);
+      try { await preparePlanningOffers(); }
+      finally { if (mounted) update(() => loading = false); }
+      if (!mounted || activeHouseholdId != targetScope || dateKey(week) != targetWeek) return;
+    }
     final result = const WeeklyPlanner().generate(
       catalog: recipes,
       days: {

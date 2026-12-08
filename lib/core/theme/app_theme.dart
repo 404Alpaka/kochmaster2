@@ -59,9 +59,10 @@ class AppTheme {
   static const controlRadius = 16.0;
   // Eine Schrift für alles: Überschriften unterscheiden sich über Größe,
   // Gewicht und engeren Zeichenabstand.
-  static const displayFont = 'HankenGrotesk';
-  static const bodyFont = 'HankenGrotesk';
-  static const editorialFont = 'SourceSerif4';
+  static const fontFamily = 'Roboto';
+  static const displayFont = fontFamily;
+  static const bodyFont = fontFamily;
+  static const editorialFont = fontFamily;
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 

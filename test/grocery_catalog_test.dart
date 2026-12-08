@@ -41,6 +41,13 @@ void main() {
     expect(matchingIngredientId('Gurke', ingredients), isNull);
   });
 
+  test('Nur vollständige Katalognamen werden als bekannt akzeptiert', () {
+    expect(isKnownProduct('Tomaten', ingredients: ingredients), isTrue);
+    expect(isKnownProduct('Gurke', ingredients: ingredients), isTrue);
+    expect(isKnownProduct('Tmate', ingredients: ingredients), isFalse);
+    expect(isKnownProduct('unbekanntes Produkt'), isFalse);
+  });
+
   test('Mengen werden in Zahl und Einheit zerlegt', () {
     expect(splitAmountText('500 g'), ('500', 'g'));
     expect(splitAmountText('1,5 kg'), ('1,5', 'kg'));

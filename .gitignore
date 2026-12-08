@@ -50,6 +50,7 @@ app.*.map.json
 /config/*.local.json
 .env
 .env.*
+/supabase/.temp/
 
 
 # Private receipt inspection files

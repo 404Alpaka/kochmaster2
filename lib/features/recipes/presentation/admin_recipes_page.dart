@@ -243,10 +243,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
                           : FilledButton.icon(
                               onPressed: busy ? null : () => edit(entry),
                               icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text(
-                                'Bearbeiten',
-                                style: TextStyle(fontFamily: 'Roboto'),
-                              ),
+                              label: const Text('Bearbeiten'),
                             ),
                     ),
                     if (!entry.deleted) ...[
@@ -302,10 +299,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         icon: const Icon(Icons.add),
-        label: const Text(
-          'Rezept erstellen',
-          style: TextStyle(fontFamily: 'Roboto'),
-        ),
+        label: const Text('Rezept erstellen'),
       ),
       body: Center(
         child: ConstrainedBox(

@@ -200,7 +200,7 @@ extension _MiseViews on _PlanningPageState {
                           ? recipeDiscoveryScrollController
                           : null,
                       key: ValueKey(
-                        'mise-page-$tab-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage-$openRecipeFolder',
+                        'mise-page-$tab-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$shoppingOffersVisible-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage-$openRecipeFolder',
                       ),
                       padding: EdgeInsets.fromLTRB(
                         weekOverviewActive ||

@@ -100,8 +100,11 @@ extension _ShoppingViews on _PlanningPageState {
                       textCapitalization: TextCapitalization.sentences,
                       onChanged: (value) =>
                           setDialogState(() => name = value.trim()),
-                      validator: (_) =>
-                          name.isEmpty ? 'Bitte einen Artikel eingeben.' : null,
+                      validator: (_) => name.isEmpty
+                          ? 'Bitte einen Artikel eingeben.'
+                          : isKnownProduct(name, ingredients: ingredientOptions)
+                          ? null
+                          : 'Wähle einen Artikel aus den Vorschlägen.',
                     ),
                     if (matchingIngredientId(name, ingredientOptions) == null)
                       ProductSuggestionChips(

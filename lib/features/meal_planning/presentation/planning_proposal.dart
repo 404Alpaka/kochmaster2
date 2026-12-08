@@ -307,12 +307,73 @@ extension _PlanningProposal on _PlanningPageState {
     );
   }
 
+  Future<void> adjustProposalPreferences() async {
+    final target = dateKey(week);
+    final scope = activeHouseholdId;
+    if (await editFoodPreferences() &&
+        mounted &&
+        !readOnlyPlanning &&
+        dateKey(week) == target &&
+        activeHouseholdId == scope &&
+        !editingPlan) {
+      await createProposal(allowRepeats: allowPlanRepeats);
+    }
+  }
+
+  Widget incompleteProposalRecovery() {
+    final paused = allowPlanRepeats
+        ? 0
+        : plannerResult?.repeatBlockedRecipes ?? 0;
+    return KeyedSubtree(
+      key: ValueKey(
+        paused > 0 ? 'proposal-repeat-recovery' : 'proposal-empty-recovery',
+      ),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: panel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                paused > 0
+                    ? 'Die 30-Tage-Pause begrenzt deine Auswahl'
+                    : 'Für einige Tage fehlen passende Rezepte',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              gap(8),
+              Text(
+                paused > 0
+                    ? '$paused passende ${paused == 1 ? 'Gericht wurde' : 'Gerichte wurden'} in den letzten oder kommenden 30 Tagen bereits eingeplant oder gekocht. Du kannst Wiederholungen für diesen Entwurf erlauben. Deine Allergien, Ausschlüsse und Kochzeiten gelten weiterhin.'
+                    : 'Mit deinen aktuellen Vorgaben und den bereits verwendeten Gerichten reicht die Auswahl nicht für alle Tage. Prüfe deine Kochzeit und Vorgaben oder wähle für einen freien Tag selbst ein Gericht.',
+                style: muted,
+              ),
+              if (paused > 0) ...[
+                gap(12),
+                FilledButton(
+                  key: const ValueKey('proposal-allow-repeats'),
+                  onPressed: saving || loading
+                      ? null
+                      : () => createProposal(allowRepeats: true),
+                  child: const Text(
+                    '30-Tage-Pause nur für diesen Plan aufheben',
+                  ),
+                ),
+              ],
+              TextButton(
+                key: const ValueKey('proposal-adjust-preferences'),
+                onPressed: saving || loading ? null : adjustProposalPreferences,
+                child: const Text('Kochzeit und Vorgaben ändern'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   List<Widget> proposalView() => [
-    proposalBack('Präferenzen ändern', () async {
-      if (await editFoodPreferences() && mounted && !editingPlan) {
-        createProposal();
-      }
-    }),
+    proposalBack('Präferenzen ändern', adjustProposalPreferences),
     if (editingPlan)
       proposalBack(
         'Bearbeiten abbrechen',
@@ -323,6 +384,7 @@ extension _PlanningProposal on _PlanningPageState {
       ),
     gap(8),
     title(editingPlan ? 'Deinen Plan bearbeiten' : 'Dein Wochenvorschlag'),
+    if (!editingPlan && planningOfferOptions.enabled) rewePlanningSummary(),
     gap(6),
     Text(
       '${displayDate(week)} – ${displayDate(week.add(const Duration(days: 6)))} · ${draft!.length} Abendessen',
@@ -338,15 +400,12 @@ extension _PlanningProposal on _PlanningPageState {
     ),
     gap(14),
     if (!editingPlan && draft!.length < planningDayIndices.length) ...[
-      Text(
-        'Für ${planningDayIndices.length - draft!.length} ${planningDayIndices.length - draft!.length == 1 ? 'Tag fehlt' : 'Tage fehlen'} noch ein passender Vorschlag.',
-        style: muted,
-      ),
+      incompleteProposalRecovery(),
       gap(12),
     ],
     for (final day
         in editingPlan ? List.generate(7, (i) => i) : planningDayIndices) ...[
-      proposalDay(day),
+      KeyedSubtree(key: ValueKey('proposal-day-$day'), child: proposalDay(day)),
       gap(12),
     ],
     if (!editingPlan && draft!.length < planningDayIndices.length) ...[
@@ -404,16 +463,6 @@ extension _PlanningProposal on _PlanningPageState {
           'Mit „Beibehalten“ bleibt ein Gericht bei einer neuen Kombination erhalten.',
           style: muted,
         ),
-        if (!editingPlan && draft!.length < planningDayIndices.length) ...[
-          TextButton(
-            onPressed: () => createProposal(allowRepeats: true),
-            child: const Text('30-Tage-Pause nur für diesen Plan aufheben'),
-          ),
-          TextButton(
-            onPressed: () => editFoodPreferences(),
-            child: const Text('Kochzeit und Vorgaben ändern'),
-          ),
-        ],
       ],
     ),
   ];
@@ -518,7 +567,9 @@ extension _PlanningProposal on _PlanningPageState {
               if (v.note.isNotEmpty) Text(v.note, style: muted),
             ],
           gap(12),
+          if (meal != null) rewePlanningReason(day, meal),
           OutlinedButton.icon(
+            key: ValueKey('proposal-choose-$day'),
             onPressed: saving ? null : () => swapProposal(day),
             icon: const Icon(Icons.swap_horiz, size: 18),
             label: Text(meal == null ? 'Gericht wählen' : 'Tauschen'),
@@ -627,9 +678,12 @@ extension _PlanningProposal on _PlanningPageState {
         ),
       );
 
-  List<Recipe> get replacementRecipes {
+  List<Recipe> get replacementRecipes =>
+      replacementRecipesFor(allowRepeats: allowPlanRepeats);
+
+  List<Recipe> replacementRecipesFor({required bool allowRepeats}) {
     if (draft == null) return [];
-    final used = draft!.values.map((m) => m.recipe.id).toSet();
+    final used = draft!.values.expand((m) => m.recipe.originIds).toSet();
     final pool = <String, Recipe>{
       for (final r in recipes) r.id: r,
       // Keep demo recipes available for the demo flow without adding them to the live catalogue.
@@ -659,18 +713,18 @@ extension _PlanningProposal on _PlanningPageState {
                       day,
                       profile,
                       history,
-                      allowRepeats: allowPlanRepeats,
+                      allowRepeats: allowRepeats,
                     ),
                   ))
             .where(
               (r) =>
-                  !used.contains(r.id) &&
+                  r.originIds.intersection(used).isEmpty &&
                   const WeeklyPlanner().eligible(
                     r,
                     day,
                     profile,
                     history,
-                    allowRepeats: allowPlanRepeats,
+                    allowRepeats: allowRepeats,
                   ),
             )
             .toList();
@@ -719,6 +773,9 @@ extension _PlanningProposal on _PlanningPageState {
     final day = swappingDay!;
     final current = draft![day];
     final alternatives = replacementRecipes;
+    final paused = alternatives.isEmpty && !allowPlanRepeats
+        ? replacementRecipesFor(allowRepeats: true)
+        : <Recipe>[];
     return [
       proposalBack(
         'Zurück zum Wochenvorschlag',
@@ -782,12 +839,55 @@ extension _PlanningProposal on _PlanningPageState {
       ),
       gap(18),
       section('Passende Alternativen'),
-      if (alternatives.isEmpty)
+      if (alternatives.isEmpty) ...[
         surveyCard(
-          'Gerade keine weitere Alternative',
-          'Im Katalog sind keine weiteren Gerichte verfügbar, die deine Vorgaben erfüllen und noch nicht im Plan stehen. Du kannst zurückgehen und den Tag freilassen.',
+          paused.isNotEmpty
+              ? 'Passende Gerichte sind in der 30-Tage-Pause'
+              : 'Gerade keine weitere Alternative',
+          paused.isNotEmpty
+              ? 'Die passenden Gerichte wurden vor Kurzem oder in einer anderen Woche eingeplant. Erlaube Wiederholungen für diesen Entwurf, um sie auszuwählen. Deine Allergien, Ausschlüsse und Kochzeiten gelten weiterhin.'
+              : 'Im Katalog sind keine weiteren Gerichte verfügbar, die deine Vorgaben erfüllen und noch nicht im Plan stehen. Prüfe deine Kochzeit und Vorgaben oder lass den Tag frei.',
           color: AppColors.cream,
         ),
+        if (paused.isNotEmpty) ...[
+          gap(12),
+          FilledButton(
+            key: const ValueKey('replacement-allow-repeats'),
+            onPressed: saving || loading
+                ? null
+                : () => update(() {
+                    allowPlanRepeats = true;
+                    selectedReplacement = paused.first;
+                  }),
+            child: const Text('30-Tage-Pause nur für diesen Plan aufheben'),
+          ),
+        ],
+        TextButton(
+          key: const ValueKey('replacement-adjust-preferences'),
+          onPressed: saving || loading
+              ? null
+              : () async {
+                  final target = dateKey(week);
+                  final scope = activeHouseholdId;
+                  if (!await editFoodPreferences() ||
+                      !mounted ||
+                      readOnlyPlanning ||
+                      dateKey(week) != target ||
+                      activeHouseholdId != scope ||
+                      draft == null ||
+                      swappingDay != day) {
+                    return;
+                  }
+                  final updated = replacementRecipes;
+                  update(
+                    () => selectedReplacement = updated.isEmpty
+                        ? null
+                        : updated.first,
+                  );
+                },
+          child: const Text('Kochzeit und Vorgaben ändern'),
+        ),
+      ],
       for (final recipe in alternatives) ...[
         surveyChoice(
           recipe.name,

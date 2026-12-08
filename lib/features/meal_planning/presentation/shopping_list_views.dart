@@ -4,6 +4,7 @@ extension _ShoppingListViews on _PlanningPageState {
   bool get realShoppingActive =>
       tab == 3 &&
       !shoppingExample &&
+      !shoppingOffersVisible &&
       shoppingPage != 2 &&
       cookingSession.page == 0 &&
       !readOnlyShared;
@@ -106,73 +107,82 @@ extension _ShoppingListViews on _PlanningPageState {
         ),
       ),
     );
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: CheckboxListTile(
-            key: ValueKey(
-              'shopping-${entry.item.ingredientId}-${entry.item.unit}',
-            ),
-            contentPadding: const EdgeInsets.only(left: 2),
-            controlAffinity: ListTileControlAffinity.leading,
-            title: LayoutBuilder(
-              builder: (context, constraints) {
-                final name = Text(
-                  entry.item.name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    decoration: done ? TextDecoration.lineThrough : null,
-                    color: done ? colors.onSurfaceVariant : colors.onSurface,
-                  ),
-                );
-                if (constraints.maxWidth >= 220 &&
-                    MediaQuery.textScalerOf(context).scale(14) <= 18) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(child: name),
-                      const SizedBox(width: 8),
-                      quantity(),
-                    ],
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [name, const SizedBox(height: 5), quantity()],
-                );
-              },
-            ),
-            subtitle: notes.isEmpty
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      notes.join('\n'),
-                      style: muted.copyWith(fontSize: 12, height: 1.4),
-                    ),
-                  ),
-            value: done,
-            onChanged: saving || loading || loadError != null || readOnlyShared
-                ? null
-                : (value) {
-                    final next = Set<(String, String)>.from(checked);
-                    final key = (entry.item.ingredientId, entry.item.unit);
-                    if (value == true) {
-                      next.add(key);
-                    } else {
-                      next.remove(key);
+        Row(
+          children: [
+            Expanded(
+              child: CheckboxListTile(
+                key: ValueKey(
+                  'shopping-${entry.item.ingredientId}-${entry.item.unit}',
+                ),
+                contentPadding: const EdgeInsets.only(left: 2),
+                controlAffinity: ListTileControlAffinity.leading,
+                title: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final name = Text(
+                      entry.item.name,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        decoration: done ? TextDecoration.lineThrough : null,
+                        color: done
+                            ? colors.onSurfaceVariant
+                            : colors.onSurface,
+                      ),
+                    );
+                    if (constraints.maxWidth >= 220 &&
+                        MediaQuery.textScalerOf(context).scale(14) <= 18) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: name),
+                          const SizedBox(width: 8),
+                          quantity(),
+                        ],
+                      );
                     }
-                    persist(Map<int, PlannedMeal>.from(plan), next);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [name, const SizedBox(height: 5), quantity()],
+                    );
                   },
-          ),
+                ),
+                subtitle: notes.isEmpty
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          notes.join('\n'),
+                          style: muted.copyWith(fontSize: 12, height: 1.4),
+                        ),
+                      ),
+                value: done,
+                onChanged:
+                    saving || loading || loadError != null || readOnlyShared
+                    ? null
+                    : (value) {
+                        final next = Set<(String, String)>.from(checked);
+                        final key = (entry.item.ingredientId, entry.item.unit);
+                        if (value == true) {
+                          next.add(key);
+                        } else {
+                          next.remove(key);
+                        }
+                        persist(Map<int, PlannedMeal>.from(plan), next);
+                      },
+              ),
+            ),
+            IconButton(
+              tooltip: 'Packungsgröße für ${entry.item.name}',
+              onPressed: readOnlyPlanning || cloudOffline
+                  ? null
+                  : () => editShoppingPackage(entry),
+              icon: const Icon(Icons.more_horiz, size: 21),
+            ),
+          ],
         ),
-        IconButton(
-          tooltip: 'Packungsgröße für ${entry.item.name}',
-          onPressed: readOnlyPlanning || cloudOffline
-              ? null
-              : () => editShoppingPackage(entry),
-          icon: const Icon(Icons.more_horiz, size: 21),
-        ),
+        if (!done && entry.quantity > 0) shoppingOfferSuggestion(entry),
       ],
     );
   }
@@ -215,6 +225,42 @@ extension _ShoppingListViews on _PlanningPageState {
   );
 
   List<Widget> shoppingListView() {
+    if (shoppingOffersVisible) {
+      return [
+        title('Dein Einkauf'),
+        gap(8),
+        shoppingWeekPicker(),
+        gap(16),
+        shoppingOffersControls(),
+        gap(16),
+        shoppingOfferPlanningAction(),
+        OfferBrowser(
+          controller: offersController,
+          items: currentShoppingPurchases
+              .where(
+                (entry) =>
+                    entry.quantity > 0 &&
+                    !checked.contains((
+                      entry.item.ingredientId,
+                      entry.item.unit,
+                    )),
+              )
+              .map(
+                (entry) => IngredientAmount(
+                  entry.item.ingredientId,
+                  entry.item.name,
+                  entry.quantity,
+                  entry.item.unit,
+                ),
+              )
+              .toList(),
+          readOnly: readOnlyPlanning || cloudOffline,
+          onChoose: (item, offer) async {
+            await chooseOfferForIngredient(item, offer);
+          },
+        ),
+      ];
+    }
     final entries = currentShoppingPurchases;
     bool done(ShoppingPurchase entry) =>
         checked.contains((entry.item.ingredientId, entry.item.unit));
@@ -250,6 +296,9 @@ extension _ShoppingListViews on _PlanningPageState {
       gap(8),
       shoppingWeekPicker(),
       gap(16),
+      shoppingOffersControls(),
+      gap(12),
+      if (entries.isNotEmpty) shoppingOfferPriceSummary(entries),
       if (receiptExpensesForWeek.isNotEmpty) ...[
         budgetCard(compact: true),
         gap(12),

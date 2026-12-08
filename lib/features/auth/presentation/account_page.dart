@@ -185,6 +185,7 @@ class _AccountPageState extends State<AccountPage> {
                   ),
                   validator: validateEmail,
                 ),
+                const SizedBox(height: 16),
                 TextFormField(
                   controller: password,
                   enabled: !busy,

@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../recipes/domain/recipe.dart';
+import '../domain/planning_offers.dart';
+import '../../offers/presentation/market_offers_controller.dart';
+import '../../offers/presentation/offer_planning_controls.dart';
 
 class FoodPreferences {
   const FoodPreferences({
@@ -11,12 +14,14 @@ class FoodPreferences {
     required this.minutes,
     required this.budget,
     this.selectedDays,
+    this.offerPlanning = const OfferPlanningOptions(),
   });
   final String diet;
   final Set<String> exclusions;
   final int servings, days, minutes;
   final double? budget;
   final Set<int>? selectedDays;
+  final OfferPlanningOptions offerPlanning;
 }
 
 class FoodPreferencesPage extends StatefulWidget {
@@ -27,11 +32,15 @@ class FoodPreferencesPage extends StatefulWidget {
     this.creatingPlan = false,
     this.onEditPeople,
     this.onEditHouseholdPlanning,
+    this.offersController,
+    this.ingredientOptions = const {},
   });
   final FoodPreferences initial;
   final DateTime? week;
   final bool creatingPlan;
   final VoidCallback? onEditPeople, onEditHouseholdPlanning;
+  final MarketOffersController? offersController;
+  final Map<String, String> ingredientOptions;
   @override
   State<FoodPreferencesPage> createState() => _FoodPreferencesPageState();
 }
@@ -46,6 +55,7 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
   bool showPastDays = false;
   late int minutes = widget.initial.minutes;
   late bool limitBudget = widget.initial.budget != null;
+  late OfferPlanningOptions offerPlanning = widget.initial.offerPlanning;
   late final budget = TextEditingController(
     text: (widget.initial.budget ?? 75).toStringAsFixed(2).replaceAll('.', ','),
   );
@@ -99,6 +109,7 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                 servings: servings,
                 days: days,
                 selectedDays: widget.week == null ? null : {...selectedDays},
+                offerPlanning: offerPlanning,
                 minutes: minutes,
                 budget: limitBudget
                     ? double.parse(budget.text.trim().replaceAll(',', '.'))
@@ -127,12 +138,25 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                 'Deine Angaben gelten für neue Vorschläge. Du kannst sie später ändern.',
               ),
               const SizedBox(height: 16),
-              if(widget.onEditPeople!=null) OutlinedButton.icon(
-                onPressed:widget.onEditPeople,icon:const Icon(Icons.people_outline),
-                label:const Text('Personen & Essensprofile')),
-              if(widget.onEditHouseholdPlanning!=null) TextButton(
-                onPressed:widget.onEditHouseholdPlanning,
-                child:const Text('Rücksichtnahme & Mitessende pro Tag')),
+              if (widget.offersController != null)
+                OfferPlanningControls(
+                  controller: widget.offersController!,
+                  options: offerPlanning,
+                  ingredients: widget.ingredientOptions,
+                  week: widget.week ?? DateTime.now(),
+                  onChanged: (value) => setState(() => offerPlanning = value),
+                ),
+              if (widget.onEditPeople != null)
+                OutlinedButton.icon(
+                  onPressed: widget.onEditPeople,
+                  icon: const Icon(Icons.people_outline),
+                  label: const Text('Personen & Essensprofile'),
+                ),
+              if (widget.onEditHouseholdPlanning != null)
+                TextButton(
+                  onPressed: widget.onEditHouseholdPlanning,
+                  child: const Text('Rücksichtnahme & Mitessende pro Tag'),
+                ),
               section(
                 'Für wie viele?',
                 'Die Zutaten passen sich an deine Portionen an.',

@@ -164,6 +164,15 @@ String? matchingIngredientId(String name, Map<String, String> ingredients) {
   return matches.length == 1 ? matches.single : null;
 }
 
+/// Prüft, ob ein Name genau einem Lebensmittel aus Rezeptkatalog oder
+/// Lebensmitteldatenbank entspricht. Freitext und Tippfehler werden abgewiesen.
+bool isKnownProduct(String name, {Map<String, String> ingredients = const {}}) {
+  final key = _fold(name);
+  if (key.isEmpty) return false;
+  if (matchingIngredientId(name, ingredients) != null) return true;
+  return commonGroceries.keys.any((entry) => _fold(entry) == key);
+}
+
 /// Vorschläge für ein eingetipptes Produkt.
 ///
 /// [ingredients] sind die Rezeptzutaten (ID → Name), [ingredientUnits]
@@ -231,9 +240,7 @@ List<ProductSuggestion> suggestProducts(
 /// Zerlegt eine Mengenangabe wie „500 g“, „1,5 kg“ oder „2 Dosen“ in Zahl
 /// und Einheit. Fehlt die Einheit, ist sie leer.
 (String, String)? splitAmountText(String text) {
-  final match = RegExp(
-    r'^\s*(\d+(?:[.,]\d+)?)\s*(.*?)\s*$',
-  ).firstMatch(text);
+  final match = RegExp(r'^\s*(\d+(?:[.,]\d+)?)\s*(.*?)\s*$').firstMatch(text);
   if (match == null) return null;
   final unit = match.group(2)!;
   return (match.group(1)!, unit.isEmpty ? '' : quantityUnit(unit));

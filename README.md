@@ -1,5 +1,10 @@
 # Zutio.
 
+Der [REWE-Produktkatalog](docs/rewe-catalog.md) ergänzt eine freie Filialauswahl,
+begrenzte Hintergrundimporte, getrennte Normal- und Angebotspreise mit Verlauf,
+bestätigte Zutatenzuordnungen und eine Planung anhand gemeinsamer Packungskosten.
+Serveraktivierung und Grenzen der Datenquellen sind dort beschrieben.
+
 Der App-Name wird für die Flutter-Oberfläche zentral in
 `lib/core/config/app_config.dart` festgelegt. Die Plattform-Anzeigenamen stehen
 zusätzlich in den jeweiligen Manifesten. Paket-, Anmelde- und Speicherkennungen
@@ -16,6 +21,12 @@ Wochenplan. Neue Nutzer wählen Personen und einzelne Abendessen ab heute;
 Kochzeit und Budget sind optional. Gastpläne, Entwürfe und Einkaufsstatus bleiben
 auf dem Gerät gespeichert. Nach der Anmeldung kann ein lokaler Plan zuerst als
 Entwurf geprüft werden, bevor er einen gespeicherten Kontoplan ersetzt.
+
+Fehlen im Wochenvorschlag Gerichte wegen der 30-Tage-Pause, lässt sich die Pause
+direkt im Vorschlag oder in der manuellen Auswahl für diesen Entwurf aufheben.
+Feste Ausschlüsse und Kochzeiten gelten weiterhin. Geänderte Präferenzen werden
+direkt auf einen neuen Vorschlag angewendet; fehlende künftige Marktangebote
+verhindern keine normale Rezeptplanung.
 
 Die untere Navigation enthält Start, Rezepte, Plan, Vorrat und Einkauf. In den
 Rezeptdetails stehen Portionen, Zutaten und Zubereitung im Vordergrund. Die
@@ -108,3 +119,11 @@ lokal; gemeinsame Menüs benötigen die neue Datenbankmigration. Umfang und Prü
 Menüs enthalten einen Kochzeitplan mit ausdrücklich bestätigten Vorbereitungs-,
 Gar- und Ruhezeiten, Küchenüberschneidungen und mehreren lokal gespeicherten
 Timern. Fehlende Zeiten werden angezeigt; Startzeiten werden nicht geschätzt.
+
+REWE- und EDEKA-Angebote: Marktauswahl, Angebotsübersicht und Produktauswahl mit
+ganzen Packungskosten im Einkauf. Die Livequellen benötigen serverseitige
+Anbieterzugänge. Einrichtung und Grenzen: [Marktangebote](docs/market-offers.md).
+Bei der Planerstellung kann die Option „Nach REWE-Angeboten planen“ passende
+Gerichte für eine gewählte Filiale und einen Einkaufstag bevorzugen. Der
+Vorschlag zeigt gemeinsame Packungen und bekannte Teilkosten; fehlende Preise
+bleiben offen.

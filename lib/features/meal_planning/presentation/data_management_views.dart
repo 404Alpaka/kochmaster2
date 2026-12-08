@@ -149,6 +149,8 @@ extension _DataManagementViews on _PlanningPageState {
       preferencesKey,
       'mise-pending-household-invite',
     ]);
+    await LocalStore.instance.write(marketOffersStorageKey, null);
+    _marketOffers?.clearLocal();
     draftStorageReady = false;
     await LocalStore.instance.removePrefix(
       'mise-draft:${Uri.encodeComponent(widget.client?.rest.url ?? (widget.isDemo ? 'demo' : 'local'))}:${widget.user?.id ?? 'guest'}:',
@@ -239,6 +241,7 @@ extension _DataManagementViews on _PlanningPageState {
             };
       if (!mounted) return;
       data['local_cooking_assistant'] = cookingAssistantExport();
+      data['local_market_offers'] = offersController.exportData();
       data['local_menu_drafts'] = menuDraftExport();
       data['local_menu_cooking'] = menuCookingExport();
       data['local_menu_leftover_drafts'] = {

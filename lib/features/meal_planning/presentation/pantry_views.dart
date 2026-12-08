@@ -328,7 +328,9 @@ extension _PantryViews on _PlanningPageState {
                       textCapitalization: TextCapitalization.sentences,
                       validator: (v) => v == null || v.trim().isEmpty
                           ? 'Bitte ein Lebensmittel eingeben.'
-                          : null,
+                          : isKnownProduct(v, ingredients: ingredientOptions)
+                          ? null
+                          : 'Wähle ein Lebensmittel aus den Vorschlägen.',
                       onChanged: (v) => setDialogState(() {
                         name = v;
                         ingredientId = matchingIngredientId(
@@ -438,8 +440,7 @@ extension _PantryViews on _PlanningPageState {
                       ? const Icon(Icons.chevron_right, size: 20)
                       : IconButton(
                           tooltip: 'Datum entfernen',
-                          onPressed: () =>
-                              setDialogState(() => expires = null),
+                          onPressed: () => setDialogState(() => expires = null),
                           icon: const Icon(Icons.close, size: 18),
                         ),
                   onTap: () async {

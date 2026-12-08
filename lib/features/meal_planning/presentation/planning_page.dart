@@ -40,6 +40,7 @@ import '../domain/receipt_parser.dart';
 import '../domain/meal_plan.dart';
 import '../domain/weekly_planner.dart';
 import '../domain/planning_resources.dart';
+import '../domain/planning_offers.dart';
 import '../../shopping/domain/shopping_pantry.dart';
 import '../domain/cooking_timer.dart';
 import '../domain/cooking_progress.dart';
@@ -78,6 +79,12 @@ import 'recipe_speed_dial.dart';
 import 'top_toast.dart';
 import '../../shopping/domain/shopping_categories.dart';
 import '../../shopping/domain/everyday_shopping.dart';
+import '../../offers/data/market_offers_repository.dart';
+import '../../offers/domain/market_offer.dart';
+import '../../offers/domain/rewe_catalog.dart';
+import '../../offers/presentation/rewe_catalog_page.dart';
+import '../../offers/presentation/market_offers_controller.dart';
+import '../../offers/presentation/market_offers_widgets.dart';
 import '../../shopping/presentation/recurring_shopping_page.dart';
 import '../../shopping/presentation/purchase_review_page.dart';
 import '../domain/pantry_recipe_matcher.dart';
@@ -109,6 +116,8 @@ part 'planning_budget_demo.dart';
 part 'planning_proposal.dart';
 part 'shopping_views.dart';
 part 'shopping_list_views.dart';
+part 'shopping_offer_views.dart';
+part 'planning_offer_views.dart';
 part 'pantry_views.dart';
 part 'pantry_overview_views.dart';
 part 'receipt_import_views.dart';
@@ -143,6 +152,7 @@ class PlanningPage extends StatefulWidget {
     this.recipeLinkImporter,
     this.menuRepository,
     this.liveSource,
+    this.offersRepository,
     this.dataExporter = const AccountDataExporter(),
   });
   final SupabaseClient? client;
@@ -152,6 +162,7 @@ class PlanningPage extends StatefulWidget {
   final RecipeLinkImporter? recipeLinkImporter;
   final HouseholdMenuRepository? menuRepository;
   final HouseholdLiveSource? liveSource;
+  final MarketOffersRepository? offersRepository;
   final AccountDataExporter dataExporter;
   final List<Recipe> recipes;
   final bool isDemo;
@@ -215,6 +226,12 @@ class _PlanningPageState extends State<PlanningPage>
   int shoppingPage = 0;
   int selectedMarket = 0;
   bool shoppingExample = false;
+  bool shoppingOffersVisible = false;
+  MarketOffersController? _marketOffers;
+  void offersChanged() {
+    if (mounted) setState(() {});
+  }
+
   bool basketDelivery = false;
   final demoShoppingChecked = <String>{};
   bool showAllDemoProducts = false;
@@ -780,6 +797,8 @@ class _PlanningPageState extends State<PlanningPage>
 
   @override
   void dispose() {
+    _marketOffers?.dispose();
+    if (widget.offersRepository == null) _marketOffers?.repository.dispose();
     WidgetsBinding.instance.removeObserver(this);
     liveRefreshTimer?.cancel();
     unawaited(liveSource?.dispose());
