@@ -1,5 +1,9 @@
 # Rezeptparameter und Funktionsabdeckung
 
+Aktuelle Ergänzung vom 11.12.2026: Die [Einzelprüfung von 20 schnellen
+Abendessen](quick-recipe-restriction-review.md) bestätigt nur belegte Angaben.
+Unklare Fertigprodukte und unvollständige Allergenprofile bleiben ungeprüft.
+
 Die anschließende [Rezeptpflege](recipe-enrichment.md) ergänzt die hier
 festgestellten Lücken und bindet die bereits vorhandenen Nährwertspalten in die
 App ein. Die folgenden Live-Zahlen dokumentieren den Ausgangsstand vor der Pflege.
