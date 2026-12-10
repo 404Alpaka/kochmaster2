@@ -104,7 +104,7 @@ void main() {
       ).toJson();
       final before = jsonEncode(store.rows);
       await openUpcoming(tester, store);
-      expect(find.textContaining('0 Abendessen'), findsOneWidget);
+      expect(find.text('0 von 2 Abenden geplant'), findsOneWidget);
       await reveal(
         tester,
         find.byKey(const ValueKey('proposal-repeat-recovery')),
@@ -119,8 +119,8 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('proposal-allow-repeats')));
       await tester.pumpAndSettle();
-      await reveal(tester, find.textContaining('2 Abendessen'));
-      expect(find.textContaining('2 Abendessen'), findsOneWidget);
+      await reveal(tester, find.text('2 von 2 Abenden geplant'));
+      expect(find.text('2 von 2 Abenden geplant'), findsOneWidget);
       expect(
         jsonEncode(store.rows),
         before,
@@ -176,8 +176,13 @@ void main() {
       await openUpcoming(tester, store);
       final choose = find.byKey(const ValueKey('proposal-choose-0'));
       await reveal(tester, choose);
+      expect(
+        find.descendant(of: choose, matching: find.text('Gericht hinzufügen')),
+        findsOneWidget,
+      );
       await tester.tap(choose);
       await tester.pumpAndSettle();
+      expect(find.text('Austauschgrund'), findsNothing);
       await reveal(
         tester,
         find.byKey(const ValueKey('replacement-allow-repeats')),
@@ -194,18 +199,19 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, find.textContaining('Schnelles Gemüse 0'));
       expect(find.textContaining('Schnelles Gemüse 0'), findsOneWidget);
-      await tester.tap(find.text('Dieses Gericht übernehmen'));
+      await tester.tap(find.text('Gericht hinzufügen'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.textContaining('1 Abendessen'));
-      expect(find.textContaining('1 Abendessen'), findsOneWidget);
+      await reveal(tester, find.text('1 von 2 Abenden geplant'));
+      expect(find.text('1 von 2 Abenden geplant'), findsOneWidget);
       await tester.tap(find.text('Wochenplan übernehmen'));
       await tester.pumpAndSettle();
       expect(
         WeeklyPlan.fromJson(
           store.rows[dateKey(comingWeek)]!,
           catalogue,
-        ).meals.length,
-        1,
+        ).meals.keys,
+        unorderedEquals([0]),
+        reason: 'Adding a recipe must fill only the selected day',
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
@@ -247,8 +253,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Präferenzen übernehmen'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.textContaining('2 Abendessen'));
-      expect(find.textContaining('2 Abendessen'), findsOneWidget);
+      await reveal(tester, find.text('2 von 2 Abenden geplant'));
+      expect(find.text('2 von 2 Abenden geplant'), findsOneWidget);
       expect(store.saveCalls, 0);
       await tester.tap(find.text('Wochenplan übernehmen'));
       await tester.pumpAndSettle();
@@ -277,8 +283,8 @@ void main() {
         find.text('REWE-Angebote noch nicht berücksichtigt'),
         findsOneWidget,
       );
-      await reveal(tester, find.textContaining('2 Abendessen'));
-      expect(find.textContaining('2 Abendessen'), findsOneWidget);
+      await reveal(tester, find.text('2 von 2 Abenden geplant'));
+      expect(find.text('2 von 2 Abenden geplant'), findsOneWidget);
       final choose = find.byKey(const ValueKey('proposal-choose-0'));
       await reveal(tester, choose);
       await tester.tap(choose);

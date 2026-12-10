@@ -22,7 +22,7 @@ extension _ShoppingOfferViews on _PlanningPageState {
     return _marketOffers!;
   }
 
-  Widget shoppingOffersControls() => Column(
+  Widget shoppingOffersControls({bool showListTab = true}) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Align(
@@ -65,12 +65,13 @@ extension _ShoppingOfferViews on _PlanningPageState {
         spacing: 8,
         runSpacing: 4,
         children: [
-          ChoiceChip(
-            key: const ValueKey('shopping-list-tab'),
-            label: const Text('Einkaufsliste'),
-            selected: !shoppingOffersVisible,
-            onSelected: (_) => update(() => shoppingOffersVisible = false),
-          ),
+          if (showListTab)
+            ChoiceChip(
+              key: const ValueKey('shopping-list-tab'),
+              label: const Text('Einkaufsliste'),
+              selected: !shoppingOffersVisible,
+              onSelected: (_) => update(() => shoppingOffersVisible = false),
+            ),
           ChoiceChip(
             key: const ValueKey('shopping-offers-tab'),
             label: const Text('Angebote'),

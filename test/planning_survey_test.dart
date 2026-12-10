@@ -41,10 +41,32 @@ void main() {
         await tap(find.text('Plan'));
         await tap(find.byKey(const ValueKey('week-primary-action')));
         expect(find.byType(FoodPreferencesPage), findsOneWidget);
+        final preferences = find.byType(FoodPreferencesPage);
+        expect(find.text('Für wie viele?'), findsOneWidget);
+        expect(find.text('An welchen Tagen?'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: preferences,
+            matching: find.text('Personen & Essensprofile'),
+          ),
+          findsNothing,
+        );
+        final day = DateTime.now().weekday - 1;
+        final dayChip = tester.widget<FilterChip>(
+          find.byKey(ValueKey('planning-day-$day')),
+        );
+        expect(dayChip.selected, isTrue);
+        final bg = dayChip.selectedColor!.computeLuminance();
+        final fg = dayChip.labelStyle!.color!.computeLuminance();
+        final contrast = bg < fg
+            ? (fg + .05) / (bg + .05)
+            : (bg + .05) / (fg + .05);
+        expect(contrast, greaterThanOrEqualTo(4.5));
+        await tap(find.byKey(const ValueKey('first-plan-options')));
         await tap(find.widgetWithText(ChoiceChip, 'Vegetarisch'));
         await tap(find.widgetWithText(FilterChip, 'Erdnüsse'));
         await tap(find.text('Vorschlag ansehen'));
-        expect(find.textContaining('0 Abendessen'), findsOneWidget);
+        expect(find.textContaining('0 von '), findsOneWidget);
         expect(store.saveCalls, 0);
         await tap(find.text('Präferenzen ändern'), delta: -150);
         await tap(find.widgetWithText(ChoiceChip, 'Alles'));

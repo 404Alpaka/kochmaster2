@@ -61,7 +61,27 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Einkauf').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('shopping-choose-markets')));
+      final disclosure = find.byKey(
+        const PageStorageKey('shopping-market-options'),
+      );
+      final markets = find.byKey(const ValueKey('shopping-choose-markets'));
+      final catalog = find.byKey(const ValueKey('shopping-open-rewe-catalog'));
+      final offerTab = find.byKey(const ValueKey('shopping-offers-tab'));
+      final ingredients = find.byKey(const ValueKey('shopping-tomato-g'));
+      if (ingredients.hitTestable().evaluate().isEmpty) {
+        await tester.drag(find.byType(ListView).first, const Offset(0, -180));
+        await tester.pumpAndSettle();
+      }
+      expect(ingredients.hitTestable(), findsOneWidget);
+      await reveal(tester, disclosure);
+      expect(markets, findsNothing);
+      expect(catalog, findsNothing);
+      expect(offerTab, findsNothing);
+      await tester.tap(disclosure);
+      await tester.pumpAndSettle();
+      await reveal(tester, markets);
+      expect(catalog, findsOneWidget);
+      await tester.tap(markets);
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('offer-market-query')),
@@ -160,7 +180,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Einkauf').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('shopping-offers-tab')));
+    final disclosure = find.byKey(
+      const PageStorageKey('shopping-market-options'),
+    );
+    final offerTab = find.byKey(const ValueKey('shopping-offers-tab'));
+    await reveal(tester, disclosure);
+    await tester.tap(disclosure);
+    await tester.pumpAndSettle();
+    await reveal(tester, offerTab);
+    await tester.tap(offerTab);
     await tester.pumpAndSettle();
     expect(find.text('Deine Wochenangebote'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('shopping-choose-markets')));

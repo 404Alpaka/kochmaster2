@@ -1,6 +1,6 @@
 # REWE-Katalog und Preisplanung
 
-Kunden wählen unter **Einkauf → REWE-Produktkatalog & Normalpreise** ihre Filiale
+Kunden wählen unter **Einkauf → Märkte, Preise & Angebote → REWE-Produktkatalog & Normalpreise** ihre Filiale
 per PLZ oder Ort und anschließend Abhol- oder Lieferservice. Die Filiale ist
 nicht fest im Code hinterlegt. Vorhandene Kataloge werden geteilt und sind auch
 für Gäste lesbar. Ein angemeldeter Kunde kann für seine Filiale einen Import

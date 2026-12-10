@@ -296,13 +296,6 @@ extension _ShoppingListViews on _PlanningPageState {
       gap(8),
       shoppingWeekPicker(),
       gap(16),
-      shoppingOffersControls(),
-      gap(12),
-      if (entries.isNotEmpty) shoppingOfferPriceSummary(entries),
-      if (receiptExpensesForWeek.isNotEmpty) ...[
-        budgetCard(compact: true),
-        gap(12),
-      ],
       if (saveError != null ||
           liveSyncError != null ||
           loading ||
@@ -406,6 +399,15 @@ extension _ShoppingListViews on _PlanningPageState {
             ],
           ),
         ),
+        gap(16),
+        for (final category in shoppingCategoryLabels)
+          if (open.any((entry) => shoppingEntryCategory(entry) == category))
+            shoppingCategoryCard(
+              category,
+              open
+                  .where((entry) => shoppingEntryCategory(entry) == category)
+                  .toList(),
+            ),
         gap(12),
         Card(
           margin: EdgeInsets.zero,
@@ -429,15 +431,7 @@ extension _ShoppingListViews on _PlanningPageState {
               style: muted,
             ),
           ),
-        gap(16),
-        for (final category in shoppingCategoryLabels)
-          if (open.any((entry) => shoppingEntryCategory(entry) == category))
-            shoppingCategoryCard(
-              category,
-              open
-                  .where((entry) => shoppingEntryCategory(entry) == category)
-                  .toList(),
-            ),
+        gap(12),
         if (covered.isNotEmpty)
           Card(
             margin: const EdgeInsets.only(bottom: 12),
@@ -469,6 +463,25 @@ extension _ShoppingListViews on _PlanningPageState {
               ],
             ),
           ),
+      ],
+      gap(12),
+      Card(
+        margin: EdgeInsets.zero,
+        child: ExpansionTile(
+          key: const PageStorageKey('shopping-market-options'),
+          leading: Icon(Icons.storefront_outlined, color: colors.primary),
+          title: const Text('Märkte, Preise & Angebote'),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            shoppingOffersControls(showListTab: false),
+            if (entries.isNotEmpty) shoppingOfferPriceSummary(entries),
+          ],
+        ),
+      ),
+      if (receiptExpensesForWeek.isNotEmpty) ...[
+        gap(12),
+        budgetCard(compact: true),
       ],
       gap(12),
       Card(

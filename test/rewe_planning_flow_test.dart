@@ -59,6 +59,10 @@ void main() {
         await reveal(tester, find.byKey(const ValueKey('home-create-plan')));
         await tester.tap(find.byKey(const ValueKey('home-create-plan')));
         await tester.pumpAndSettle();
+        final options = find.byKey(const ValueKey('first-plan-options'));
+        await reveal(tester, options);
+        await tester.tap(options);
+        await tester.pumpAndSettle();
         final toggle = find.byKey(const ValueKey('planning-use-rewe-offers'));
         await reveal(tester, toggle);
         await tester.tap(toggle);
@@ -72,7 +76,7 @@ void main() {
         await reveal(
           tester,
           find.text('Mit REWE-Angeboten geplant'),
-          delta: -180,
+          delta: 180,
         );
         expect(find.text('Mit REWE-Angeboten geplant'), findsOneWidget);
         expect(
@@ -111,16 +115,19 @@ void main() {
       await reveal(tester, find.byKey(const ValueKey('home-create-plan')));
       await tester.tap(find.byKey(const ValueKey('home-create-plan')));
       await tester.pumpAndSettle();
+      final options = find.byKey(const ValueKey('first-plan-options'));
+      await reveal(tester, options);
+      await tester.tap(options);
+      await tester.pumpAndSettle();
       final toggle = find.byKey(const ValueKey('planning-use-rewe-offers'));
       await reveal(tester, toggle);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Vorschlag ansehen'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('REWE-Angebote noch nicht berücksichtigt'),
-        findsOneWidget,
-      );
+      final fallback = find.text('REWE-Angebote noch nicht berücksichtigt');
+      await reveal(tester, fallback);
+      expect(fallback, findsOneWidget);
       expect(find.text('Wochenplan übernehmen'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

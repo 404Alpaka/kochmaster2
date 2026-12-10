@@ -150,9 +150,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Einkauf'));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.widgetWithText(SwitchListTile, 'Vorrat berücksichtigen'),
+    final stockToggle = find.widgetWithText(
+      SwitchListTile,
+      'Vorrat berücksichtigen',
     );
+    await reveal(tester, stockToggle);
+    await tester.tap(stockToggle);
+    await tester.pumpAndSettle();
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
     await tester.pumpAndSettle();
     await capture('06-shopping');
     final bought = find.widgetWithText(CheckboxListTile, 'Brokkoli');
