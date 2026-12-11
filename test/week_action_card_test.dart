@@ -186,7 +186,7 @@ void main() {
     expect(find.text('Wochenplan erstellen'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('week-primary-action')));
     await tester.pumpAndSettle();
-    expect(find.text('Dein erster Plan'), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-page-0')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -201,15 +201,18 @@ void main() {
     );
     await tester.tap(find.text('Wochenplan erstellen'));
     await tester.pumpAndSettle();
-    expect(find.text('Dein erster Plan'), findsOneWidget);
-    await reveal(tester, find.widgetWithText(ChoiceChip, 'Vegetarisch'));
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Vegetarisch'));
+    expect(find.byKey(const ValueKey('onboarding-page-0')), findsOneWidget);
+    await advanceOnboarding(tester, 4);
+    await tester.tap(find.byKey(const ValueKey('onboarding-diet-Vegetarisch')));
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Vegetarisch'))
-          .selected,
-      isTrue,
+      find.ancestor(
+        of: find.byKey(const ValueKey('onboarding-diet-Vegetarisch')),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.selected == true,
+        ),
+      ),
+      findsOneWidget,
     );
     expect(store.saveCalls, 0);
     await tester.pumpWidget(const SizedBox());

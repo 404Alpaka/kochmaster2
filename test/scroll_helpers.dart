@@ -1,6 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Future<void> advanceOnboarding(WidgetTester tester, int count) async {
+  for (var step = 0; step < count; step++) {
+    await tester.tap(find.byKey(const ValueKey('onboarding-next')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+}
+
+Future<void> finishOnboarding(WidgetTester tester) async {
+  for (var step = 0; step < 7; step++) {
+    if (find.byKey(const ValueKey('onboarding-next')).evaluate().isEmpty) {
+      return;
+    }
+    await advanceOnboarding(tester, 1);
+  }
+  expect(find.byKey(const ValueKey('onboarding-next')), findsNothing);
+}
+
 Future<void> openMealAdjustments(WidgetTester tester, int day) async {
   final button = find.byKey(ValueKey('meal-adjustments-$day'));
   await reveal(tester, button);
@@ -56,7 +74,7 @@ Future<void> reveal(
     return false;
   }
 
-  final description = finder.description;
+  final description = finder.describeMatch(Plurality.zero);
   final proposal = RegExp(r'proposal-free-(\d)').firstMatch(description);
   Finder? disclosure;
   if (proposal != null) {

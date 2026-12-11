@@ -48,6 +48,10 @@ void main() {
       await reveal(tester, card);
       await tester.tap(card);
       await tester.pumpAndSettle();
+      final rewe = find.widgetWithText(FilterChip, 'REWE');
+      await reveal(tester, rewe);
+      await tester.tap(rewe);
+      await tester.pumpAndSettle();
       await reveal(tester, find.widgetWithText(ChoiceChip, 'Vegetarisch'));
       await tester.tap(find.widgetWithText(ChoiceChip, 'Vegetarisch'));
       await tester.pumpAndSettle();
@@ -82,6 +86,8 @@ void main() {
       await reveal(tester, preferences);
       await tester.tap(preferences);
       await tester.pumpAndSettle();
+      await reveal(tester, rewe);
+      expect(tester.widget<FilterChip>(rewe).selected, isTrue);
       await reveal(tester, find.widgetWithText(ChoiceChip, 'Vegetarisch'));
       expect(
         tester

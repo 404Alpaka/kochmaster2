@@ -125,8 +125,7 @@ void main() {
       expect(find.text('Kochen starten'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('home-create-plan')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Vorschlag ansehen'));
-      await tester.pumpAndSettle();
+      await finishOnboarding(tester);
       expect(find.text('Dein Wochenvorschlag'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await LocalStore.instance.flush();

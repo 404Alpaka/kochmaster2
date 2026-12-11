@@ -1,9 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../recipes/domain/recipe.dart';
 import '../domain/planning_offers.dart';
 import '../../offers/presentation/market_offers_controller.dart';
 import '../../offers/presentation/offer_planning_controls.dart';
+import '../../offers/presentation/rewe_market_picker.dart';
+import '../../offers/domain/market_offer.dart';
+
+part 'food_preferences_onboarding.dart';
+
+const planningSupermarkets = [
+  'REWE',
+  'Penny',
+  'Lidl',
+  'Aldi',
+  'Edeka',
+  'Kaufland',
+  'Netto',
+  'Andere Märkte',
+];
 
 class FoodPreferences {
   const FoodPreferences({
@@ -14,6 +30,7 @@ class FoodPreferences {
     required this.minutes,
     required this.budget,
     this.selectedDays,
+    this.supermarkets = const {},
     this.offerPlanning = const OfferPlanningOptions(),
   });
   final String diet;
@@ -21,6 +38,7 @@ class FoodPreferences {
   final int servings, days, minutes;
   final double? budget;
   final Set<int>? selectedDays;
+  final Set<String> supermarkets;
   final OfferPlanningOptions offerPlanning;
 }
 
@@ -47,7 +65,6 @@ class FoodPreferencesPage extends StatefulWidget {
 
 class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
   final form = GlobalKey<FormState>();
-  final firstPlanOptions = ExpansibleController();
   static const invalidBudgetMessage =
       'Bitte ein Budget zwischen 5 und 10.000 € eingeben.';
   late String diet = widget.initial.diet;
@@ -55,6 +72,15 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
   late int servings = widget.initial.servings;
   late int days = widget.initial.days;
   late final selectedDays = {...?widget.initial.selectedDays};
+  late final supermarkets = <String>{
+    if (widget.initial.supermarkets.contains('REWE') ||
+        widget.initial.offerPlanning.enabled)
+      'REWE',
+  };
+  final onboardingScroll = ScrollController();
+  int onboardingStep = 0;
+  String exclusionSearch = '';
+  void updateOnboarding(VoidCallback action) => setState(action);
   bool showPastDays = false;
   late int minutes = widget.initial.minutes;
   late bool limitBudget = widget.initial.budget != null;
@@ -62,11 +88,85 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
   late final budget = TextEditingController(
     text: (widget.initial.budget ?? 75).toStringAsFixed(2).replaceAll('.', ','),
   );
+
+  void selectRewe(bool selected) {
+    final markets =
+        widget.offersController?.markets
+            .where((m) => m.retailer == OfferRetailer.rewe)
+            .toList() ??
+        [];
+    final market =
+        markets.where((m) => m.key == offerPlanning.marketKey).firstOrNull ??
+        (markets.length == 1 ? markets.single : null);
+    setState(() {
+      if (selected) {
+        supermarkets.add('REWE');
+      } else {
+        supermarkets.remove('REWE');
+      }
+      offerPlanning = offerPlanning.copyWith(
+        enabled: selected && market != null,
+      );
+      if (selected && market != null) setReweBranch(market);
+    });
+  }
+
+  void setReweBranch(OfferMarket market) {
+    final today = widget.offersController?.clock() ?? DateTime.now();
+    offerPlanning = offerPlanning.copyWith(
+      enabled: true,
+      marketKey: market.key,
+      purchaseDate:
+          offerPlanning.purchaseDate ??
+          (widget.week?.isAfter(today) == true ? widget.week : today),
+    );
+  }
+
+  Widget reweBranchPicker() => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+    child: widget.offersController == null
+        ? const Text(
+            'Die Marktauswahl ist gerade nicht verfügbar. Du kannst deine Filiale später ergänzen.',
+          )
+        : ReweMarketPicker(
+            controller: widget.offersController!,
+            selectedKey: offerPlanning.enabled ? offerPlanning.marketKey : null,
+            onSelected: (market) => setState(() => setReweBranch(market)),
+          ),
+  );
   @override
   void dispose() {
-    firstPlanOptions.dispose();
     budget.dispose();
+    onboardingScroll.dispose();
     super.dispose();
+  }
+
+  void acceptPreferences() {
+    final amount = limitBudget ? parseBudget(budget.text) : null;
+    final visibleFieldsValid = form.currentState?.validate() ?? true;
+    if (limitBudget && amount == null) {
+      if (widget.creatingPlan) changeOnboardingStep(3);
+      if (visibleFieldsValid) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(invalidBudgetMessage)));
+      }
+      return;
+    }
+    if (!visibleFieldsValid) return;
+    Navigator.pop(
+      context,
+      FoodPreferences(
+        diet: diet,
+        exclusions: {...exclusions},
+        servings: servings,
+        days: days,
+        selectedDays: widget.week == null ? null : {...selectedDays},
+        supermarkets: {...supermarkets},
+        offerPlanning: offerPlanning,
+        minutes: minutes,
+        budget: amount,
+      ),
+    );
   }
 
   Widget section(String title, String hint, List<Widget> children) => Card(
@@ -91,34 +191,6 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
       return null;
     }
     return amount;
-  }
-
-  void submitPreferences() {
-    final amount = limitBudget ? parseBudget(budget.text) : null;
-    final visibleFieldsValid = form.currentState!.validate();
-    if (limitBudget && amount == null) {
-      if (widget.creatingPlan) firstPlanOptions.expand();
-      // The budget input can be unmounted when the options are collapsed.
-      if (visibleFieldsValid) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text(invalidBudgetMessage)));
-      }
-      return;
-    }
-    if (!visibleFieldsValid) return;
-    Navigator.pop(
-      context,
-      FoodPreferences(
-        diet: diet,
-        exclusions: exclusions,
-        servings: servings,
-        days: days,
-        selectedDays: widget.week == null ? null : {...selectedDays},
-        offerPlanning: offerPlanning,
-        minutes: minutes,
-        budget: amount,
-      ),
-    );
   }
 
   TextStyle dayLabelStyle(bool selected) {
@@ -264,24 +336,21 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
   ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(
-        widget.creatingPlan ? 'Dein erster Plan' : 'Essenspräferenzen',
-      ),
-    ),
+  Widget build(BuildContext context) {
+    if (widget.creatingPlan) return onboardingView();
+    return preferencesView();
+  }
+
+  Widget preferencesView() => Scaffold(
+    appBar: AppBar(title: const Text('Essenspräferenzen')),
     bottomNavigationBar: SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: FilledButton.icon(
           icon: const Icon(Icons.check),
-          label: Text(
-            widget.creatingPlan
-                ? 'Vorschlag ansehen'
-                : 'Präferenzen übernehmen',
-          ),
-          onPressed: submitPreferences,
+          label: const Text('Präferenzen übernehmen'),
+          onPressed: acceptPreferences,
         ),
       ),
     ),
@@ -303,6 +372,36 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                 'Deine Angaben gelten für neue Vorschläge. Du kannst sie später ändern.',
               ),
               const SizedBox(height: 16),
+              section(
+                'Deine Supermärkte',
+                'Wo kaufst du normalerweise Lebensmittel ein?',
+                [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final market in planningSupermarkets)
+                        FilterChip(
+                          avatar: market == 'REWE'
+                              ? Image.asset(
+                                  'assets/images/rewe_logo.png',
+                                  excludeFromSemantics: true,
+                                )
+                              : null,
+                          label: Text(
+                            market == 'REWE'
+                                ? market
+                                : '$market · Bald verfügbar',
+                          ),
+                          selected:
+                              market == 'REWE' && supermarkets.contains(market),
+                          onSelected: market == 'REWE' ? selectRewe : null,
+                        ),
+                    ],
+                  ),
+                  if (supermarkets.contains('REWE')) reweBranchPicker(),
+                ],
+              ),
               section(
                 'Für wie viele?',
                 'Die Zutaten passen sich an deine Portionen an.',
@@ -407,20 +506,7 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
                     ),
                 ],
               ),
-              if (widget.creatingPlan)
-                Card(
-                  child: ExpansionTile(
-                    key: const ValueKey('first-plan-options'),
-                    controller: firstPlanOptions,
-                    title: const Text('Optionen'),
-                    subtitle: const Text(
-                      'Essensprofile, Kochzeit, Budget & REWE',
-                    ),
-                    children: advancedPreferences(),
-                  ),
-                )
-              else
-                ...advancedPreferences(),
+              ...advancedPreferences(),
             ],
           ),
         ),

@@ -30,6 +30,7 @@ extension _HomeViews on _PlanningPageState {
           diet: diet,
           exclusions: {...exclusions},
           servings: servings,
+          supermarkets: {...preferredSupermarkets},
           days: planningDays,
           selectedDays: !surveyCompleted
               ? {
@@ -67,6 +68,9 @@ extension _HomeViews on _PlanningPageState {
         ..clear()
         ..addAll(result.exclusions);
       servings = result.servings;
+      preferredSupermarkets
+        ..clear()
+        ..addAll(result.supermarkets);
       planningDays = result.days;
       selectedPlanningDays = result.selectedDays;
       if (selectedPlanningDays != null) {

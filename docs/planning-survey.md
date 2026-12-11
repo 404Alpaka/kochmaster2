@@ -3,7 +3,7 @@
 ## Einstieg und Tagesgericht
 
 Ohne Plan öffnet das grüne Feld „Wochenplan erstellen“ direkt die vorhandene
-Umfrage bzw. bei bereits beantworteter Umfrage die Budgetbestätigung. Nach der
+Umfrage bzw. bei bereits beantworteter Umfrage direkt den Wochenvorschlag. Nach der
 Planbestätigung erscheint die normale Wochenübersicht mit dem Tagesgericht.
 Der ausgewählte Tag bestimmt die Karte; beim Einstieg ist dies der heutige
 Wochentag. „Heute“ wird nur beim tatsächlichen heutigen Datum angezeigt.
@@ -17,8 +17,32 @@ separat erreichbar. Die grüne Budgetkarte wurde durch die Tagesgericht-Karte er
 
 ## Umfrage und Vorschlag
 
-Der Plan-Tab übernimmt den Einstieg aus Figma 03 und die vier Fragen 03.1–03.4:
-feste Ausschlüsse, Ernährungsweise, Personen/Tage und maximale Kochzeit.
+Der erste Planstart öffnet sieben einzelne Frageseiten: Supermarkt, Personen,
+konkrete Wochentage, optionales
+Wochenbudget, Ernährungsweise, feste Ausschlüsse mit Suche und maximale Kochzeit.
+Die Gestaltung verwendet das gemeinsame App-Theme mit Salbeigrün, den üblichen
+Karten, Schriften und Schaltflächen. Eine Fortschrittsanzeige, große
+Auswahlfelder und ein fester Weiter-Knopf führen durch die Fragen. Die Seiten
+funktionieren auch im dunklen Design und bei großer Schrift. Zurück führt zur
+vorherigen Frage; in der ersten Frage verlässt es den Einstieg. Erst beim Abschluss
+werden die Antworten übernommen. Abbrechen verwirft die Änderungen.
+
+Nach abgeschlossener Einrichtung öffnet ein neuer Planstart direkt den Vorschlag.
+Unter „Essenspräferenzen“ können alle Angaben später auf der gemeinsamen
+Einstellungsseite bearbeitet werden. Die Supermarktauswahl bleibt als Präferenz
+unter `survey.supermarkets` gespeichert. REWE steht mit Logo an erster Stelle.
+Andere Märkte sind ausgegraut und mit „Noch nicht angebunden“ gekennzeichnet.
+Beim Auswählen von REWE erscheint direkt darunter die Filialsuche nach PLZ,
+Ort oder Marktname. Gemerkte REWE-Filialen sind direkt auswählbar; eine einzige
+bereits gemerkte Filiale wird vorausgewählt. Die gewählte Filiale aktiviert die
+Angebotsplanung automatisch, ohne einen zusätzlichen Schalter im Einstieg.
+Ohne Filiale bleibt normale Planung möglich. Die erweiterten Angebots- und
+Katalogeinstellungen sind weiterhin auf der Einstellungsseite erreichbar.
+
+Das eingebettete REWE-Logo (`assets/images/rewe_logo.png`) stammt aus
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rewe_Logo.png),
+Urheber REWE Markt GmbH, dort als einfaches Textlogo/Public Domain dokumentiert.
+
 Die Antworten werden im benutzerbezogenen Browser-Speicher abgelegt und bei
 verbundenem Konto über die Kontodaten synchronisiert. Im Haushalt liegen die
 gemeinsamen Planungsregeln im Haushaltsdokument; persönliche Regeln bleiben privat.

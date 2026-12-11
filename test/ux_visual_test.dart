@@ -36,6 +36,10 @@ void main() {
         );
       }
       await ui.loadFontFromList(
+        await File('C:/Windows/Fonts/seguiemj.ttf').readAsBytes(),
+        fontFamily: 'Segoe UI Emoji',
+      );
+      await ui.loadFontFromList(
         await File(
           'C:/Users/klaeh/develop/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
         ).readAsBytes(),
@@ -58,6 +62,10 @@ void main() {
     Future<void> capture(String name) async {
       await tester.runAsync(() async {
         final context = tester.element(find.byType(Scaffold).first);
+        await precacheImage(
+          const AssetImage('assets/images/rewe_logo.png'),
+          context,
+        );
         for (final recipe in recipes) {
           final source = recipe.imageUrl;
           if (source != null &&
@@ -99,8 +107,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home-create-plan')));
     await tester.pumpAndSettle();
     await capture('02-preferences');
-    await tester.tap(find.text('Vorschlag ansehen'));
+    await tester.tap(find.byKey(const ValueKey('onboarding-market-REWE')));
     await tester.pumpAndSettle();
+    await capture('02-rewe-market');
+    await tester.tap(find.byKey(const ValueKey('onboarding-market-REWE')));
+    await tester.pumpAndSettle();
+    for (var step = 1; step <= 6; step++) {
+      await advanceOnboarding(tester, 1);
+      await capture('02-preferences-$step');
+    }
+    await finishOnboarding(tester);
     await capture('03-proposal');
     await tester.tap(find.text('Rezepte'));
     await tester.pumpAndSettle();

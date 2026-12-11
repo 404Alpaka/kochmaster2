@@ -241,6 +241,7 @@ class _PlanningPageState extends State<PlanningPage>
   int servings = 2;
   int surveyStep = 0;
   bool surveyCompleted = false;
+  final preferredSupermarkets = <String>{};
   final exclusions = <String>{};
   String diet = 'Ohne Einschränkung';
   int planningDays = 7;
@@ -524,6 +525,7 @@ class _PlanningPageState extends State<PlanningPage>
     'preparedMeals': preparedMeals,
     'survey': {
       'completed': surveyCompleted,
+      'supermarkets': preferredSupermarkets.toList(),
       'exclusions': exclusions.toList(),
       'diet': diet,
       'days': planningDays,
@@ -706,6 +708,9 @@ class _PlanningPageState extends State<PlanningPage>
     preferences = data['preferences'] as String? ?? preferences;
     final survey = data['survey'] as Map<String, dynamic>? ?? {};
     surveyCompleted = survey['completed'] == true;
+    preferredSupermarkets
+      ..clear()
+      ..addAll((survey['supermarkets'] as List? ?? []).whereType<String>());
     exclusions.addAll(List<String>.from(survey['exclusions'] as List? ?? []));
     diet = survey['diet'] as String? ?? diet;
     planningDays = (survey['days'] as int? ?? 7).clamp(1, 7);

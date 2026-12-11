@@ -106,9 +106,7 @@ void main() {
           expect(tester.takeException(), isNull);
           await tester.tap(done);
           await tester.pumpAndSettle();
-          await tester.tap(
-            find.byTooltip('Einkauf'),
-          );
+          await tester.tap(find.byTooltip('Einkauf'));
           await tester.pumpAndSettle();
           expect(find.text('Dein Einkauf'), findsOneWidget);
           expect(tester.takeException(), isNull);
@@ -126,7 +124,7 @@ void main() {
       expect(find.text('Einkaufsliste öffnen'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('week-primary-action')));
       await tester.pumpAndSettle();
-      expect(find.text('Dein erster Plan'), findsOneWidget);
+      expect(find.byKey(const ValueKey('onboarding-page-0')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

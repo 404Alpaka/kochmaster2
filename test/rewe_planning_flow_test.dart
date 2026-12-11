@@ -59,24 +59,21 @@ void main() {
         await reveal(tester, find.byKey(const ValueKey('home-create-plan')));
         await tester.tap(find.byKey(const ValueKey('home-create-plan')));
         await tester.pumpAndSettle();
-        final options = find.byKey(const ValueKey('first-plan-options'));
-        await reveal(tester, options);
-        await tester.tap(options);
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('onboarding-market-REWE')),
+        );
         await tester.pumpAndSettle();
-        final toggle = find.byKey(const ValueKey('planning-use-rewe-offers'));
-        await reveal(tester, toggle);
-        await tester.tap(toggle);
+        await tester.tap(find.byKey(const ValueKey('onboarding-market-REWE')));
         await tester.pumpAndSettle();
         expect(
-          find.byKey(const ValueKey('planning-offer-purchase-date')),
+          find.byKey(ValueKey('rewe-branch-${testMarket.key}')),
           findsOneWidget,
         );
-        await tester.tap(find.text('Vorschlag ansehen'));
-        await tester.pumpAndSettle();
+        await finishOnboarding(tester);
         await reveal(
           tester,
           find.text('Mit REWE-Angeboten geplant'),
-          delta: 180,
+          delta: -180,
         );
         expect(find.text('Mit REWE-Angeboten geplant'), findsOneWidget);
         expect(
@@ -115,16 +112,9 @@ void main() {
       await reveal(tester, find.byKey(const ValueKey('home-create-plan')));
       await tester.tap(find.byKey(const ValueKey('home-create-plan')));
       await tester.pumpAndSettle();
-      final options = find.byKey(const ValueKey('first-plan-options'));
-      await reveal(tester, options);
-      await tester.tap(options);
+      await tester.tap(find.byKey(const ValueKey('onboarding-market-REWE')));
       await tester.pumpAndSettle();
-      final toggle = find.byKey(const ValueKey('planning-use-rewe-offers'));
-      await reveal(tester, toggle);
-      await tester.tap(toggle);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Vorschlag ansehen'));
-      await tester.pumpAndSettle();
+      await finishOnboarding(tester);
       final fallback = find.text('REWE-Angebote noch nicht berücksichtigt');
       await reveal(tester, fallback);
       expect(fallback, findsOneWidget);
