@@ -17,7 +17,7 @@ class AppBottomNavigation extends StatelessWidget {
     (0, 'Rezepte', Icons.menu_book_outlined, Icons.menu_book_rounded),
     (1, 'Plan', Icons.calendar_month_outlined, Icons.calendar_month_rounded),
     (2, 'Vorrat', Icons.kitchen_outlined, Icons.kitchen_rounded),
-    (3, 'Korb', Icons.shopping_cart_outlined, Icons.shopping_cart_rounded),
+    (3, 'Einkauf', Icons.shopping_cart_outlined, Icons.shopping_cart_rounded),
   ];
 
   @override
@@ -26,7 +26,7 @@ class AppBottomNavigation extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+      minimum: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
@@ -36,26 +36,28 @@ class AppBottomNavigation extends StatelessWidget {
               borderRadius: BorderRadius.circular(40),
               boxShadow: [
                 BoxShadow(
-                  color: colors.onSurface.withValues(alpha: .10),
-                  blurRadius: 24,
-                  offset: const Offset(0, 6),
+                  color: colors.onSurface.withValues(alpha: dark ? .24 : .07),
+                  blurRadius: 30,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(40),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
                 child: Container(
                   key: const ValueKey('bottom-navigation-surface'),
-                  padding: const EdgeInsets.all(5),
+                  padding: const EdgeInsets.all(4),
+                  // Transparente Milchglas-Leiste: der Inhalt scheint
+                  // weichgezeichnet durch, Text bleibt durch den Blur lesbar.
                   decoration: BoxDecoration(
-                    color: colors.surface.withValues(alpha: dark ? .88 : .82),
+                    color: colors.surface.withValues(alpha: dark ? .58 : .52),
                     borderRadius: BorderRadius.circular(40),
                     border: Border.all(
                       color: dark
-                          ? colors.outlineVariant
-                          : Colors.white.withValues(alpha: .9),
+                          ? colors.outlineVariant.withValues(alpha: .7)
+                          : Colors.white.withValues(alpha: .6),
                     ),
                   ),
                   child: Material(
@@ -78,44 +80,75 @@ class AppBottomNavigation extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(32),
                                   child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 200),
-                                    curve: Curves.easeOut,
+                                    curve: Curves.easeOutCubic,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 2,
-                                      vertical: 10,
+                                      vertical: 8,
                                     ),
                                     decoration: BoxDecoration(
                                       color: selectedTab == tab
-                                          ? colors.primaryContainer.withValues(
-                                              alpha: .85,
-                                            )
+                                          ? colors.primary
                                           : Colors.transparent,
                                       borderRadius: BorderRadius.circular(32),
                                     ),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(
-                                          selectedTab == tab
-                                              ? activeIcon
-                                              : icon,
-                                          size: 24,
-                                          color: selectedTab == tab
-                                              ? colors.primary
-                                              : colors.onSurface,
+                                        SizedBox(
+                                          height: 24,
+                                          child: AnimatedSwitcher(
+                                            duration: const Duration(
+                                              milliseconds: 220,
+                                            ),
+                                            switchInCurve: Curves.easeOutBack,
+                                            switchOutCurve: Curves.easeInCubic,
+                                            transitionBuilder:
+                                                (child, animation) =>
+                                                    FadeTransition(
+                                                      opacity: animation,
+                                                      child: ScaleTransition(
+                                                        scale: Tween<double>(
+                                                          begin: .72,
+                                                          end: 1,
+                                                        ).animate(animation),
+                                                        child: child,
+                                                      ),
+                                                    ),
+                                            child: Icon(
+                                              selectedTab == tab
+                                                  ? activeIcon
+                                                  : icon,
+                                              key: ValueKey(selectedTab == tab),
+                                              size: 23,
+                                              color: selectedTab == tab
+                                                  ? colors.onPrimary
+                                                  : colors.onSurface,
+                                            ),
+                                          ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          label,
-                                          textAlign: TextAlign.center,
+                                        const SizedBox(height: 3),
+                                        AnimatedDefaultTextStyle(
+                                          duration: const Duration(
+                                            milliseconds: 180,
+                                          ),
+                                          curve: Curves.easeOutCubic,
                                           style: TextStyle(
-                                            fontSize: 11,
-                                            height: 1.2,
+                                            fontSize: 10.5,
+                                            height: 1.15,
                                             fontWeight: selectedTab == tab
-                                                ? FontWeight.w700
+                                                ? FontWeight.w600
                                                 : FontWeight.w500,
                                             color: selectedTab == tab
-                                                ? colors.primary
+                                                ? colors.onPrimary
                                                 : colors.onSurface,
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              label,
+                                              maxLines: 1,
+                                              textAlign: TextAlign.center,
+                                            ),
                                           ),
                                         ),
                                       ],

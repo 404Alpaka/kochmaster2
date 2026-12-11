@@ -1,0 +1,157 @@
+[
+  {
+    "id": "example-02",
+    "name": "Brokkoli-Reis-Pfanne",
+    "minutes": 25,
+    "servings": 2,
+    "steps": [
+      "Reis nach Packungsangabe garen.",
+      "Zwiebel schälen und würfeln, im Öl glasig dünsten. Brokkoliröschen mit etwas Wasser zugeben und zugedeckt 8 Minuten garen.",
+      "Gewürfelte Tomaten zugeben und 5 Minuten erhitzen. Reis untermischen."
+    ],
+    "ingredients": [
+      {
+        "ingredient_id": "broccoli",
+        "name": "Brokkoli",
+        "quantity": 300,
+        "unit": "g"
+      },
+      {
+        "ingredient_id": "oil",
+        "name": "Olivenöl",
+        "quantity": 15,
+        "unit": "ml"
+      },
+      {
+        "ingredient_id": "onion",
+        "name": "Zwiebel",
+        "quantity": 1,
+        "unit": "Stück"
+      },
+      {
+        "ingredient_id": "rice",
+        "name": "Reis",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "ingredient_id": "tomato",
+        "name": "Tomaten",
+        "quantity": 200,
+        "unit": "g"
+      }
+    ],
+    "verified_allergens": [],
+    "verified_diets": [
+      "Vegetarisch",
+      "Vegan"
+    ]
+  },
+  {
+    "id": "example-04",
+    "name": "Kartoffel-Spinat-Frittata",
+    "minutes": 35,
+    "servings": 2,
+    "steps": [
+      "Kartoffeln schälen, klein würfeln und etwa 10 Minuten in Wasser vorgaren. Abgießen.",
+      "Kartoffeln im Öl anbraten. Gewaschenen Spinat zugeben und zusammenfallen lassen.",
+      "Eier mit Milch verquirlen, zugießen und zugedeckt bei niedriger Hitze etwa 12 Minuten vollständig stocken lassen."
+    ],
+    "ingredients": [
+      {
+        "ingredient_id": "egg",
+        "name": "Ei",
+        "quantity": 4,
+        "unit": "Stück"
+      },
+      {
+        "ingredient_id": "milk",
+        "name": "Milch",
+        "quantity": 60,
+        "unit": "ml"
+      },
+      {
+        "ingredient_id": "oil",
+        "name": "Olivenöl",
+        "quantity": 15,
+        "unit": "ml"
+      },
+      {
+        "ingredient_id": "potato",
+        "name": "Kartoffeln",
+        "quantity": 350,
+        "unit": "g"
+      },
+      {
+        "ingredient_id": "spinach",
+        "name": "Spinat",
+        "quantity": 150,
+        "unit": "g"
+      }
+    ],
+    "verified_allergens": [
+      "Milch",
+      "Eier"
+    ],
+    "verified_diets": [
+      "Vegetarisch"
+    ]
+  },
+  {
+    "id": "example-18",
+    "name": "Herzhafte Gemüsepfannkuchen",
+    "minutes": 30,
+    "servings": 2,
+    "steps": [
+      "Mehl, Eier und Milch glatt rühren und 5 Minuten ruhen lassen.",
+      "Karotten schälen und mit der gewaschenen Zucchini fein raspeln. Raspeln unter den Teig heben.",
+      "Öl portionsweise erhitzen. Vier dünne Pfannkuchen bei mittlerer Hitze von beiden Seiten je 3 bis 4 Minuten vollständig durchbacken."
+    ],
+    "ingredients": [
+      {
+        "ingredient_id": "carrot",
+        "name": "Karotten",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "ingredient_id": "egg",
+        "name": "Ei",
+        "quantity": 2,
+        "unit": "Stück"
+      },
+      {
+        "ingredient_id": "flour",
+        "name": "Weizenmehl",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "ingredient_id": "milk",
+        "name": "Milch",
+        "quantity": 250,
+        "unit": "ml"
+      },
+      {
+        "ingredient_id": "oil",
+        "name": "Olivenöl",
+        "quantity": 20,
+        "unit": "ml"
+      },
+      {
+        "ingredient_id": "zucchini",
+        "name": "Zucchini",
+        "quantity": 150,
+        "unit": "g"
+      }
+    ],
+    "verified_allergens": [
+      "Gluten",
+      "Milch",
+      "Eier"
+    ],
+    "verified_diets": [
+      "Vegetarisch"
+    ]
+  }
+]

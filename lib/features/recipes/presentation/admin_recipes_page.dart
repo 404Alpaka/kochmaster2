@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/admin_recipe_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import 'recipe_editor_page.dart';
+import '../domain/recipe_quality.dart';
+import 'recipe_quality_panel.dart';
 import 'recipe_image.dart';
 
 class AdminRecipesPage extends StatefulWidget {
@@ -97,6 +99,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
 
   Widget recipeCard(AdminRecipe entry) {
     final recipe = entry.recipe;
+    final quality = inspectRecipeQuality(recipe, includeFeatureHints: true);
     final label = entry.deleted
         ? 'Im Papierkorb'
         : entry.published
@@ -208,6 +211,26 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
                   ],
                 ),
                 const SizedBox(height: 18),
+                if (quality.issues.isNotEmpty)
+                  TextButton.icon(
+                    icon: const Icon(Icons.fact_check_outlined, size: 18),
+                    label: Text('${quality.issues.length} Prüfhinweise'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: Text(recipe.name),
+                        content: SingleChildScrollView(
+                          child: RecipeQualityPanel(report: quality),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text('Schließen'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 Row(
                   children: [
                     Expanded(
@@ -220,10 +243,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
                           : FilledButton.icon(
                               onPressed: busy ? null : () => edit(entry),
                               icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text(
-                                'Bearbeiten',
-                                style: TextStyle(fontFamily: 'Roboto'),
-                              ),
+                              label: const Text('Bearbeiten'),
                             ),
                     ),
                     if (!entry.deleted) ...[
@@ -279,10 +299,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
         icon: const Icon(Icons.add),
-        label: const Text(
-          'Rezept erstellen',
-          style: TextStyle(fontFamily: 'Roboto'),
-        ),
+        label: const Text('Rezept erstellen'),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -302,7 +319,7 @@ class _AdminRecipesPageState extends State<AdminRecipesPage> {
                     style: TextStyle(
                       fontSize: 11,
                       letterSpacing: 2,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.sage,
                     ),
                   ),

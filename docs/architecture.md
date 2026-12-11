@@ -88,7 +88,7 @@ Einrichtung und Grenzen: [Datenbank](database.md), [Konten](accounts.md),
 [Planungsumfrage](planning-survey.md).
 ## Essenspräferenzen auf der Startseite
 
-Bis die Präferenzen übernommen wurden, öffnet die grüne Karte „So isst du“ zwischen den Startkacheln und dem Tagesrezept
+Bis die Präferenzen übernommen wurden, öffnet „So isst du“ im Bereich „Deine Küche“ auf der Startseite
 eine eigene Einstellungsseite für Ernährungsweise, Allergenausschlüsse, Portionen,
 Planungstage, maximale Kochzeit und Wochenbudget. Änderungen werden erst beim
 Übernehmen auf die vorhandenen Planungsparameter angewendet. Gespeicherte Pläne
@@ -99,3 +99,19 @@ Nach dem Übernehmen verschwindet die Startkarte. Über das Profilsymbol bleibt
 „Essenspräferenzen“ erreichbar. Auch die erste Planerstellung öffnet dieselbe
 Einstellungsseite. Anschließend erzeugt der Planer direkt einen Vorschlag;
 eine zusätzliche Budgetbestätigung und die bisherigen Budget-Hinweiskarten entfallen.
+
+## Kompakte Startseite
+
+Kopfzeile, Farben und Abstände folgen der Wochenansicht. Die wichtigste Karte
+richtet sich nach dem Stand: Planerstellung, gespeicherter Wochenentwurf,
+heutiges Gericht oder Fortsetzen eines Kochvorgangs. Die heutige Mahlzeit wird
+in den zusätzlichen Rezeptideen nicht erneut vorgeschlagen. Rezeptideen bleiben
+kompakt; fehlende Fotos erhalten eine kleine Symbolfläche.
+
+Vorrat, Einkauf, Gäste & Menüs und noch offene Essenspräferenzen stehen als
+Zeilen in „Deine Küche“. Auf breiten Bildschirmen liegt dieser Bereich neben
+Planung und Rezeptideen. Das Chat-Symbol für den Koch-Assistenten steht neben
+dem Profil in der Kopfzeile und überlagert keine Inhalte. Gastdaten bleiben
+weiterhin lokal; der Kontoeinstieg ist als kurzer Link erreichbar.
+
+Prüfung: `flutter test test/home_redesign_test.dart test/home_page_test.dart`.

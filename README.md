@@ -1,11 +1,52 @@
-# Kochmaster
+# Zutio.
+
+Der [REWE-Produktkatalog](docs/rewe-catalog.md) ergänzt eine freie Filialauswahl,
+begrenzte Hintergrundimporte, getrennte Normal- und Angebotspreise mit Verlauf,
+bestätigte Zutatenzuordnungen und eine Planung anhand gemeinsamer Packungskosten.
+Serveraktivierung und Grenzen der Datenquellen sind dort beschrieben.
+
+Der App-Name wird für die Flutter-Oberfläche zentral in
+`lib/core/config/app_config.dart` festgelegt. Die Plattform-Anzeigenamen stehen
+zusätzlich in den jeweiligen Manifesten. Paket-, Anmelde- und Speicherkennungen
+bleiben für bestehende Installationen kompatibel.
+
+Der [Funktionsausbau](docs/next-functions.md) ergänzt Bonbudget, Wochenvorlagen,
+Web-Push-Vorbereitung, Offline-Bearbeitung, Rezeptprüfung und mobile Anmeldelinks.
+Server-Aktivierung und ausstehende Geräteprüfungen sind dort beschrieben.
 
 Flutter-Web-App mit Rezepten aus dem Supabase-Katalog.
 
-Die App öffnet mit einer Startseite: persönliche Begrüßung, Schnellzugriffe auf
-Wochenplan und Kochmodus des heutigen Gerichts, täglicher Rezeptvorschlag und Hinweise zu Plan und
-Vorrat. Der runde Profilknopf führt zum Haushalt. Die untere Navigation enthält
-Start, Rezepte, Plan, Vorrat und Korb.
+Die App öffnet mit einer Startseite und einem direkten Einstieg in den ersten
+Wochenplan. Neue Nutzer wählen Personen und einzelne Abendessen ab heute;
+Kochzeit und Budget sind optional. Gastpläne, Entwürfe und Einkaufsstatus bleiben
+auf dem Gerät gespeichert. Nach der Anmeldung kann ein lokaler Plan zuerst als
+Entwurf geprüft werden, bevor er einen gespeicherten Kontoplan ersetzt.
+
+Fehlen im Wochenvorschlag Gerichte wegen der 30-Tage-Pause, lässt sich die Pause
+direkt im Vorschlag oder in der manuellen Auswahl für diesen Entwurf aufheben.
+Feste Ausschlüsse und Kochzeiten gelten weiterhin. Geänderte Präferenzen werden
+direkt auf einen neuen Vorschlag angewendet; fehlende künftige Marktangebote
+verhindern keine normale Rezeptplanung.
+
+Die untere Navigation enthält Start, Rezepte, Plan, Vorrat und Einkauf. In den
+Rezeptdetails stehen Portionen, Zutaten und Zubereitung im Vordergrund. Die
+Einkaufsliste gruppiert Artikel nach Einkaufsbereich; der zuschaltbare
+Vorratsabgleich zeigt die noch zu kaufende Menge. Bewusst hinzugefügte Artikel
+werden dabei nicht ein zweites Mal um vorhandene Vorräte gekürzt.
+
+Wiederkehrende Wochenartikel, Packungsgrößen und bestätigte Einkaufsübernahme
+ergänzen die Einkaufsliste. Haltbarkeitshinweise, Rezept-Linkimport und gemeinsame
+Rezeptwünsche sind im Projekt eingebaut. Einrichtung und Grenzen einschließlich
+der neuen Supabase-Migration und Edge Function: [Alltagserweiterungen](docs/everyday-features.md).
+Gäste und mehrgängige Menüs sind über [Gäste & Menüs](docs/guest-menus.md) planbar.
+
+Auf der Startseite öffnet das Chat-Symbol in der Kopfzeile den lokalen
+[Koch-Assistenten](docs/cooking-assistant.md): Zutaten und Wünsche im Gespräch
+eingrenzen, passende Rezepte finden und neue Ideen als Entwurf prüfen.
+
+16 schnelle [Tauschgerichte](docs/quick-swap-catalog.md) teilen sich Zutaten und
+Einkaufsmengen in fünf Gruppen. Die zugehörige Katalogmigration ergänzt außerdem
+gezielt geprüfte Ernährungsangaben und erhält bestehende Rezepte und Wochenpläne.
 
 ```powershell
 flutter pub get
@@ -55,6 +96,9 @@ Kontoweite persönliche Daten und echte Haushalte: [docs/households.md](docs/hou
 Bei neuer Einrichtung alle Migrationen gemäß [Datenbankeinrichtung](docs/database.md)
 anwenden. Die App führt Migrationen nicht automatisch aus.
 Haushalte teilen Plan, Einkauf und Vorrat; persönliche Favoriten und Regeln bleiben privat.
+Gemeinsame Änderungen werden [automatisch abgeglichen](docs/household-live.md).
+Alle Mitglieder erhalten bei bearbeiteten Wochenrezepten oder verwendeten
+Katalogrezepten eine eigene Meldung. Die neue Migration ist dafür erforderlich.
 
 Datenexport und getrennte Löschaktionen: [Datenverwaltung](docs/data-management.md).
 Weitere Überarbeitungsthemen einschließlich wiederkehrender wöchentlicher
@@ -64,3 +108,22 @@ Rezepte, geladene Wochenpläne und Vorrat sind nach dem ersten Laden offline
 verfügbar. Einkaufshäkchen werden lokal gesichert und später mit dem Cloudstand
 abgeglichen. Gastdaten und Einstellungen bleiben auch auf Mobilgeräten dauerhaft
 erhalten. Umfang und Grenzen: [Offline-Nutzung](docs/offline.md).
+
+Gäste & Menüs: private und gemeinsame Haushaltsanlässe mit Gästen, drei optionalen
+Gängen, Alternativen für einzelne Gäste und passender Einkaufsliste. Menüs lassen
+sich kopieren und als persönliche Vorlagen speichern. Aufgaben, Menüreste und
+Kosten pro Person ergänzen die Planung. Mit Konto gespeichert, ohne Anmeldung
+lokal; gemeinsame Menüs benötigen die neue Datenbankmigration. Umfang und Prüfungen:
+[Menüplanung](docs/guest-menus.md).
+
+Menüs enthalten einen Kochzeitplan mit ausdrücklich bestätigten Vorbereitungs-,
+Gar- und Ruhezeiten, Küchenüberschneidungen und mehreren lokal gespeicherten
+Timern. Fehlende Zeiten werden angezeigt; Startzeiten werden nicht geschätzt.
+
+REWE- und EDEKA-Angebote: Marktauswahl, Angebotsübersicht und Produktauswahl mit
+ganzen Packungskosten im Einkauf. Die Livequellen benötigen serverseitige
+Anbieterzugänge. Einrichtung und Grenzen: [Marktangebote](docs/market-offers.md).
+Bei der Planerstellung kann die Option „Nach REWE-Angeboten planen“ passende
+Gerichte für eine gewählte Filiale und einen Einkaufstag bevorzugen. Der
+Vorschlag zeigt gemeinsame Packungen und bekannte Teilkosten; fehlende Preise
+bleiben offen.

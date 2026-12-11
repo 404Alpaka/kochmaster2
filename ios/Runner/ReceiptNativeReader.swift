@@ -147,7 +147,7 @@ final class ReceiptNativeReader: NSObject, UIDocumentPickerDelegate,
         }
       }
     default:
-      fail("Bitte den Kamerazugriff in den iPhone-Einstellungen für mise. erlauben oder eine Datei importieren.", code: "camera_permission")
+      fail("Bitte den Kamerazugriff in den iPhone-Einstellungen für Zutio. erlauben oder eine Datei importieren.", code: "camera_permission")
     }
   }
 
@@ -348,7 +348,7 @@ final class ReceiptNativeReader: NSObject, UIDocumentPickerDelegate,
     components.queryItems = [URLQueryItem(name: "fields", value: "product_name_de,product_name,quantity,categories_tags")]
     guard let url = components.url else { result(FlutterError(code: "invalid_barcode", message: "Ungültige Produktnummer.", details: nil)); return }
     var request = URLRequest(url: url, timeoutInterval: 20)
-    request.setValue("Kochmaster/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
+    request.setValue("Zutio/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
     URLSession.shared.dataTask(with: request) { data, response, error in
       let value: Any?
       if error != nil || (response as? HTTPURLResponse)?.statusCode != 200 {

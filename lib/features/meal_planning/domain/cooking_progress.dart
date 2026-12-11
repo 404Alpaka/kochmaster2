@@ -10,6 +10,7 @@ class CookingProgress {
     required this.date,
     required this.day,
     required this.timers,
+    this.started = false,
   });
 
   factory CookingProgress.fromJson(Map<String, dynamic> data) {
@@ -25,13 +26,17 @@ class CookingProgress {
       ),
       portions: (data['portions'] as num).toInt(),
       step: (data['step'] as num).toInt(),
+      started:
+          (data['started'] as bool?) ??
+          ((data['step'] as num) > 0 || timerData.isNotEmpty),
       key: key,
       date: DateTime.parse(data['date'] as String),
       day: day,
       timers: {
         for (final entry in timerData.entries)
-          int.parse(entry.key as String):
-              CookingTimer.fromJson(Map<String, dynamic>.from(entry.value as Map)),
+          int.parse(entry.key as String): CookingTimer.fromJson(
+            Map<String, dynamic>.from(entry.value as Map),
+          ),
       },
     );
   }
@@ -39,6 +44,7 @@ class CookingProgress {
   final Recipe recipe;
   final int portions;
   final int step;
+  final bool started;
   final String key;
   final DateTime date;
   final int? day;
@@ -48,6 +54,7 @@ class CookingProgress {
     'recipe': recipeSnapshot(recipe),
     'portions': portions,
     'step': step,
+    'started': started,
     'key': key,
     'date': date.toIso8601String(),
     'day': day,

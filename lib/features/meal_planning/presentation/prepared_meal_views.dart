@@ -49,6 +49,9 @@ extension _PreparedMealViews on _PlanningPageState {
       checked: dateKey(targetWeek) == dateKey(week)
           ? Set<(String, String)>.from(checked)
           : localWeekCache[dateKey(targetWeek)]?.checked,
+      checkedMenuAmounts: dateKey(targetWeek) == dateKey(week)
+          ? menuCheckedAmounts
+          : localWeekCache[dateKey(targetWeek)]?.checkedMenuAmounts,
     );
   }
 
@@ -129,6 +132,14 @@ extension _PreparedMealViews on _PlanningPageState {
               meal['name'] as String,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
+            if (meal['menuPortionNote'] is String)
+              Text(
+                (meal['menuPortionNote'] as String).replaceAll(
+                  '.0 Menü',
+                  ' Menü',
+                ),
+                style: muted,
+              ),
             gap(10),
             Text(
               '${meal['location']}\nGekocht am ${preparedDateLabel(meal['cookedOn'])}\n${meal['location'] == 'Gefrierfach' ? 'Eingefroren' : 'Gekühlt'} seit ${preparedDateLabel(meal['storedOn'] ?? meal['cookedOn'])}',
@@ -534,14 +545,19 @@ extension _PreparedMealViews on _PlanningPageState {
     final WeeklyPlan target;
     try {
       final loaded = currentWeek
-          ? WeeklyPlan(meals: plan, checked: checked)
+          ? WeeklyPlan(
+              meals: plan,
+              checked: checked,
+              checkedMenuAmounts: menuCheckedAmounts,
+            )
           : repository != null
           ? await repository.load(targetWeek, recipes)
           : localWeekCache[dateKey(targetWeek)] ?? WeeklyPlan();
       // Work on a copy: cancelling or failing must not alter a cached week.
       target = WeeklyPlan(
         meals: Map<int, PlannedMeal>.from(loaded.meals),
-        checked: Set<(String, String)>.from(loaded.checked),
+        checked: loaded.checksForMenuAmounts(menuAmountsFor(targetWeek)),
+        checkedMenuAmounts: menuAmountsFor(targetWeek),
       );
     } catch (_) {
       if (sameScope()) {
@@ -591,7 +607,7 @@ extension _PreparedMealViews on _PlanningPageState {
       original,
       target.meals.values,
       target.checked,
-      additionalItems: pantryShoppingItems,
+      additionalItems: shoppingAdditionalItemsFor(targetWeek),
     );
     if (currentWeek) {
       if (!await persist(target.meals, kept) || !mounted) return;
@@ -600,20 +616,29 @@ extension _PreparedMealViews on _PlanningPageState {
       try {
         await repository?.save(
           targetWeek,
-          WeeklyPlan(meals: target.meals, checked: kept),
+          WeeklyPlan(
+            meals: target.meals,
+            checked: kept,
+            checkedMenuAmounts: menuAmountsFor(targetWeek),
+          ),
         );
         if (repository == null) {
           await offlineCache.saveWeek(
             targetWeek,
             offlineScope,
-            WeeklyPlan(meals: target.meals, checked: kept),
-            extras: pantryShoppingItems,
+            WeeklyPlan(
+              meals: target.meals,
+              checked: kept,
+              checkedMenuAmounts: menuAmountsFor(targetWeek),
+            ),
+            extras: shoppingAdditionalItemsFor(targetWeek),
           );
         }
         if (!sameScope()) return;
         localWeekCache[dateKey(sourceWeek)] = WeeklyPlan(
           meals: Map<int, PlannedMeal>.from(plan),
           checked: Set<(String, String)>.from(checked),
+          checkedMenuAmounts: menuCheckedAmounts,
         );
         update(() {
           week = targetWeek;

@@ -49,7 +49,7 @@ void main() {
       await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
       await tester.tap(find.byKey(const ValueKey('week-primary-action')));
       await settleAccount(tester);
-      expect(find.text('Deine Woche. Dein Mix.'), findsOneWidget);
+      expect(find.text('Dein Wochenvorschlag'), findsOneWidget);
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(milliseconds: 30));
       });
@@ -66,7 +66,7 @@ void main() {
         },
       };
       backend.stateRevision++;
-      await tester.tap(find.text('Wochenplan bestätigen'));
+      await tester.tap(find.text('Wochenplan übernehmen'));
       await settleAccount(tester);
       await tester.pumpAndSettle();
       expect(find.text('Vorschlag bitte anpassen'), findsOneWidget);

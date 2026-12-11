@@ -1,6 +1,9 @@
 import '../../recipes/domain/recipe.dart';
+import '../../recipes/domain/recipe_quality.dart';
 import 'planning_resources.dart';
+import 'planning_offers.dart';
 import 'planning_diner.dart';
+import 'household_meal_options.dart';
 
 /// Dates are compared as calendar days, independent of DST and time of day.
 int calendarDay(DateTime date) =>
@@ -25,10 +28,14 @@ class PlannerProfile {
     this.tasteAdjustments = const {},
     this.effortPenalties = const {},
     this.resources = const PlanningResources(),
+    this.offers,
     this.diners = const [],
+    this.householdMode = HouseholdMealMode.adapt,
   });
   final PlanningResources resources;
+  final PlanningOffers? offers;
   final List<PlanningDiner> diners;
+  final HouseholdMealMode householdMode;
   final String diet;
   final Set<String> exclusions, hidden, favorites, cooked;
   final Map<String, int> ratings;
@@ -41,6 +48,7 @@ class PlannerDay {
     this.maxMinutes = 0,
     this.maxActiveMinutes = 0,
     this.servings = 2,
+    this.dinerIds,
   }) : assert(servings > 0),
        assert(maxMinutes >= 0),
        assert(maxActiveMinutes >= 0);
@@ -48,19 +56,38 @@ class PlannerDay {
   final int maxMinutes;
   final int maxActiveMinutes;
   final int servings;
+  final Set<String>? dinerIds;
 }
 
 class PlannerResult {
-  const PlannerResult(this.recipes, this.reasons, this.warnings, this.seed);
+  const PlannerResult(
+    this.recipes,
+    this.reasons,
+    this.warnings,
+    this.seed, {
+    this.offerCart,
+    this.repeatBlockedRecipes = 0,
+  });
   final Map<int, Recipe> recipes;
   final Map<int, List<String>> reasons;
   final List<String> warnings;
   final int seed;
+  final PlanningOfferCart? offerCart;
+  final int repeatBlockedRecipes;
 }
 
 class WeeklyPlanner {
   const WeeklyPlanner({this.beamWidth = 50}) : assert(beamWidth > 0);
   final int beamWidth;
+
+  List<PlanningDiner> dinersForDay(PlannerDay day, PlannerProfile profile) =>
+      profile.diners
+          .where(
+            (d) => day.dinerIds == null
+                ? d.participates
+                : day.dinerIds!.contains(d.id),
+          )
+          .toList();
 
   bool repeats(
     Recipe recipe,
@@ -69,7 +96,7 @@ class WeeklyPlanner {
   ) => history.any(
     (h) =>
         !h.skipped &&
-        h.recipeId == recipe.id &&
+        recipe.originIds.contains(h.recipeId) &&
         (calendarDay(date) - calendarDay(h.date)).abs() < 30,
   );
 
@@ -81,16 +108,18 @@ class WeeklyPlanner {
     bool allowRepeats = false,
   }) =>
       isDinnerRecipe(recipe) &&
+      !inspectRecipeQuality(recipe).hasBlockingIssues &&
       recipe.ingredients.isNotEmpty &&
-      (profile.diners.isEmpty || profile.diners.any((d) => d.participates)) &&
-      profile.diners
-          .where((d) => d.participates)
-          .every((d) => d.allows(recipe)) &&
+      (day.dinerIds == null ||
+          profile.diners.map((d) => d.id).toSet().containsAll(day.dinerIds!)) &&
+      (profile.diners.isEmpty || dinersForDay(day, profile).isNotEmpty) &&
+      (profile.diners.isEmpty ||
+          householdRecipeAllows(recipe, dinersForDay(day, profile))) &&
       (day.maxActiveMinutes == 0 ||
           (recipe.activeMinutes != null &&
               recipe.activeMinutes! <= day.maxActiveMinutes)) &&
-      !profile.hidden.contains(recipe.id) &&
-      profile.ratings[recipe.id] != 1 &&
+      !recipe.originIds.any(profile.hidden.contains) &&
+      !recipe.originIds.any((id) => profile.ratings[id] == 1) &&
       (day.maxMinutes == 0 || recipe.minutes <= day.maxMinutes) &&
       matchesVerifiedRestrictions(recipe, profile.diet, profile.exclusions) &&
       (allowRepeats || !repeats(recipe, day.date, history));
@@ -133,20 +162,52 @@ class WeeklyPlanner {
     double? pantryScore,
     int plannedServings = 0,
   }) {
-    final rating = profile.ratings[recipe.id];
+    final ids = recipe.originIds;
+    final ratings = ids
+        .map((id) => profile.ratings[id])
+        .whereType<int>()
+        .toList();
+    final rating = ratings.isEmpty
+        ? null
+        : (ratings.reduce((a, b) => a + b) / ratings.length).round();
+    final diners = dinersForDay(day, profile);
+    final liked = diners.fold<int>(
+      0,
+      (n, d) =>
+          n +
+          d.likes
+              .where(
+                (p) => recipe.ingredients.any(
+                  (i) => ingredientMatchesPreference(i, p),
+                ),
+              )
+              .length,
+    );
     final taste =
         ((rating == null
                     ? 50.0
                     : const {2: 15.0, 3: 50.0, 4: 80.0, 5: 100.0}[rating] ??
                           0) +
-                (profile.favorites.contains(recipe.id) ? 5 : 0) +
-                (profile.tasteAdjustments[recipe.id] ?? 0))
+                (ids.any(profile.favorites.contains) ? 5 : 0) +
+                ids.fold<double>(
+                      0,
+                      (n, id) => n + (profile.tasteAdjustments[id] ?? 0),
+                    ) /
+                    ids.length +
+                (liked * 3).clamp(0, 12) -
+                (recipe.householdVariants.any((v) => v.note.isNotEmpty)
+                    ? 2
+                    : 0))
             .clamp(0, 100);
     final time = day.maxMinutes == 0
         ? 70.0
         : (100 - 30 * recipe.minutes / day.maxMinutes).clamp(0, 100);
     final stockWeight = profile.resources.hasStock ? 15 : 0;
-    final budgetWeight = profile.resources.hasBudget ? 10 : 0;
+    final budgetWeight =
+        profile.resources.hasBudget && profile.offers?.usesCatalog != true
+        ? 10
+        : 0;
+    final offerWeight = profile.offers?.available == true ? 25 : 0;
     final stockFit =
         pantryScore ??
         profile.resources.pantryScores(
@@ -167,8 +228,16 @@ class WeeklyPlanner {
                   day.servings,
                   plannedServings == 0 ? day.servings : plannedServings,
                 ) +
+            offerWeight *
+                (profile.offers?.recipeScore(
+                      recipe,
+                      day.date,
+                      day.servings,
+                      plannedServings: plannedServings,
+                    ) ??
+                    50) +
             5 * (profile.cooked.contains(recipe.id) ? 50 : 70)) /
-        (75 + stockWeight + budgetWeight);
+        (75 + stockWeight + budgetWeight + offerWeight);
   }
 
   PlannerResult generate({
@@ -182,29 +251,35 @@ class WeeklyPlanner {
   }) {
     final pool = {for (final r in catalog) r.id: r}.values.toList()
       ..sort((a, b) => a.id.compareTo(b.id));
+    bool usable(Recipe r, int key, bool repeatsAllowed) =>
+        eligible(
+          r,
+          days[key]!,
+          profile,
+          history,
+          allowRepeats: repeatsAllowed,
+        ) &&
+        !fixed.entries.any(
+          (f) =>
+              f.value.originIds.intersection(r.originIds).isNotEmpty &&
+              (calendarDay(days[f.key]!.date) - calendarDay(days[key]!.date))
+                      .abs() <
+                  30,
+        );
+    List<Recipe> candidatesFor(int key, bool repeatsAllowed) =>
+        (profile.diners.isEmpty
+                ? pool
+                : householdMealOptions(
+                    catalog: pool,
+                    diners: dinersForDay(days[key]!, profile),
+                    mode: profile.householdMode,
+                    canUse: (r) => usable(r, key, repeatsAllowed),
+                  ))
+            .where((r) => usable(r, key, repeatsAllowed))
+            .toList();
     final candidates = {
-      for (final d in days.entries)
-        if (!fixed.containsKey(d.key))
-          d.key: pool
-              .where(
-                (r) =>
-                    eligible(
-                      r,
-                      d.value,
-                      profile,
-                      history,
-                      allowRepeats: allowRepeats,
-                    ) &&
-                    !fixed.entries.any(
-                      (f) =>
-                          f.value.id == r.id &&
-                          (calendarDay(days[f.key]!.date) -
-                                      calendarDay(d.value.date))
-                                  .abs() <
-                              30,
-                    ),
-              )
-              .toList(),
+      for (final key in days.keys)
+        if (!fixed.containsKey(key)) key: candidatesFor(key, allowRepeats),
     };
     final order = candidates.keys.toList()
       ..sort((a, b) {
@@ -219,7 +294,7 @@ class WeeklyPlanner {
     final baseScores = {
       for (final d in days.entries)
         d.key: {
-          for (final r in [...pool, ...fixed.values])
+          for (final r in [...pool, ...fixed.values, ...?candidates[d.key]])
             r.id: score(
               r,
               d.value,
@@ -277,11 +352,26 @@ class WeeklyPlanner {
         final stockScores = profile.resources.pantryScores(meals, {
           for (final d in days.entries) d.key: (d.value.date, d.value.servings),
         });
-        final denominator = 90 + (profile.resources.hasBudget ? 10 : 0);
+        final denominator =
+            90 +
+            (profile.resources.hasBudget ? 10 : 0) +
+            (profile.offers?.available == true ? 25 : 0);
         total += stockScores.values.fold<double>(
           0,
           (sum, s) => sum + (s - 50) * 15 / denominator,
         );
+      }
+      if (profile.offers?.available == true) {
+        final cart = profile.offers!.quote(meals, {
+          for (final d in days.entries) d.key: (d.value.date, d.value.servings),
+        });
+        total += cart.reuseScore;
+        if (profile.offers!.usesCatalog) {
+          total +=
+              (cart.costScore(budget: profile.offers!.budget) - 50) *
+              .2 *
+              meals.length;
+        }
       }
       return total;
     }
@@ -298,7 +388,11 @@ class WeeklyPlanner {
       final next = <Map<int, Recipe>>[];
       for (final partial in beam) {
         for (final r in candidates[day]!) {
-          if (partial.values.any((v) => v.id == r.id)) continue;
+          if (partial.values.any(
+            (v) => v.originIds.intersection(r.originIds).isNotEmpty,
+          )) {
+            continue;
+          }
           next.add({...partial, day: r});
         }
         next.add({
@@ -320,7 +414,31 @@ class WeeklyPlanner {
       beam = next.take(beamWidth).toList();
     }
     final best = beam.first;
+    final repeatBlockedRecipes = allowRepeats
+        ? 0
+        : <String>{
+            for (final key in days.keys.where((key) => !best.containsKey(key)))
+              for (final recipe in candidatesFor(key, true))
+                if (repeats(recipe, days[key]!.date, history) &&
+                    !best.values.any(
+                      (used) => used.originIds
+                          .intersection(recipe.originIds)
+                          .isNotEmpty,
+                    ))
+                  recipe.id,
+          }.length;
     final warnings = <String>[];
+    final offerCart = profile.offers?.quote(best, {
+      for (final day in days.entries)
+        day.key: (day.value.date, day.value.servings),
+    });
+    if (profile.offers != null && !profile.offers!.available) {
+      warnings.add(
+        profile.offers!.usesCatalog
+          ? 'Für deine Filiale und Einkaufsart fehlen frische Katalogpreise. Produktkatalog und Zutatenzuordnungen prüfen. Der Vorschlag nutzt die übrigen Vorgaben.'
+          : 'Für deinen Einkaufstag liegen keine frischen, gültigen REWE-Angebote des gewählten Marktes vor. Der Vorschlag wurde ohne Angebotsbevorzugung erstellt.',
+      );
+    }
     if (profile.diners.isNotEmpty &&
         !profile.diners.any((d) => d.participates)) {
       warnings.add(
@@ -328,7 +446,16 @@ class WeeklyPlanner {
       );
     }
     final unknownDiners = profile.diners
-        .where((d) => d.participates && !d.rulesKnown)
+        .where(
+          (d) =>
+              days.values.any(
+                (day) => dinersForDay(
+                  day,
+                  profile,
+                ).any((active) => active.id == d.id),
+              ) &&
+              !d.rulesKnown,
+        )
         .toList();
     if (unknownDiners.isNotEmpty) {
       warnings.add(
@@ -347,7 +474,7 @@ class WeeklyPlanner {
             days[e.key]!.servings,
           )!,
     };
-    if (profile.resources.hasBudget) {
+    if (profile.resources.hasBudget && profile.offers?.usesCatalog != true) {
       if (knownCosts.isNotEmpty) {
         final total = knownCosts.values.fold<double>(0, (a, b) => a + b);
         warnings.add(
@@ -372,23 +499,8 @@ class WeeklyPlanner {
       );
     }
     if (best.length < days.length) {
-      final blocked = candidates.entries
-          .where(
-            (e) =>
-                e.value.isEmpty &&
-                pool.any(
-                  (r) => eligible(
-                    r,
-                    days[e.key]!,
-                    profile,
-                    history,
-                    allowRepeats: true,
-                  ),
-                ),
-          )
-          .length;
       warnings.add(
-        'Für ${days.length - best.length} Tage fehlen passende Rezepte.${blocked > 0 ? ' Geeignete Gerichte liegen noch in der 30-Tage-Pause.' : ' Ausschlüsse, Kochzeit oder fehlende geeignete Rezepte begrenzen die Auswahl.'}',
+        'Für ${days.length - best.length} Tage fehlen passende Rezepte.${repeatBlockedRecipes > 0 ? ' Geeignete Gerichte liegen noch in der 30-Tage-Pause.' : ' Ausschlüsse, Kochzeit oder fehlende geeignete Rezepte begrenzen die Auswahl.'}',
       );
     }
     final sides = <String, int>{};
@@ -464,6 +576,14 @@ class WeeklyPlanner {
             if (profile.ratings[e.value.id] != null)
               'Deine Bewertung: ${profile.ratings[e.value.id]} Sterne',
             if (profile.favorites.contains(e.value.id)) 'Dein Favorit',
+            if (profile.offers?.recipeOfferNames(
+                  e.value,
+                  days[e.key]!.date,
+                  days[e.key]!.servings,
+                )
+                case final names?)
+              if (names.isNotEmpty)
+                'REWE-Angebot passt: ${names.take(2).join(', ')}',
             if (!profile.cooked.contains(e.value.id))
               'Bisher nicht als gekocht erfasst',
             if ((stockScores[e.key] ?? 50) > 50)
@@ -487,6 +607,8 @@ class WeeklyPlanner {
       },
       warnings,
       seed,
+      offerCart: offerCart,
+      repeatBlockedRecipes: repeatBlockedRecipes,
     );
   }
 }

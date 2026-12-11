@@ -1,0 +1,14 @@
+[functions.recipe-import]
+verify_jwt = false
+
+[functions.household-push]
+verify_jwt = false
+
+[functions.market-offers]
+verify_jwt = false
+
+[functions.rewe-catalog]
+verify_jwt = false
+
+[functions.rewe-catalog-worker]
+verify_jwt = false

@@ -77,64 +77,7 @@ extension _PlanningSurvey on _PlanningPageState {
     if (draft != null) return proposalView();
     if (proposalConfirmed) return planView();
     if (plan.isNotEmpty) return planView();
-    return [
-      title('Deine Woche'),
-      gap(5),
-      Text('Ein guter Plan beginnt mit deinem Geschmack.', style: muted),
-      gap(12),
-      weekActionCard(),
-      TextButton.icon(
-        onPressed: loading || saving || readOnlyShared
-            ? null
-            : reusePreviousWeek,
-        icon: const Icon(Icons.history),
-        label: const Text('Vorwoche als Entwurf verwenden'),
-      ),
-      gap(18),
-      panel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            section('Von der Idee auf deinen Teller'),
-            for (final text in [
-              '1   Rezepte kennenlernen',
-              '2   Vorlieben merken',
-              '3   Wochenplan vorschlagen lassen',
-              '4   Einzelne Gerichte austauschen',
-            ]) ...[Text(text, style: const TextStyle(fontSize: 14)), gap(12)],
-          ],
-        ),
-      ),
-      gap(18),
-      section('Diese könnten dir schmecken'),
-      if (dinnerRecipes.isNotEmpty)
-        panel(
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: SizedBox(
-                width: 64,
-                child: recipePhoto(dinnerRecipes.first, height: 70),
-              ),
-            ),
-            title: Text(dinnerRecipes.first.name),
-            subtitle: Text(
-              '${dinnerRecipes.first.minutes} Min. · Rezept kennenlernen →',
-            ),
-            onTap: () {
-              selectTab(0);
-              details(dinnerRecipes.first);
-            },
-          ),
-        ),
-      gap(18),
-      surveyCard(
-        'Deine Wünsche einmal festlegen',
-        'Ernährung, Ausschlüsse, Personen, Tage, Kochzeit und Budget – alles auf einer Seite.',
-        color: AppColors.softGreen,
-      ),
-    ];
+    return weekOverview(empty: true);
   }
 
   List<Widget> surveyView() => [
@@ -178,8 +121,9 @@ extension _PlanningSurvey on _PlanningPageState {
 
   Future<void> startPlanning() async {
     if (saving || loading) return;
+    selectTab(1);
     if (!surveyCompleted) {
-      final accepted = await editFoodPreferences();
+      final accepted = await editFoodPreferences(creatingPlan: true);
       if (!accepted || !mounted) return;
     }
     if (saving || loading) return;
@@ -350,7 +294,7 @@ extension _PlanningSurvey on _PlanningPageState {
     surveyCard(
       'Allergien sind keine Geschmackssache.',
       'Feste Ausschlüsse gelten immer. Bei Ausschlüssen werden nur Rezepte mit geprüften Zutaten- und Allergendaten vorgeschlagen.',
-      color: const Color(0xFFF6E9CF),
+      color: AppColors.warningBackground,
     ),
     gap(12),
     Text(
@@ -493,6 +437,7 @@ extension _PlanningSurvey on _PlanningPageState {
           ),
           gap(12),
           DropdownButtonFormField<int>(
+            borderRadius: BorderRadius.circular(18),
             isExpanded: true,
             initialValue: startDay,
             decoration: const InputDecoration(labelText: 'Starttag'),
@@ -557,7 +502,11 @@ extension _PlanningSurvey on _PlanningPageState {
     ),
   ];
 
-  bool recipeMatchesPlanning(Recipe recipe, {bool includePersonal = true}) {
+  bool recipeMatchesPlanning(
+    Recipe recipe, {
+    bool includePersonal = true,
+    int? minutesLimit,
+  }) {
     if (!isDinnerRecipe(recipe)) return false;
     final activeExclusions = {
       ...exclusions,
@@ -566,7 +515,8 @@ extension _PlanningSurvey on _PlanningPageState {
     if (hiddenRecipes.contains(recipe.id) || recipeRatings[recipe.id] == 1) {
       return false;
     }
-    if (maxMinutes > 0 && recipe.minutes > maxMinutes) return false;
+    final limit = minutesLimit ?? maxMinutes;
+    if (limit > 0 && recipe.minutes > limit) return false;
     if (recipe.ingredients.isEmpty) return false;
     return matchesVerifiedRestrictions(recipe, diet, activeExclusions) &&
         planningDiners
@@ -624,7 +574,9 @@ extension _PlanningSurvey on _PlanningPageState {
 
   PlannerProfile get plannerProfile => PlannerProfile(
     resources: planningResources,
+    offers: planningOffers,
     diners: planningDiners,
+    householdMode: householdMealSettings.mode,
     diet: diet,
     exclusions: {...exclusions, ...personalExclusions},
     hidden: {...hiddenRecipes, ...deferredRecipes},
@@ -670,7 +622,11 @@ extension _PlanningSurvey on _PlanningPageState {
     for (final h in cookingHistory) {
       final date = DateTime.tryParse(h['date'] as String? ?? '');
       if (date != null) {
-        result.add(PlanningOccurrence(h['recipeId'] as String, date));
+        for (final id
+            in (h['sourceRecipeIds'] as List? ?? [h['recipeId']])
+                .cast<String>()) {
+          result.add(PlanningOccurrence(id, date));
+        }
       }
     }
     for (final entry in {
@@ -681,19 +637,22 @@ extension _PlanningSurvey on _PlanningPageState {
       final statuses = weeklyReviews[entry.key]?['statuses'] as Map? ?? {};
       for (final meal in entry.value.meals.entries) {
         if (meal.value.preparedMealId != null) continue;
-        result.add(
-          PlanningOccurrence(
-            meal.value.recipe.id,
-            monday.add(Duration(days: meal.key)),
-            skipped: statuses['${meal.key}'] == 'notCooked',
-          ),
-        );
+        for (final origin in meal.value.recipe.originIds) {
+          result.add(
+            PlanningOccurrence(
+              origin,
+              monday.add(Duration(days: meal.key)),
+              skipped: statuses['${meal.key}'] == 'notCooked',
+            ),
+          );
+        }
       }
     }
     return result;
   }
 
   Future<void> refreshPlanningHousehold() async {
+    if (offlineEditsAvailable) return;
     final scope = activeHouseholdId;
     if (scope == null || householdRepository == null) return;
     final seed = plannerSeed;
@@ -768,15 +727,22 @@ extension _PlanningSurvey on _PlanningPageState {
       }
     }
     if (!mounted) return;
+    if (planningOfferOptions.enabled) {
+      update(() => loading = true);
+      try { await preparePlanningOffers(); }
+      finally { if (mounted) update(() => loading = false); }
+      if (!mounted || activeHouseholdId != targetScope || dateKey(week) != targetWeek) return;
+    }
     final result = const WeeklyPlanner().generate(
       catalog: recipes,
       days: {
-        for (var day = startDay; day < startDay + planningDays; day++)
+        for (final day in planningDayIndices)
           day: PlannerDay(
             week.add(Duration(days: day)),
+            dinerIds: dinerIdsOnDay(day),
             servings: acceptedDays.contains(day)
                 ? (draft?[day]?.servings ?? servings)
-                : servings,
+                : dinerPortionsOnDay(day).clamp(1, 99),
             maxMinutes:
                 dayTimeLimits[dateKey(week.add(Duration(days: day)))] ??
                 maxMinutes,
@@ -787,9 +753,7 @@ extension _PlanningSurvey on _PlanningPageState {
       seed: plannerSeed,
       fixed: {
         for (final day in acceptedDays)
-          if (draft?[day] != null &&
-              day >= startDay &&
-              day < startDay + planningDays)
+          if (draft?[day] != null && planningDayIndices.contains(day))
             day: draft![day]!.recipe,
       },
       allowRepeats: allowRepeats,
@@ -797,6 +761,7 @@ extension _PlanningSurvey on _PlanningPageState {
     update(() {
       allowPlanRepeats = allowRepeats;
       plannerResult = result;
+      proposalExpandedDays.clear();
       surveyStep = 0;
       editingPlan = false;
       acceptedDays.removeWhere((day) => !result.recipes.containsKey(day));
@@ -810,10 +775,15 @@ extension _PlanningSurvey on _PlanningPageState {
             e.value,
             acceptedDays.contains(e.key)
                 ? (draft?[e.key]?.servings ?? servings)
-                : servings,
+                : dinerPortionsOnDay(e.key).clamp(1, 99),
             eatLeftoversNextDay: acceptedDays.contains(e.key)
                 ? (draft?[e.key]?.eatLeftoversNextDay ?? false)
                 : false,
+            shoppingSnapshot:
+                acceptedDays.contains(e.key) &&
+                    draft?[e.key]?.recipe.id == e.value.id
+                ? draft![e.key]!.shoppingSnapshot
+                : null,
           ),
       };
     });
@@ -832,18 +802,14 @@ extension _PlanningSurvey on _PlanningPageState {
       swappingDay = null;
       selectedReplacement = null;
       draft = Map<int, PlannedMeal>.from(plan);
+      proposalExpandedDays.clear();
       acceptedDays
         ..clear()
         ..addAll(plan.keys);
     });
   }
 
-  void startPlanMealSwap(int day) {
-    editExistingPlan();
-    if (draft != null) swapProposal(day);
-  }
-
-  void toggleLeftoversNextDay(int day, bool enabled) {
+  Future<void> toggleLeftoversNextDay(int day, bool enabled) async {
     if (saving || loading) return;
     if (draft != null) {
       final meal = draft![day];
@@ -854,11 +820,8 @@ extension _PlanningSurvey on _PlanningPageState {
                 ? (meal.servings ~/ 2 < 1 ? 1 : meal.servings ~/ 2)
                 : meal.servings);
       update(() {
-        draft![day] = PlannedMeal(
-          meal.recipe,
+        draft![day] = meal.withServings(
           nextServings,
-          preparedMealId: meal.preparedMealId,
-          preparedConsumed: meal.preparedConsumed,
           eatLeftoversNextDay: enabled,
         );
       });
@@ -873,15 +836,9 @@ extension _PlanningSurvey on _PlanningPageState {
         : (meal.eatLeftoversNextDay
               ? (meal.servings ~/ 2 < 1 ? 1 : meal.servings ~/ 2)
               : meal.servings);
-    saveMeals(
+    await saveMeals(
       Map<int, PlannedMeal>.from(plan)
-        ..[day] = PlannedMeal(
-          meal.recipe,
-          nextServings,
-          preparedMealId: meal.preparedMealId,
-          preparedConsumed: meal.preparedConsumed,
-          eatLeftoversNextDay: enabled,
-        ),
+        ..[day] = meal.withServings(nextServings, eatLeftoversNextDay: enabled),
     );
   }
 }

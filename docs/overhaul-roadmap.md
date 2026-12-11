@@ -1,5 +1,11 @@
 # Überarbeitung der App
 
+Der [sechsteilige Funktionsausbau vom 06.12.2026](next-functions.md) ergänzt
+Bonbudget, Wochenvorlagen, vorbereiteten Web-Push, Offline-Bearbeitung,
+Rezeptprüfung und native Anmeldelinks. Öffentliche Adresse, Server-Aktivierung
+und physische Geräteprüfungen stehen noch aus; die erforderlichen Schritte sind
+im verlinkten Dokument gesammelt.
+
 Priorisierung aus der Analyse vom 25.11.2026:
 
 1. Datenverwaltung: lokale Bereinigung, persönliche Cloud-Daten und Kontolöschung
@@ -12,10 +18,21 @@ Priorisierung aus der Analyse vom 25.11.2026:
    Details und Tests: [Einheitliche Mengen](weekly-planner.md#einheitliche-mengen-und-einkaufshäkchen).
 4. Offline-Nutzung und dauerhafte mobile Speicherung ausbauen. Im Code umgesetzt;
    Umfang, Abgleich und Web-Build: [Offline-Nutzung](offline.md).
-5. Rezeptqualität und Veröffentlichungsprüfung verbessern.
-6. Synchronisierung und zusammengehörige Haushaltsänderungen absichern.
+5. Rezeptqualität und Veröffentlichungsprüfung verbessern. Der Ausbau vom
+   05.12.2026 ergänzt 16 schnelle Tauschgerichte und drei gezielte Prüfungen
+   bestehender Rezepte; Daten, Grenzen und Aktivierung: [Tauschgerichte](quick-swap-catalog.md).
+   Eine allgemeine redaktionelle Veröffentlichungsprüfung bleibt ein eigener Schritt.
+6. Synchronisierung und zusammengehörige Haushaltsänderungen absichern. Im Code
+   umgesetzt: automatischer Haushaltsabgleich, Zusammenführen unabhängiger
+   Änderungen, Vergleich bei Tageskonflikten und Rezeptmeldungen für alle
+   Mitglieder. Umfang, Tests und Aktivierung: [Haushaltsabgleich](household-live.md).
 7. Alltagstauglichen Einkauf mit Kategorien, Packungsgrößen und bestätigter
-   Übernahme gekaufter Mengen in den Vorrat ausbauen.
+   Übernahme gekaufter Mengen in den Vorrat ausbauen. Im Code umgesetzt;
+   die Überarbeitung vom 06.12.2026 ergänzt Mengenanzeigen, getrennte offene und
+   erledigte Artikel sowie feste Einkaufsaktionen. Details: [Einkaufsliste](everyday-features.md#einkaufsliste).
+   Die Vorratsseite ergänzt „Bald verbrauchen“, Lagerorte einschließlich Gefrierfach,
+   schnelle Mengenänderung, Verbrauch mit Rückgängig und Rezepte mit genauen
+   Fehlmengen. Details: [Vorratsübersicht](everyday-features.md#vorratsübersicht).
 8. Planung, Vorrat, Einkauf und Kochmodus technisch entflechten. Erster Schritt:
    Der Kochmodus besitzt seinen eigenen Sitzungszustand in
    `lib/features/meal_planning/presentation/cooking_session.dart`; Planung,
@@ -31,3 +48,12 @@ Priorisierung aus der Analyse vom 25.11.2026:
 
 Weitere Produktthemen: echter Webseiten-Rezeptimport, eigene Mahlzeitenbereiche
 für Frühstück und Mittagessen sowie situationsabhängige Aktionen auf der Startseite.
+
+## Beauftragter Ausbau vom 02.12.2026
+
+Die Punkte für wiederkehrende Einkäufe, gekaufte Mengen im Vorrat, Erinnerungen,
+Rezept-Linkimport, Packungsgrößen und Haushaltswünsche sind im Projekt umgesetzt.
+Aktivierung und Prüfungen: [Alltagserweiterungen](everyday-features.md).
+Frühstück und Mittagessen sind ausdrücklich zurückgestellt.
+Als nächster eigener Modus folgt [Gäste & Menüs](guest-menus.md): Anlass und Gäste
+erfassen, mehrere Gänge auswählen und den gesamten Menübedarf einmalig einkaufen.

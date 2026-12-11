@@ -6,6 +6,63 @@ extension _RecipeDiscovery on _PlanningPageState {
       collectionPage == 0 &&
       openedRecipe == null &&
       cookingSession.page == 0;
+
+  List<Recipe> get discoveryCatalog {
+    if (recipeCategory != 'dessert' && recipeCategory != 'cake') {
+      return dinnerRecipes;
+    }
+    return recipes
+        .where(
+          (recipe) =>
+              recipe.categories.any(const {'dessert', 'cake'}.contains) ||
+              recipe.mealTypes?.contains('dessert') == true,
+        )
+        .toList();
+  }
+
+  List<Recipe> get discoveryFilteredRecipes {
+    final search = query.trim().toLowerCase();
+    return discoveryCatalog.where((recipe) {
+      final inStock = recipe.ingredients.any(
+        (ingredient) => pantry.any(
+          (item) =>
+              (item['name'] as String).toLowerCase() ==
+              ingredient.name.toLowerCase(),
+        ),
+      );
+      return !hiddenRecipes.contains(recipe.id) &&
+          (search.isEmpty ||
+              recipe.name.toLowerCase().contains(search) ||
+              recipe.ingredients.any(
+                (ingredient) => ingredient.name.toLowerCase().contains(search),
+              )) &&
+          (recipeCategory == null ||
+              recipe.categories.contains(recipeCategory) ||
+              (recipeCategory == 'vegetarian' &&
+                  recipe.categories.contains('vegan'))) &&
+          (recipeFilter != 1 || rememberedRecipes.contains(recipe.id)) &&
+          (recipeFilter != 2 || favoriteRecipes.contains(recipe.id)) &&
+          (recipeFilter != 3 || inStock);
+    }).toList();
+  }
+
+  void loadMoreDiscoveryRecipes() {
+    if (!recipeDiscoveryActive ||
+        _discoveryAutoLoadPending ||
+        !recipeDiscoveryScrollController.hasClients) {
+      return;
+    }
+    if (recipeDiscoveryScrollController.position.extentAfter > 500 ||
+        discoveryFilteredRecipes.length <= discoveryVisibleLimit) {
+      return;
+    }
+    _discoveryAutoLoadPending = true;
+    revealMoreDiscoveryRecipes();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _discoveryAutoLoadPending = false;
+    });
+  }
+
   Widget recipePinnedHeader() => Container(
     padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
     color: Theme.of(context).scaffoldBackgroundColor,
@@ -13,12 +70,38 @@ extension _RecipeDiscovery on _PlanningPageState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          'Rezepte entdecken',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontSize: 25),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Rezepte entdecken',
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 30, height: 1.15, letterSpacing: -0.6),
+              ),
+            ),
+            const SizedBox(width: 8),
+            // Gemerkt: Favoriten, gemerkte Rezepte und eigene Ordner.
+            IconButton.outlined(
+              key: const ValueKey('open-saved-recipes'),
+              tooltip: 'Gemerkt',
+              onPressed: showRecipeCollection,
+              style: IconButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                side: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+              ),
+              icon: Icon(
+                rememberedRecipes.isEmpty && favoriteRecipes.isEmpty
+                    ? Icons.bookmark_border
+                    : Icons.bookmark,
+                size: 21,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ],
         ),
-        gap(12),
+        gap(14),
         TextField(
           controller: searchController,
           decoration: InputDecoration(
@@ -39,11 +122,22 @@ extension _RecipeDiscovery on _PlanningPageState {
                   ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(24),
-              borderSide: BorderSide.none,
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(24),
-              borderSide: BorderSide.none,
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(24),
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -59,103 +153,20 @@ extension _RecipeDiscovery on _PlanningPageState {
     ),
   );
 
+  /// „+“-Schnellmenü: Stift (eigenes Rezept) gleitet nach oben, Link
+  /// (Import) nach links. Die Filter liegen als Pillen in der Kategorie-Leiste.
   Widget recipeDiscoveryControls() {
     if (cloudOffline) return const SizedBox.shrink();
-    final colors = Theme.of(context).colorScheme;
-    Widget action(String tooltip, IconData icon, VoidCallback? onPressed) =>
-        Material(
-          color: colors.primaryContainer,
-          elevation: 3,
-          shadowColor: Colors.black.withValues(alpha: .18),
-          shape: const CircleBorder(),
-          child: IconButton(
-            tooltip: tooltip,
-            onPressed: onPressed,
-            color: colors.primary,
-            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-            icon: Icon(icon, size: 25),
-          ),
-        );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            action(
-              admin ? 'Rezept erstellen' : 'Eigenes Rezept erstellen',
-              Icons.add,
-              admin
-                  ? (adminActionBusy ? null : () => adminRecipeAction('create'))
-                  : () => editPersonalRecipe(),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            action(
-              'Rezept importieren',
-              Icons.file_download_outlined,
-              () => update(() {
-                collectionImportReturnPage = 0;
-                collectionPage = 3;
-                personalRecipeError = null;
-              }),
-            ),
-            const SizedBox(width: 12),
-            Material(
-              color: colors.primaryContainer,
-              elevation: 3,
-              shadowColor: Colors.black.withValues(alpha: .18),
-              shape: const CircleBorder(),
-              child: PopupMenuButton<int>(
-                tooltip: 'Rezeptauswahl ändern',
-                icon: Icon(
-                  recipeFilter == 0 ? Icons.favorite_border : Icons.favorite,
-                  color: colors.primary,
-                  size: 25,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 240),
-                style: IconButton.styleFrom(
-                  fixedSize: const Size(48, 48),
-                  shape: const CircleBorder(),
-                ),
-                initialValue: recipeFilter,
-                onSelected: (value) {
-                  update(() {
-                    recipeFilter = value;
-                    discoveryVisibleLimit = 12;
-                  });
-                },
-                itemBuilder: (context) => [
-                  for (final (value, label, icon) in [
-                    (0, 'Alle Rezepte', Icons.restaurant_outlined),
-                    (1, 'Gemerkt', Icons.bookmark_border),
-                    (2, 'Favoriten', Icons.favorite_border),
-                    (3, 'Aus Vorrat', Icons.kitchen_outlined),
-                  ])
-                    PopupMenuItem(
-                      value: value,
-                      child: Row(
-                        children: [
-                          Icon(icon, size: 20),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(label)),
-                          if (recipeFilter == value)
-                            const Icon(Icons.check, size: 18),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
+    return RecipeSpeedDial(
+      createTooltip: admin ? 'Rezept erstellen' : 'Eigenes Rezept schreiben',
+      onCreate: admin
+          ? (adminActionBusy ? null : () => adminRecipeAction('create'))
+          : () => editPersonalRecipe(),
+      onImport: () => update(() {
+        collectionImportReturnPage = 0;
+        collectionPage = 3;
+        personalRecipeError = null;
+      }),
     );
   }
 
@@ -190,24 +201,31 @@ extension _RecipeDiscovery on _PlanningPageState {
   };
 
   Color categoryAccent(String key) => switch (key) {
-    'meat' || 'grilling' => const Color(0xFF9B614E),
-    'fish' => const Color(0xFF467A87),
-    'vegetarian' || 'vegan' || 'salad' => const Color(0xFF547B4C),
-    'dessert' || 'cake' || 'baking' => const Color(0xFF9A6A7D),
-    'pasta' || 'rice' || 'potato' || 'bread' => const Color(0xFFA1783E),
+    'meat' || 'grilling' => AppColors.categoryMeat,
+    'fish' => AppColors.categoryFish,
+    'vegetarian' || 'vegan' || 'salad' => AppColors.categoryVegetables,
+    'dessert' || 'cake' || 'baking' => AppColors.categoryDessert,
+    'pasta' || 'rice' || 'potato' || 'bread' => AppColors.categoryStarch,
     _ => AppColors.sage,
   };
 
   Widget recipeCategoryTile(String key, String label) {
-    final selected = key == 'favorites'
-        ? recipeFilter == 2 && recipeCategory == null
+    // Filter-Pillen ersetzen das frühere Herz-Menü.
+    const filters = {'remembered': 1, 'favorites': 2, 'pantry': 3};
+    const filterIcons = {
+      'remembered': Icons.bookmark_border,
+      'favorites': Icons.favorite_border,
+      'pantry': Icons.kitchen_outlined,
+    };
+    final filter = filters[key];
+    final selected = filter != null
+        ? recipeFilter == filter && recipeCategory == null
         : recipeFilter == 0 && (recipeCategory ?? 'all') == key;
     final colors = Theme.of(context).colorScheme;
     void select() => update(() {
-      recipeFilter = key == 'favorites' ? 2 : 0;
+      recipeFilter = filter == null || selected ? 0 : filter;
       discoveryVisibleLimit = 12;
-      recipeCategory =
-          key == 'favorites' || key == 'all' || recipeCategory == key
+      recipeCategory = filter != null || key == 'all' || recipeCategory == key
           ? null
           : key;
     });
@@ -219,28 +237,45 @@ extension _RecipeDiscovery on _PlanningPageState {
       onTap: select,
       child: Material(
         key: selected ? recipeCategoryAnchor : null,
-        color: selected ? AppColors.sage : colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+        color: selected ? colors.onSurface : Colors.transparent,
+        shape: StadiumBorder(
           side: BorderSide(
             color: selected
-                ? AppColors.sage
-                : colors.outlineVariant.withValues(alpha: .6),
+                ? colors.onSurface
+                : colors.outline.withValues(alpha: .55),
           ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: select,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? Colors.white : colors.onSurface,
-              ),
+            padding: EdgeInsets.fromLTRB(
+              filterIcons[key] == null ? 16 : 12,
+              10,
+              16,
+              10,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (filterIcons[key] != null) ...[
+                  Icon(
+                    filterIcons[key],
+                    size: 15,
+                    color: selected ? colors.surface : colors.secondary,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: selected ? colors.surface : colors.onSurface,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -355,27 +390,7 @@ extension _RecipeDiscovery on _PlanningPageState {
   }
 
   List<Widget> recipeDiscoveryView() {
-    final filtered = dinnerRecipes.where((recipe) {
-      final search = query.trim().toLowerCase();
-      final inStock = recipe.ingredients.any(
-        (i) => pantry.any(
-          (p) => (p['name'] as String).toLowerCase() == i.name.toLowerCase(),
-        ),
-      );
-      return !hiddenRecipes.contains(recipe.id) &&
-          (search.isEmpty ||
-              recipe.name.toLowerCase().contains(search) ||
-              recipe.ingredients.any(
-                (i) => i.name.toLowerCase().contains(search),
-              )) &&
-          (recipeCategory == null ||
-              recipe.categories.contains(recipeCategory) ||
-              (recipeCategory == 'vegetarian' &&
-                  recipe.categories.contains('vegan'))) &&
-          (recipeFilter != 1 || rememberedRecipes.contains(recipe.id)) &&
-          (recipeFilter != 2 || favoriteRecipes.contains(recipe.id)) &&
-          (recipeFilter != 3 || inStock);
-    }).toList();
+    final filtered = discoveryFilteredRecipes;
     final searching =
         query.trim().isNotEmpty || recipeCategory != null || recipeFilter != 0;
     final now = DateTime.now();
@@ -387,11 +402,6 @@ extension _RecipeDiscovery on _PlanningPageState {
     final featured = filtered.isEmpty
         ? null
         : filtered[searching ? 0 : dayIndex % filtered.length];
-    final popular = filtered.where((r) => r.favoriteCount > 0).toList()
-      ..sort((a, b) {
-        final value = b.favoriteCount.compareTo(a.favoriteCount);
-        return value == 0 ? a.name.compareTo(b.name) : value;
-      });
     final remainingRecipes = filtered
         .where((recipe) => recipeFilter != 0 || recipe.id != featured?.id)
         .toList();
@@ -402,9 +412,16 @@ extension _RecipeDiscovery on _PlanningPageState {
             tooltip: 'Kategorien durchsuchen',
             onPressed: showRecipeCategories,
             visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              shape: const CircleBorder(),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outline
+                    .withValues(alpha: .55),
+              ),
+            ),
             icon: const Icon(Icons.tune_rounded, size: 20),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -412,7 +429,7 @@ extension _RecipeDiscovery on _PlanningPageState {
                 children: [
                   for (final entry in {
                     'all': 'Alle',
-                    'favorites': 'Favoriten',
+                    'pantry': 'Aus Vorrat',
                     ...Map.of(discoveryCategories)..remove('all'),
                   }.entries)
                     Padding(
@@ -450,7 +467,7 @@ extension _RecipeDiscovery on _PlanningPageState {
       if (filtered.isEmpty)
         panel(
           Text(
-            dinnerRecipes.isEmpty
+            discoveryCatalog.isEmpty
                 ? 'Noch keine veröffentlichten Rezepte vorhanden.'
                 : recipeFilter == 2
                 ? 'Noch keine Favoriten für diese Auswahl. Markiere ein Rezept mit „Favorit“.'
@@ -464,39 +481,19 @@ extension _RecipeDiscovery on _PlanningPageState {
         ),
       if (featured != null && recipeFilter == 0)
         recipeCard(featured, featured: true),
-      if (!searching) ...[
-        gap(26),
-        section('Beliebte Rezepte'),
-        if (popular.isEmpty)
-          panel(
-            Text(
-              'Hier erscheinen Rezepte, die besonders häufig als Favorit gespeichert wurden. Es liegen noch keine Favoritenzahlen vor.',
-              style: muted,
-            ),
-          ),
-        if (popular.isNotEmpty) recipeGrid(popular.take(4).toList()),
-      ],
       if ((recipeFilter != 0 && filtered.isNotEmpty) ||
           filtered.length > 1) ...[
         gap(20),
         if (recipeFilter == 0)
           section(searching ? 'Weitere Treffer' : 'Weitere Rezepte'),
         recipeGrid(remainingRecipes.take(discoveryVisibleLimit).toList()),
-        if (remainingRecipes.length > discoveryVisibleLimit) ...[
-          gap(12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => update(() => discoveryVisibleLimit += 12),
-              child: const Text('Weitere Rezepte laden'),
-            ),
-          ),
-        ],
       ],
-      gap(18),
-      Text(
-        '${filtered.length} von ${dinnerRecipes.length} Rezepten',
-        style: muted,
+      gap(22),
+      Center(
+        child: Text(
+          '${filtered.length} von ${discoveryCatalog.length} Rezepten',
+          style: muted,
+        ),
       ),
     ];
   }

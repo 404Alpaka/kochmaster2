@@ -1,0 +1,282 @@
+[
+  {
+    "id": "614d1ae0-abf3-4c47-8845-9167a9e7d1b1",
+    "dish": "Thunfischsalat",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a fresh tuna salad with flaked canned tuna, cucumber cubes, tomatoes, sweetcorn and thin red onion, lemon and olive oil dressing, no lettuce, no egg, no mayonnaise. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-614d1ae0-abf3-4c47-8845-9167a9e7d1b1.webp",
+    "sha256": "51df9dec8dcb9faa0f5beda69be090af5db989f3b2bb2be8372a9cfda3a70860",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-614d1ae0-abf3-4c47-8845-9167a9e7d1b1.webp"
+  },
+  {
+    "id": "example-03",
+    "dish": "Rote-Linsen-Suppe",
+    "prompt": "Use case: photorealistic-natural. Asset type: single landscape recipe card photograph for the Kochmaster cooking app. Create exactly one realistic editorial food photograph of Rote-Linsen-Suppe: a bowl of creamy orange-red lentil soup made from red lentils, carrots, onion, olive oil and vegetable broth. Soup is partially pureed with small carrot and red lentil pieces visible. Only these ingredients, no cream, no yogurt, no meat, no garnish, no bread. Warm neutral stone tabletop, simple off-white ceramic bowl, soft window light, natural appetizing home-cooked appearance, three-quarter overhead angle, centered complete bowl with safe margins suitable for 16:9 cropping. No text, no labels, no logo, no collage. This is an illustrative recipe image, not documentary evidence of a prepared meal.",
+    "asset": "assets/images/recipes/editorial-20261207-example-03.webp",
+    "sha256": "25ba36e9580e91a3c0f2fcd6eb77f83106f15da55753ff448848882d991ea53a",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-03.webp"
+  },
+  {
+    "id": "example-04",
+    "dish": "Kartoffel-Spinat-Frittata",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial food photograph for a recipe app. Subject: a fully cooked golden potato and spinach frittata made from cubed potatoes, spinach, eggs, milk and olive oil, cut into a substantial wedge showing potato cubes and spinach, no cheese, no tomato. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients, realistic food textures. No text, logo, label, collage, or watermark. Illustrative serving suggestion.",
+    "asset": "assets/images/recipes/editorial-20261207-example-04.webp",
+    "sha256": "100840e6589262ca7e187d41bd4b6ebeb9c6216617dae5f99573918d47fc7ea5",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-04.webp"
+  },
+  {
+    "id": "example-05",
+    "dish": "Kichererbsen-Curry",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial food photograph for a recipe app. Subject: chickpea curry with diced tomatoes and coconut milk, yellow-orange curry sauce, served next to plain white rice, no spinach, no meat, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients, realistic food textures. No text, logo, label, collage, or watermark. Illustrative serving suggestion.",
+    "asset": "assets/images/recipes/editorial-20261207-example-05.webp",
+    "sha256": "24c920a3f5707dbb22d5384165962826ba5479f6ed7b812ce24ebfe0521b3638",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-05.webp"
+  },
+  {
+    "id": "example-06",
+    "dish": "Couscous-Feta-Salat",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial food photograph for a recipe app. Subject: fluffy couscous salad with small cucumber and tomato cubes and crumbled white feta, lemon dressing, no olives, no herbs, no meat. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients, realistic food textures. No text, logo, label, collage, or watermark. Illustrative serving suggestion.",
+    "asset": "assets/images/recipes/editorial-20261207-example-06.webp",
+    "sha256": "142a374d3e0bf0806e11b231eeaf98e734f93d9d1fc1622753204ca57d3ef051",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-06.webp"
+  },
+  {
+    "id": "example-07",
+    "dish": "Bananen-Porridge",
+    "prompt": "Use case: photorealistic-natural. Create one landscape editorial food photograph for a recipe app. Subject: creamy oatmeal porridge cooked with milk, topped only with banana slices and a light cinnamon dusting, no berries, no nuts, no honey. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients, realistic food textures. No text, logo, label, collage, or watermark. Illustrative serving suggestion.",
+    "asset": "assets/images/recipes/editorial-20261207-example-07.webp",
+    "sha256": "0afac59e6dfacfd861eaa1338d1e04f71797dd9f241ec0d5857958c296e7150b",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-07.webp"
+  },
+  {
+    "id": "example-08",
+    "dish": "Apfel-Joghurt-Müsli",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a breakfast bowl of rolled oats mixed with plain yogurt and honey, topped only with finely diced red apple, no nuts, no berries, no seeds. Simple off-white ceramic bowl, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete bowl with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-08.webp",
+    "sha256": "3e9c039cea8df2050a545b071a03070c8559541524450a7354f221ce0c7341f4",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-08.webp"
+  },
+  {
+    "id": "example-09",
+    "dish": "Chili sin Carne",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a thick vegan red chili with kidney beans, yellow corn, diced bell pepper, onion and tomato sauce, no meat, no rice, no sour cream, no garnish. Simple off-white ceramic bowl, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete bowl with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-09.webp",
+    "sha256": "19197c9dadaae42f6a6cdca97336d4c312369f1423272609da5ac975b1da263b",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-09.webp"
+  },
+  {
+    "id": "example-10",
+    "dish": "Champignon-Rahm-Pasta",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: pasta mixed with sliced brown mushrooms and onion in a pale cream sauce, no cheese, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-10.webp",
+    "sha256": "df40e2a5e3ac82a1e9a7acc9d5d5a9fc1256b2a8a77d4a46c1f0d16135ed9249",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-10.webp"
+  },
+  {
+    "id": "example-11",
+    "dish": "Ofenkartoffeln mit Knoblauchquark",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: golden roasted potato wedges beside a small bowl of plain garlic quark and yogurt dip, no herbs, no meat. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-11.webp",
+    "sha256": "c846002a45ce4eb10c4cf3b6aca3054774a4db329677a2964206ce8d07175c18",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-11.webp"
+  },
+  {
+    "id": "example-12",
+    "dish": "Zucchini-Tomaten-Reis",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a home-cooked one-pot rice dish with zucchini pieces, onions and tomato sauce, no meat, no garnish. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-12.webp",
+    "sha256": "82b710ba6d73f31476c56df340984aca6d2bcea3e64e870ab86190d4df67dd08",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-12.webp"
+  },
+  {
+    "id": "example-13",
+    "dish": "Avocado-Ei-Brot",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: whole-grain bread slices spread with mashed avocado and topped with fully hard-boiled egg slices with firm yellow yolks, no tomato, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-13.webp",
+    "sha256": "f049106206810cb1fed7df506a12260f7cc8ee906833736fa0eba58f015ad029",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-13.webp"
+  },
+  {
+    "id": "example-14",
+    "dish": "Tomaten-Mozzarella-Salat",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: sliced ripe tomatoes alternating with fresh white mozzarella, olive oil and lemon dressing, plain whole-grain bread slices alongside, no basil, no balsamic. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-14.webp",
+    "sha256": "22d5c558f323c34c1dc8a217e9f5d966021b7c7af4c650e0539baf662193a6a1",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-14.webp"
+  },
+  {
+    "id": "example-15",
+    "dish": "Tofu-Gemüse-Pfanne",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: golden fried tofu cubes with broccoli florets and carrot slices in a light soy sauce, served next to plain white rice, no sesame, no extra vegetables. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-15.webp",
+    "sha256": "4be1af581a0594d19b31ad1907ffa0912a8dbc73b5ef620283c70d7731ea574c",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-15.webp"
+  },
+  {
+    "id": "example-16",
+    "dish": "Erbsen-Risotto",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: creamy rice risotto with bright green peas and melted Gouda stirred into the rice, no mushrooms, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-16.webp",
+    "sha256": "2209ed1884787b3dd76dd938736c502da7a271353bf344f82a4f4c5dace1f245",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-16.webp"
+  },
+  {
+    "id": "example-17",
+    "dish": "Gemüse-Bulgur",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: fluffy golden bulgur mixed with diced zucchini, red bell pepper and tomatoes, no feta, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-17.webp",
+    "sha256": "37235d858d408810dbed7e69a4f947edf0843e7221dc8ed1c084acace0e6651a",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-17.webp"
+  },
+  {
+    "id": "example-18",
+    "dish": "Herzhafte Gemüsepfannkuchen",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: thin golden savory pancakes with visible grated carrot and zucchini flecks, folded on a plate, no sweet toppings, no cream, no garnish. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-18.webp",
+    "sha256": "3ed87e09fbaf25959c6386cced4579d67baba87e95d1ec3f7ae7428bafcd2ce9",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-18.webp"
+  },
+  {
+    "id": "example-19",
+    "dish": "Brokkoli-Kartoffel-Auflauf",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a small baked casserole of sliced potatoes and broccoli in cream sauce with a golden melted Gouda crust, no meat, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-19.webp",
+    "sha256": "6263697edf66105216e76ce59b47c6abe0f0bced1955297dc6353c1b3e043486",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-19.webp"
+  },
+  {
+    "id": "example-20",
+    "dish": "Linsen-Bolognese",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: pasta topped with a thick red lentil bolognese tomato sauce with fine carrot and onion pieces, no meat, no cheese, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-example-20.webp",
+    "sha256": "9fa82b3b8eeba47b116fc52c200da35ca7c2a6528bd29ba57a50e98465188597",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-example-20.webp"
+  },
+  {
+    "id": "km-quick-broccoli-rice-one-pot",
+    "dish": "Brokkoli-Tomaten-Reis aus einem Topf",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: one-pot rice mixed with broccoli florets, diced tomatoes and onion, moist rice with a light tomato tint, no meat, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-broccoli-rice-one-pot.webp",
+    "sha256": "b9d9271f823b2f9600b3ffb7774ea489a987f297013970d7d8d5621663f9e32b",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-broccoli-rice-one-pot.webp"
+  },
+  {
+    "id": "km-quick-broccoli-rice-soup",
+    "dish": "Brokkoli-Reissuppe mit Tomaten",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a brothy clear vegetable soup with rice grains, broccoli florets, tomato pieces and onion, clearly a liquid soup, no cream, no garnish. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-broccoli-rice-soup.webp",
+    "sha256": "044fb099d729775e091a95d50503f0689fb80e8739da5ecebf159f527aa7f6b9",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-broccoli-rice-soup.webp"
+  },
+  {
+    "id": "km-quick-chickpea-rice-tomato-soup",
+    "dish": "Kichererbsen-Reissuppe mit Tomaten",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a brothy tomato soup with whole chickpeas, rice grains and onion, visibly liquid, no curry, no herbs, no cream. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-chickpea-rice-tomato-soup.webp",
+    "sha256": "d1c9e3c2ecbbffae3d7526032b5de6f975dcd16db771c01d6ed9dc9bf7f05e48",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-chickpea-rice-tomato-soup.webp"
+  },
+  {
+    "id": "km-quick-chickpea-tomato-rice-pot",
+    "dish": "Kichererbsen-Tomaten-Reistopf",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a thick one-pot tomato rice dish with whole chickpeas and small onion pieces, no curry, no coconut milk, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-chickpea-tomato-rice-pot.webp",
+    "sha256": "0bab8c9becd94ab9b9aab9ff28c2ff0fefb9180207dd0c3fb1a8bdc4e40a1639",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-chickpea-tomato-rice-pot.webp"
+  },
+  {
+    "id": "km-quick-fried-tomato-spinach-pasta",
+    "dish": "Gebratene Nudeln mit Tomaten und Spinat",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: lightly pan-fried short durum wheat pasta with tomato pieces, wilted spinach and garlic, a few browned pasta edges, no cheese, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-fried-tomato-spinach-pasta.webp",
+    "sha256": "37be5cd32bf3db1aceb98a5c6c9f0323765a4d89b17f5d8419ed160f910d89e4",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-fried-tomato-spinach-pasta.webp"
+  },
+  {
+    "id": "km-quick-potato-carrot-mash",
+    "dish": "Kartoffel-Karotten-Stampf mit Röstzwiebeln",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: rustic orange-tinted mashed potatoes and carrots topped only with golden pan-fried onion rings, no butter, no milk, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-potato-carrot-mash.webp",
+    "sha256": "5f22b25e4282d4a90ee2b8946bfb6be535c1395fc5ef69799a30c383d6ada1cf",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-potato-carrot-mash.webp"
+  },
+  {
+    "id": "km-quick-potato-carrot-pan",
+    "dish": "Kartoffel-Karotten-Pfanne mit Zwiebeln",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: golden pan-fried potato cubes with carrot slices and onion pieces, no egg, no meat, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-potato-carrot-pan.webp",
+    "sha256": "ebff0ff71af65469143bb41953963208839dc20cabdb6e305c2102262df03cc9",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-potato-carrot-pan.webp"
+  },
+  {
+    "id": "km-quick-potato-carrot-stew",
+    "dish": "Schneller Kartoffel-Karotten-Eintopf",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a brothy rustic stew of chunky potato cubes, carrot slices and onion, no meat, no cream, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-potato-carrot-stew.webp",
+    "sha256": "67a1868393865c5d189425cc99c91cf6b2a3c66e36bb343d4257d6c8e0f9e78a",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-potato-carrot-stew.webp"
+  },
+  {
+    "id": "km-quick-roasted-tomato-spinach-pasta",
+    "dish": "Pasta mit Ofentomaten und Spinat",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: durum wheat pasta with oven-roasted tomato pieces, slightly blistered tomato edges, wilted spinach and garlic, no cheese, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-roasted-tomato-spinach-pasta.webp",
+    "sha256": "4350615aab7086e707fbc3e9bcb2d30e6d1afa80135082cf5ea954b18426a0de",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-roasted-tomato-spinach-pasta.webp"
+  },
+  {
+    "id": "km-quick-spinach-pasta-one-pot",
+    "dish": "Tomaten-Spinat-Pasta aus einem Topf",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: moist one-pot durum wheat pasta cooked in a light tomato sauce with wilted spinach and garlic, no cream, no cheese, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-spinach-pasta-one-pot.webp",
+    "sha256": "3b76acf34dacbbc1bd068a526f133b94636c2705e8e6cc784786076921545b3d",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-spinach-pasta-one-pot.webp"
+  },
+  {
+    "id": "km-quick-spinach-potato-egg-mash",
+    "dish": "Kartoffel-Spinat-Stampf mit gekochtem Ei",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: rustic mashed potatoes with spinach folded through, a little milk for creaminess, topped with fully hard-boiled egg halves with firm yellow yolks, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-spinach-potato-egg-mash.webp",
+    "sha256": "dd98b703338fbbf7c71b5e7c604e2208b79d02f4a2c8e07a905616a8841a0aff",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-spinach-potato-egg-mash.webp"
+  },
+  {
+    "id": "km-quick-spinach-potato-egg-soup",
+    "dish": "Kartoffel-Spinat-Suppe mit Ei",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a lightly creamy potato and spinach soup made with milk, visible potato cubes and spinach leaves, topped with fully hard-boiled egg halves with firm yolks, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-spinach-potato-egg-soup.webp",
+    "sha256": "b2cb23a1a681ec1847691354d34173b3d437a6394d61733642fb6b400cd94c31",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-spinach-potato-egg-soup.webp"
+  },
+  {
+    "id": "km-quick-spinach-potato-scramble",
+    "dish": "Kartoffel-Spinat-Pfanne mit Rührei",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: pan-fried potato pieces with wilted spinach and fully cooked scrambled egg curds, no cheese, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-spinach-potato-scramble.webp",
+    "sha256": "d7f0e61079bc6b13462ef047d8689ed76ec8bb51845812b3fba8a8a675912847",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-spinach-potato-scramble.webp"
+  },
+  {
+    "id": "km-quick-tomato-rice-broccoli",
+    "dish": "Tomatenreis mit gedünstetem Brokkoli",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a mound of tomato-flavored rice with small onion pieces, steamed broccoli florets arranged alongside, no meat, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-tomato-rice-broccoli.webp",
+    "sha256": "5187a6aea6276e0dbcf973078b01be4ac9f579340c9acf4052f4ed2bf14486a8",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-tomato-rice-broccoli.webp"
+  },
+  {
+    "id": "km-quick-tomato-spinach-noodle-soup",
+    "dish": "Tomaten-Spinat-Nudelsuppe",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a brothy tomato soup with short durum wheat pasta, spinach leaves and garlic, clearly liquid soup, no cheese, no cream, no herbs. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-tomato-spinach-noodle-soup.webp",
+    "sha256": "3a62f146838cc797c3d756b8eee37328faaafc870526c9004a9a3be7f4dfcb97",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-tomato-spinach-noodle-soup.webp"
+  },
+  {
+    "id": "km-quick-warm-chickpea-rice-salad",
+    "dish": "Warmer Reis-Kichererbsen-Salat mit Tomaten",
+    "prompt": "Use case: photorealistic-natural. One landscape editorial recipe photograph. Subject: a warm loose rice salad with chickpeas, diced tomatoes and small onion pieces, lightly dressed with olive oil, no herbs, no cheese. Simple off-white ceramic dish, warm neutral stone tabletop, soft window light, natural appetizing home-cooked appearance. Three-quarter overhead angle, centered complete dish with safe margins. Only the described ingredients. No text, logo, label, collage or watermark.",
+    "asset": "assets/images/recipes/editorial-20261207-km-quick-warm-chickpea-rice-salad.webp",
+    "sha256": "e204efce036e2a1af54f71f3b9be5b1055e5cdcbbdb17b36020279bd290dde9d",
+    "public_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/editorial-20261207-km-quick-warm-chickpea-rice-salad.webp"
+  }
+]

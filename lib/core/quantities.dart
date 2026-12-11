@@ -5,7 +5,10 @@ String quantityUnit(String unit) => switch (unit.trim().toLowerCase()) {
   'l' => 'l',
   'ml' => 'ml',
   'stück' || 'stueck' || 'stk' || 'stk.' || 'piece' => 'Stück',
-  'packung' || 'packungen' => 'Packung',
+  'packung' || 'packungen' || 'pck' || 'pck.' || 'pkg' => 'Packung',
+  'dose' || 'dosen' => 'Dose',
+  'bund' || 'bunde' => 'Bund',
+  'glas' || 'gläser' || 'glaeser' => 'Glas',
   'el' => 'EL',
   'tl' => 'TL',
   _ => unit.trim(),
@@ -22,6 +25,10 @@ String quantityUnit(String unit) => switch (unit.trim().toLowerCase()) {
 
 String canonicalQuantityUnit(String unit) =>
     _baseUnit(unit)?.$2 ?? quantityUnit(unit);
+
+String quantityLabel(double quantity, String unit) =>
+    '${quantity.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} $unit'
+        .trim();
 
 /// Only known dimensions are converted. Opaque units can be added together
 /// explicitly, but never imply a weight, volume or package content.

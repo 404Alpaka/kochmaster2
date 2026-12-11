@@ -44,10 +44,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Plan'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Wochenplan bearbeiten'));
-      await tester.tap(find.text('Wochenplan bearbeiten'));
+      await reveal(tester, find.byTooltip('Wochenplan bearbeiten'));
+      await tester.tap(find.byTooltip('Wochenplan bearbeiten'));
       await tester.pumpAndSettle();
-      expect(find.text('Wochenplan bestätigen'), findsOneWidget);
+      expect(find.text('Wochenplan übernehmen'), findsOneWidget);
       final dock = tester.getRect(
         find.byKey(const ValueKey('app-bottom-dock')),
       );
@@ -62,7 +62,7 @@ void main() {
       expect(tester.getRect(free).bottom, lessThanOrEqualTo(dock.top));
       await tester.tap(free);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Wochenplan bestätigen'));
+      await tester.tap(find.text('Wochenplan übernehmen'));
       await tester.pumpAndSettle();
       expect(
         WeeklyPlan.fromJson(

@@ -44,9 +44,7 @@ void main() {
       'main',
     });
   });
-  testWidgets('Kategoriefilter, echte Beliebtheit und fixierter Rezeptkopf', (
-    tester,
-  ) async {
+  testWidgets('Kategoriefilter und fixierter Rezeptkopf', (tester) async {
     tester.view.physicalSize = const Size(390, 950);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -59,7 +57,9 @@ void main() {
     );
     await tester.tap(find.text('Rezepte'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Rezeptauswahl ändern'), findsOneWidget);
+    expect(find.byTooltip('Rezept hinzufügen'), findsOneWidget);
+    await tester.ensureVisible(find.text('Fleisch'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Fleisch'));
     await tester.pumpAndSettle();
     expect(find.text('Suchergebnisse'), findsOneWidget);
@@ -67,14 +67,16 @@ void main() {
     expect(find.text('Grüner Salat'), findsNothing);
     await tester.tap(find.text('Zurücksetzen'));
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('compact-recipe-card-meat')),
-      findsWidgets,
-    );
+    expect(find.text('Rezept des Tages'), findsOneWidget);
+    expect(find.text('Beliebte Rezepte'), findsNothing);
+    expect(find.text('Fleischgericht'), findsOneWidget);
+    expect(find.text('Grüner Salat'), findsOneWidget);
     expect(find.text('Rezepte entdecken').hitTestable(), findsOneWidget);
     expect(find.byType(TextField).hitTestable(), findsOneWidget);
-    await tester.tap(find.byTooltip('Rezeptauswahl ändern'));
+    await tester.tap(find.byTooltip('Rezept hinzufügen'));
     await tester.pumpAndSettle();
+    expect(find.byTooltip('Eigenes Rezept schreiben'), findsOneWidget);
+    expect(find.byTooltip('Von einer Webseite importieren'), findsOneWidget);
     expect(find.text('Meine Rezeptsammlung'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

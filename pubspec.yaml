@@ -1,5 +1,5 @@
 name: kochmaster
-description: "A new Flutter project."
+description: "Zutio. – Gutes Essen. Clever geplant."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -46,6 +46,8 @@ dependencies:
   shared_preferences: ^2.5.6
   share_plus: ^13.3.1
   http: ^1.6.0
+  url_launcher: ^6.3.2
+  timezone: ^0.11.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -70,6 +72,27 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/recipes/
+
+  # Redesign: Hanken Grotesk für Überschriften und Text. Feste Schnitte aus
+  # der variablen Google-Font (SIL OFL, siehe assets/fonts).
+  fonts:
+    - family: SourceSerif4
+      fonts:
+        - asset: assets/fonts/SourceSerif4-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/SourceSerif4-SemiBold.ttf
+          weight: 600
+    - family: HankenGrotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/HankenGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/HankenGrotesk-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/HankenGrotesk-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

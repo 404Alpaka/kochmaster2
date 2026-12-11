@@ -21,7 +21,7 @@ async function files(dir) {
   return result;
 }
 const core = new Set(['index.html', 'flutter_bootstrap.js', 'flutter.js', 'main.dart.js',
-  'receipt_tools.js', 'manifest.json', 'favicon.png']);
+  'receipt_tools.js', 'push_config.js', 'push_client.js', 'manifest.json', 'favicon.png']);
 const assets = (await files(root)).filter(path =>
   !path.endsWith('.map') && (core.has(path) || path.startsWith('assets/') ||
     path.startsWith('icons/') || path.startsWith('vendor/') ||

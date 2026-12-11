@@ -1,0 +1,847 @@
+{
+  "apple": {
+    "name": "Apfel ohne Kerngehäuse",
+    "nutrition": [
+      52,
+      0.3,
+      14,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "arugula": {
+    "name": "Rucola",
+    "nutrition": [
+      25,
+      2.6,
+      3.7,
+      0.7
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "avocado": {
+    "name": "Avocadofruchtfleisch",
+    "nutrition": [
+      160,
+      2,
+      8.5,
+      14.7
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "basil": {
+    "name": "Basilikum",
+    "nutrition": [
+      23,
+      3,
+      3,
+      0.6
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "beetroot": {
+    "name": "Rote Bete, gekocht",
+    "nutrition": [
+      44,
+      1.7,
+      10,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "black-bean": {
+    "name": "Schwarze Bohnen, gekocht und abgetropft",
+    "nutrition": [
+      115,
+      8,
+      18,
+      0.6
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "black-pepper": {
+    "name": "Schwarzer Pfeffer, gemahlen",
+    "nutrition": [
+      250,
+      10,
+      39,
+      3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "broccoli": {
+    "name": "Brokkoli",
+    "nutrition": [
+      34,
+      2.8,
+      6.6,
+      0.4
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "buckwheat-noodle": {
+    "name": "Buchweizennudeln, glutenfrei (100 % Buchweizen; höchstens 6 Minuten Kochzeit)",
+    "nutrition": [
+      350,
+      12,
+      68,
+      3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "carrot": {
+    "name": "Karotten, geschält",
+    "nutrition": [
+      41,
+      0.9,
+      9.6,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "cauliflower": {
+    "name": "Blumenkohl",
+    "nutrition": [
+      25,
+      2,
+      5,
+      0.3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "chickpea": {
+    "name": "Kichererbsen, gekocht und abgetropft",
+    "nutrition": [
+      164,
+      8.9,
+      27.4,
+      2.6
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "chickpea-flour": {
+    "name": "Kichererbsenmehl, glutenfrei (100 % Kichererbsen)",
+    "nutrition": [
+      360,
+      20,
+      52,
+      6
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "chili": {
+    "name": "Chiliflocken (reines Gewürz)",
+    "nutrition": [
+      280,
+      12,
+      50,
+      14
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "coconut-milk": {
+    "name": "Kokosmilch ohne Zusätze",
+    "nutrition": [
+      180,
+      2,
+      3,
+      18
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "ml",
+    "additional_allergens": []
+  },
+  "coriander-leaf": {
+    "name": "Koriandergrün",
+    "nutrition": [
+      23,
+      2.1,
+      3.7,
+      0.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "corn": {
+    "name": "Mais, gekocht und abgetropft",
+    "nutrition": [
+      86,
+      3.3,
+      14.6,
+      1.4
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "corn-pasta": {
+    "name": "Mais-Reis-Spaghetti, glutenfrei (Mais und Reis; höchstens 8 Minuten Kochzeit)",
+    "nutrition": [
+      355,
+      7,
+      77,
+      1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "cucumber": {
+    "name": "Gurke",
+    "nutrition": [
+      15,
+      0.7,
+      3.6,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "cumin": {
+    "name": "Kreuzkümmel, gemahlen",
+    "nutrition": [
+      375,
+      18,
+      34,
+      22
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "dill": {
+    "name": "Dill",
+    "nutrition": [
+      43,
+      3.5,
+      7,
+      1.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "garlic": {
+    "name": "Knoblauch, geschält",
+    "nutrition": [
+      149,
+      6.4,
+      33,
+      0.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "ginger": {
+    "name": "Ingwer, geschält",
+    "nutrition": [
+      80,
+      1.8,
+      18,
+      0.8
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "glass-noodle": {
+    "name": "Glasnudeln, glutenfrei (Mungbohnenstärke und Wasser; höchstens 5 Minuten Quellzeit)",
+    "nutrition": [
+      350,
+      0.2,
+      87,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "instant-polenta": {
+    "name": "Instant-Polenta, glutenfrei (Maisgrieß; 2–3 Minuten Kochzeit)",
+    "nutrition": [
+      350,
+      8,
+      75,
+      1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "kidney": {
+    "name": "Kidneybohnen, gekocht und abgetropft",
+    "nutrition": [
+      110,
+      8,
+      16,
+      0.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "lemon": {
+    "name": "Zitronensaft",
+    "nutrition": [
+      22,
+      0.4,
+      7,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "ml",
+    "additional_allergens": []
+  },
+  "lentil-pasta": {
+    "name": "Rote-Linsen-Pasta, glutenfrei (100 % rote Linsen; höchstens 8 Minuten Kochzeit)",
+    "nutrition": [
+      350,
+      25,
+      52,
+      1.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "lime": {
+    "name": "Limettensaft",
+    "nutrition": [
+      25,
+      0.4,
+      8,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "ml",
+    "additional_allergens": []
+  },
+  "mango": {
+    "name": "Mangofruchtfleisch",
+    "nutrition": [
+      60,
+      0.8,
+      15,
+      0.4
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "marjoram": {
+    "name": "Majoran, getrocknet",
+    "nutrition": [
+      271,
+      12,
+      60,
+      7
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "mint": {
+    "name": "Minze",
+    "nutrition": [
+      44,
+      3,
+      8,
+      0.7
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "mushroom": {
+    "name": "Champignons",
+    "nutrition": [
+      22,
+      3.1,
+      3.3,
+      0.3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "oil": {
+    "name": "Olivenöl",
+    "nutrition": [
+      804,
+      0,
+      0,
+      91
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "ml",
+    "additional_allergens": []
+  },
+  "olive": {
+    "name": "Oliven, entsteint (Oliven, Wasser, Salz)",
+    "nutrition": [
+      145,
+      1,
+      4,
+      15
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "onion": {
+    "name": "Zwiebeln, geschält",
+    "nutrition": [
+      40,
+      1.1,
+      9.3,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "orange": {
+    "name": "Orangenfilets",
+    "nutrition": [
+      47,
+      0.9,
+      12,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "pak-choi": {
+    "name": "Pak Choi",
+    "nutrition": [
+      13,
+      1.5,
+      2.2,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "paprika-spice": {
+    "name": "Paprikapulver, edelsüß (reines Gewürz)",
+    "nutrition": [
+      280,
+      14,
+      54,
+      13
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "parsley": {
+    "name": "Petersilie",
+    "nutrition": [
+      36,
+      3,
+      6,
+      0.8
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "passata": {
+    "name": "Passierte Tomaten",
+    "nutrition": [
+      29,
+      1.4,
+      4.5,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "pea": {
+    "name": "Erbsen, tiefgekühlt",
+    "nutrition": [
+      81,
+      5.4,
+      14,
+      0.4
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "pepper": {
+    "name": "Paprika, entkernt",
+    "nutrition": [
+      31,
+      1,
+      6,
+      0.3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "pointed-cabbage": {
+    "name": "Spitzkohl",
+    "nutrition": [
+      25,
+      1.3,
+      5.8,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "radish": {
+    "name": "Radieschen",
+    "nutrition": [
+      16,
+      0.7,
+      3.4,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "ready-green-bean": {
+    "name": "Grüne Bohnen, vollständig gegart aus dem Glas (Bohnen, Wasser, Salz)",
+    "nutrition": [
+      25,
+      1.5,
+      3.5,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "ready-lentil": {
+    "name": "Linsen, gekocht und abgetropft (Linsen, Wasser, Salz; glutenfrei)",
+    "nutrition": [
+      110,
+      8,
+      17,
+      0.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "ready-potato": {
+    "name": "Kartoffeln, fertig gegart und geschält (Kartoffeln, Wasser, Salz)",
+    "nutrition": [
+      76,
+      2,
+      17,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "ready-quinoa": {
+    "name": "Quinoa, fertig gegart (Quinoa, Wasser, Salz; glutenfrei)",
+    "nutrition": [
+      120,
+      4.4,
+      21,
+      1.9
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "ready-rice": {
+    "name": "Reis, fertig gegart (Reis, Wasser, Salz; glutenfrei)",
+    "nutrition": [
+      130,
+      2.7,
+      28,
+      0.3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "red-cabbage": {
+    "name": "Rotkohl",
+    "nutrition": [
+      31,
+      1.4,
+      7,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "rice-noodle": {
+    "name": "Reisnudeln, trocken (nur Reis und Wasser)",
+    "nutrition": [
+      360,
+      6,
+      82,
+      0.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "rice-paper": {
+    "name": "Reispapier, glutenfrei (Reis, Tapioka, Wasser, Salz)",
+    "nutrition": [
+      340,
+      3,
+      82,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "rosemary": {
+    "name": "Rosmarin",
+    "nutrition": [
+      130,
+      3,
+      21,
+      6
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "salt": {
+    "name": "Salz",
+    "nutrition": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "spinach": {
+    "name": "Blattspinat",
+    "nutrition": [
+      23,
+      2.9,
+      3.6,
+      0.4
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "sweet-potato": {
+    "name": "Süßkartoffeln, geschält",
+    "nutrition": [
+      86,
+      1.6,
+      20,
+      0.1
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "thyme": {
+    "name": "Thymian, getrocknet",
+    "nutrition": [
+      276,
+      9,
+      27,
+      7
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "tinned-tomato": {
+    "name": "Gehackte Tomaten aus der Dose",
+    "nutrition": [
+      24,
+      1.2,
+      4,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "tomato": {
+    "name": "Tomaten",
+    "nutrition": [
+      18,
+      0.9,
+      3.9,
+      0.2
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "tomato-paste": {
+    "name": "Tomatenmark",
+    "nutrition": [
+      82,
+      4,
+      15,
+      0.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "tortilla": {
+    "name": "Mais-Tortillas (nur Mais, Wasser und Salz)",
+    "nutrition": [
+      220,
+      6,
+      45,
+      3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "turmeric": {
+    "name": "Kurkuma, gemahlen",
+    "nutrition": [
+      310,
+      10,
+      44,
+      3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "white-bean": {
+    "name": "Weiße Bohnen, gekocht und abgetropft",
+    "nutrition": [
+      110,
+      7,
+      17,
+      0.5
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  },
+  "zucchini": {
+    "name": "Zucchini",
+    "nutrition": [
+      17,
+      1.2,
+      3.1,
+      0.3
+    ],
+    "allergens": [],
+    "diet": "vegan",
+    "unit": "g",
+    "additional_allergens": []
+  }
+}

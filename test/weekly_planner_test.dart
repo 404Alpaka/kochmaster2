@@ -14,7 +14,7 @@ Recipe recipe(
   minutes: minutes,
   servings: 2,
   ingredients: const [IngredientAmount('spinach', 'Spinat', 100, 'g')],
-  steps: const [],
+  steps: const ['Spinat in der Pfanne garen.'],
   primarySide: side,
   verifiedAllergens: allergens,
   verifiedDiets: diets,
@@ -96,6 +96,38 @@ void main() {
     );
     expect(result.recipes.length, 1);
     expect(result.warnings, isNotEmpty);
+    expect(result.repeatBlockedRecipes, 0);
+  });
+  test('diagnoses only paused recipes that could fill missing days', () {
+    final days = {0: PlannerDay(first, maxMinutes: 30)};
+    final history = [
+      for (final id in ['paused', 'slow', 'hidden', 'milk'])
+        PlanningOccurrence(id, first.subtract(const Duration(days: 7))),
+    ];
+    final catalog = [
+      recipe('paused'),
+      recipe('slow', minutes: 45),
+      recipe('hidden'),
+      recipe('milk', allergens: {'Milch'}),
+    ];
+    const profile = PlannerProfile(exclusions: {'Milch'}, hidden: {'hidden'});
+    final blocked = planner.generate(
+      catalog: catalog,
+      days: days,
+      profile: profile,
+      history: history,
+    );
+    expect(blocked.recipes, isEmpty);
+    expect(blocked.repeatBlockedRecipes, 1);
+    final released = planner.generate(
+      catalog: catalog,
+      days: days,
+      profile: profile,
+      history: history,
+      allowRepeats: true,
+    );
+    expect(released.recipes.values.map((r) => r.id), ['paused']);
+    expect(released.repeatBlockedRecipes, 0);
   });
   test('beam search balances side dishes and is reproducible', () {
     final catalog = [
@@ -169,7 +201,7 @@ void main() {
       activeMinutes: 10,
       servings: 2,
       ingredients: const [IngredientAmount('a', 'A', 1, 'g')],
-      steps: const [],
+      steps: const ['Die Zutaten in der Pfanne garen.'],
     );
     expect(
       planner.eligible(
@@ -197,7 +229,7 @@ void main() {
       minutes: 20,
       servings: 2,
       ingredients: const [IngredientAmount('a', 'A', 1, 'g')],
-      steps: const [],
+      steps: const ['Die Zutaten in der Pfanne garen.'],
       flavors: const {'mild'},
     );
     final catalog = [for (var i = 0; i < 4; i++) flavored('$i')];

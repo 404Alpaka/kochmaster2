@@ -75,6 +75,15 @@ extension _ReceiptImportViews on _PlanningPageState {
     }
     update(() {
       receiptDraft = parsed.items;
+      receiptRecordExpense = true;
+      receiptExpenseAmount = parsed.items
+          .fold<double>(
+            0,
+            (total, item) => total + (item['price'] as num).toDouble(),
+          )
+          .toStringAsFixed(2)
+          .replaceAll('.', ',');
+      receiptExpenseWeek = week;
       receiptIsDemo = false;
       receiptSource = parsed.merchant == 'REWE' ? 'REWE · $source' : source;
       receiptFingerprint = fingerprint;

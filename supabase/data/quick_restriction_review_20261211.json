@@ -1,0 +1,1463 @@
+{
+  "version": "quick-restriction-review-20261211",
+  "reviews": [
+    {
+      "expected": {
+        "id": "zutio-20261210-447e7b31338154e4e46e6361",
+        "name": "Belugalinsen-Schale mit Orange, Fenchel und Bergkäse",
+        "prep_minutes": 13,
+        "servings": 2,
+        "steps": [
+          "{{ingredient:r1}} in sehr dünne Scheiben schneiden und Käse in kleine Würfel teilen.",
+          "{{ingredient:r2}} schälen, Fruchtfleisch in Stücke schneiden und austretenden Saft auffangen.",
+          "Saft mit Essig und Öl verrühren und mit Linsen, Fenchel, Orange und Käse vermengen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "oil",
+            "name": "Olivenöl",
+            "quantity": 20,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-1b4c9133da73a7113224043144",
+            "name": "Orange",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-bafa13a977513c209c599e337e",
+            "name": "Apfelessig",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-d487cc803344b67d268d1bc932",
+            "name": "Belugalinsen, gegart und abgetropft",
+            "quantity": 280,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-e01bbfba19271e33fd90a68c2e",
+            "name": "Bergkäse",
+            "quantity": 90,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-f26f26ac268ebb5dd243122785",
+            "name": "Fenchel",
+            "quantity": 140,
+            "unit": "g",
+            "step_key": "r1"
+          }
+        ]
+      },
+      "verified_allergens": [
+        "Milch"
+      ],
+      "verified_diets": null,
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": true,
+        "diet_complete": false,
+        "allergen_reason": "Bergkäse ist die Milchzutat; die übrigen benannten Grundzutaten ergeben keine der anderen fünf App-Gruppen.",
+        "diet_reason": "Die Art des Labs im Bergkäse ist nicht angegeben; Vegetarisch und Vegan werden nicht freigegeben.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-2a7cb9d63cdcf54d77d3d645",
+        "name": "Bohnen-Penne mit Petersilie und Kapern",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Penne in schnell erhitztem Wasser nach Packung garen.",
+          "Bohnen, Kapern und Öl in einer großen Pfanne erwärmen und ein Viertel der Bohnen mit dem Löffel zerdrücken.",
+          "Nudeln, einen Schuss Nudelwasser, {{ingredient:r3}} und {{ingredient:r4}} einrühren und schwenken."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-8bafced80f0180f1c5aecda463f70acd",
+            "name": "Petersilie",
+            "quantity": 20,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "lemon",
+            "name": "Zitronensaft",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "oil",
+            "name": "Olivenöl",
+            "quantity": 20,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-i-caper",
+            "name": "Kapern, abgetropft",
+            "quantity": 20,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-3ba10e9f9a3b74728d81e8395e",
+            "name": "Weiße Bohnen, gegart und abgetropft",
+            "quantity": 210,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-705895d9774a756b00b75227a5",
+            "name": "Penne, Garzeit höchstens 9 Minuten",
+            "quantity": 170,
+            "unit": "g",
+            "step_key": "r0"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Penne: Getreidebasis und möglicher Eianteil sind nicht spezifiziert. Eine vollständige Allergenliste bleibt offen.",
+        "diet_reason": "Die beschriebene Rezeptur ist vegetarisch; Vegan bleibt wegen nicht spezifizierter Pasta ohne Bestätigung.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-611a7dec78112838ef3bb23c",
+        "name": "Brokkoli-Räuchertofu-Pfanne mit Glasnudeln",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Glasnudeln nach Packungsangabe quellen lassen und abgießen.",
+          "Tofu würfeln und in Rapsöl heiß anbraten; Brokkoli mit Wasser dazugeben und zugedeckt etwa 4 Minuten bissfest dünsten.",
+          "Nudeln, {{ingredient:r3}} und Sesamöl einrühren, Flüssigkeit offen kurz verdampfen lassen und heiß servieren."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-68fbeb9dedf5482c3c7f2657276a169f",
+            "name": "Rapsöl",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "km-ing-98427175dd80886d5208e77df459e6bc",
+            "name": "Sesamöl",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "soy",
+            "name": "Sojasauce",
+            "quantity": 18,
+            "unit": "ml",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-347afce6e03b9451f82b150943",
+            "name": "Brokkoliröschen, klein geschnitten",
+            "quantity": 180,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-44e78c8f23d0a144d668c89aeb",
+            "name": "Räuchertofu",
+            "quantity": 180,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-c4e2a6ec6c9552dd9d18c9c1fc",
+            "name": "Trinkwasser",
+            "quantity": 80,
+            "unit": "ml",
+            "step_key": "r6"
+          },
+          {
+            "ingredient_id": "zutio-ing-e4a5befe156ba640ae6ca54c77",
+            "name": "Glasnudeln, Garzeit bis 5 Minuten",
+            "quantity": 140,
+            "unit": "g",
+            "step_key": "r0"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch",
+        "Vegan"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Sojasauce enthält Soja; Weizenanteil der Sauce sowie Würzung des Räuchertofus und Glasnudelzusammensetzung müssen deklariert werden. Sesamöl ist ein weiteres Allergen außerhalb der sechs App-Gruppen.",
+        "diet_reason": "Die benannten Rezeptzutaten sind pflanzlich: Tofu, Gemüse, Glasnudeln, Sojasauce und Pflanzenöle; keine tierische Zutat in Liste oder Anleitung.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-970970da3269f90476039682",
+        "name": "Bulgur-Schale mit Räuchertofu und sauren Äpfeln",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Bulgur sofort nach Packungsangabe mit dem Wasser garen.",
+          "Tofu trocken tupfen, würfeln und im Öl kräftig anbraten; Apfel klein würfeln.",
+          "Bulgur und Tofu mit {{ingredient:r5}}, Apfel und Kürbiskernen mischen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-577e1523d88291473ca3bebe78a02ec9",
+            "name": "Kürbiskerne",
+            "quantity": 20,
+            "unit": "g",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "km-ing-68fbeb9dedf5482c3c7f2657276a169f",
+            "name": "Rapsöl",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r6"
+          },
+          {
+            "ingredient_id": "zutio-ing-294ef9877ca9a9b935eb1953a6",
+            "name": "Säuerlicher Apfel",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-44e78c8f23d0a144d668c89aeb",
+            "name": "Räuchertofu",
+            "quantity": 180,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-47aba325f581f916b9f5afe2c6",
+            "name": "Schnellbulgur, Garzeit 10 Minuten",
+            "quantity": 140,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-bafa13a977513c209c599e337e",
+            "name": "Apfelessig",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-c4e2a6ec6c9552dd9d18c9c1fc",
+            "name": "Trinkwasser",
+            "quantity": 300,
+            "unit": "ml",
+            "step_key": "r1"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch",
+        "Vegan"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Bulgur liefert Gluten und Tofu Soja. Ohne Zusammensetzung des gewürzten Räuchertofus ist die vollständige Negativprüfung der übrigen Gruppen offen.",
+        "diet_reason": "Bulgur, Räuchertofu, Apfel, Kürbiskerne, Rapsöl, Apfelessig und Wasser bilden die ausdrücklich pflanzliche Rezeptur.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-361e1972e9a2a64d85606899",
+        "name": "Cremige Rote-Bete-Bohnen-Suppe mit Apfelwürfeln",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Rote Bete in grobe Stücke schneiden und mit den abgetropften Bohnen in der Brühe aufkochen.",
+          "Während die Suppe köchelt, {{ingredient:r3}} entkernen und fein würfeln.",
+          "Suppe pürieren und mit {{ingredient:r5}} abschmecken; {{ingredient:r4}} und Apfelwürfel darauf verteilen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "apple",
+            "name": "Apfel",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-i-sour-cream",
+            "name": "Schmand",
+            "quantity": 80,
+            "unit": "g",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-3ba10e9f9a3b74728d81e8395e",
+            "name": "Weiße Bohnen, gegart und abgetropft",
+            "quantity": 260,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-45617097c0178f8e68c0131502",
+            "name": "Gemüsebrühe, zubereitet",
+            "quantity": 450,
+            "unit": "ml",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-bafa13a977513c209c599e337e",
+            "name": "Apfelessig",
+            "quantity": 12,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-fca1f5072d78b30b9af1559a8c",
+            "name": "Rote Bete, gegart",
+            "quantity": 300,
+            "unit": "g",
+            "step_key": "r0"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Schmand enthält Milch. Die nicht spezifizierte Gemüsebrühe verhindert die vollständige Prüfung weiterer Allergene.",
+        "diet_reason": "Schmand schließt Vegan aus; mit der angegebenen Gemüsebrühe statt Fleischbrühe ist die Rezeptur vegetarisch.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-7d24f3c5287123e3bde51522",
+        "name": "Fenchel-Grapefruit-Schale mit Räuchertempeh",
+        "prep_minutes": 13,
+        "servings": 2,
+        "steps": [
+          "Tempeh dünn schneiden und in der Hälfte des Öls bei mittlerer Hitze beidseitig anbraten.",
+          "{{ingredient:r1}} fein hobeln, {{ingredient:r2}} schälen und Stücke vom weißen Häutchen lösen; Saft auffangen.",
+          "Saft, Sirup und restliches Öl zum Dressing rühren, mit Fenchel und {{ingredient:r3}} mischen und Tempeh und Kerne daraufgeben."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-34483fbd2dc792ea47f22ea8a5e65e6f",
+            "name": "Ahornsirup",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "km-ing-577e1523d88291473ca3bebe78a02ec9",
+            "name": "Kürbiskerne",
+            "quantity": 25,
+            "unit": "g",
+            "step_key": "r6"
+          },
+          {
+            "ingredient_id": "km-ing-fa38ae7288d0d1b14ec3fa0027acce11",
+            "name": "Rucola",
+            "quantity": 50,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "oil",
+            "name": "Olivenöl",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-cf934af5ab776c7063b19c13f4",
+            "name": "Räuchertempeh",
+            "quantity": 200,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-e30970665ed2e34594c2645ba9",
+            "name": "Grapefruit",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-f26f26ac268ebb5dd243122785",
+            "name": "Fenchel",
+            "quantity": 220,
+            "unit": "g",
+            "step_key": "r1"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch",
+        "Vegan"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Tempehgrundlage und Räuchertempeh-Würzung sind nicht spezifiziert; Soja und mögliche weitere Gruppen müssen anhand der Zusammensetzung geprüft werden.",
+        "diet_reason": "Tempeh, Gemüse, Grapefruit, Ahornsirup, Kerne und Olivenöl sind die beschriebenen pflanzlichen Zutaten; Honig oder andere tierische Zutaten sind nicht angegeben.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-16b0cd08b7dad8e65beeb117",
+        "name": "Frühlingszwiebel-Reisnudeln mit Räucherlachs und Gurke",
+        "prep_minutes": 13,
+        "servings": 2,
+        "steps": [
+          "Reisvermicelli nach Packungsangabe zubereiten und abgießen.",
+          "Gurke in dünne Stifte und Frühlingszwiebeln in feine Ringe schneiden; Lachs in Streifen teilen.",
+          "{{ingredient:r4}}, Öl und {{ingredient:r6}} mit den Nudeln mischen und die vorbereiteten Zutaten daraufgeben."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-98427175dd80886d5208e77df459e6bc",
+            "name": "Sesamöl",
+            "quantity": 12,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "soy",
+            "name": "Sojasauce",
+            "quantity": 12,
+            "unit": "ml",
+            "step_key": "r6"
+          },
+          {
+            "ingredient_id": "zutio-ing-150d385736587b3d1092100907",
+            "name": "Reisessig",
+            "quantity": 20,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-9451f1cb2828d5802c1463ee61",
+            "name": "Salatgurke",
+            "quantity": 180,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-a745718d61deb175a30ed38983",
+            "name": "Reisvermicelli, Garzeit höchstens 5 Minuten",
+            "quantity": 160,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-d18e599b4d41e534de979fc02e",
+            "name": "Räucherlachs, verzehrfertig",
+            "quantity": 160,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-d2f1f4150fad63dbbdc54703ff",
+            "name": "Frühlingszwiebel",
+            "quantity": 2,
+            "unit": "Stück",
+            "step_key": "r3"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Soja durch Sojasauce; mögliche Weizenanteile der Sauce sowie Reisnudel- und Räucherlachszusammensetzung sind offen. Fisch und Sesam sind zusätzliche Gruppen außerhalb der App-Auswahl.",
+        "diet_reason": "Räucherlachs schließt Vegetarisch und Vegan eindeutig aus; die bestätigte Liste ist deshalb leer.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-7469df9ccb0549caf5b7ad24",
+        "name": "Kalte Soba mit Nori und Zitronen-Sesam-Sauce",
+        "prep_minutes": 13,
+        "servings": 2,
+        "steps": [
+          "Soba und Edamame in getrennten Töpfen nach Packung garen, die Nudeln kurz kalt abschrecken.",
+          "Gurke in dünne Streifen und Nori mit einer Schere in feine Schnipsel schneiden.",
+          "{{ingredient:r4}} mit {{ingredient:r5}}, {{ingredient:r6}} und Wasser glatt rühren, mit Nudeln und Edamame mischen und mit Gurke und Nori servieren."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "lemon",
+            "name": "Zitronensaft",
+            "quantity": 20,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "soy",
+            "name": "Sojasauce",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r6"
+          },
+          {
+            "ingredient_id": "zutio-ing-9451f1cb2828d5802c1463ee61",
+            "name": "Salatgurke",
+            "quantity": 150,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-aaf86c0e0061cc1570222bab24",
+            "name": "Nori-Blatt",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-b974df55f0865156e97a17f0af",
+            "name": "Tahini",
+            "quantity": 30,
+            "unit": "g",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-c4e2a6ec6c9552dd9d18c9c1fc",
+            "name": "Trinkwasser",
+            "quantity": 35,
+            "unit": "ml",
+            "step_key": "r7"
+          },
+          {
+            "ingredient_id": "zutio-ing-d63bcd78849502708e25112a36",
+            "name": "Soba, Garzeit 5 Minuten",
+            "quantity": 160,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-ee376b71b86687d7d798435661",
+            "name": "Edamamekerne, tiefgekühlt",
+            "quantity": 160,
+            "unit": "g",
+            "step_key": "r1"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch",
+        "Vegan"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Edamame und Sojasauce liefern Soja. Soba kann Weizen enthalten; Sauce und Nudeln sind nicht vollständig deklariert. Tahini enthält zusätzlich Sesam.",
+        "diet_reason": "Nudeln, Edamame, Nori, Gurke, Tahini, Sojasauce, Zitronensaft und Wasser ergeben die beschriebene pflanzliche Rezeptur.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-3aaa966365c36e250161d385",
+        "name": "Knackiger Apfel-Rettich-Salat mit warmen Sojabohnen",
+        "prep_minutes": 13,
+        "servings": 2,
+        "steps": [
+          "Sojabohnen abspülen und mit einem kleinen Schluck Wasser zugedeckt durcherhitzen.",
+          "{{ingredient:r1}} und Apfel in Stifte schneiden und Erdnüsse grob hacken.",
+          "Öl, Essig und {{ingredient:r5}} vermischen, mit den Bohnen über Apfel und Rettich geben und mit Nüssen bestreuen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-98427175dd80886d5208e77df459e6bc",
+            "name": "Sesamöl",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "soy",
+            "name": "Sojasauce",
+            "quantity": 12,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-067b6e2de78b37eff90082713e",
+            "name": "Sojabohnen, gegart und abgetropft",
+            "quantity": 280,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-150d385736587b3d1092100907",
+            "name": "Reisessig",
+            "quantity": 20,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-294ef9877ca9a9b935eb1953a6",
+            "name": "Säuerlicher Apfel",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-6185d23ea47388e41eb14f34e7",
+            "name": "Rettich",
+            "quantity": 180,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-db0d953c3a8f8844bbd4d0b2dd",
+            "name": "Erdnüsse, geröstet",
+            "quantity": 25,
+            "unit": "g",
+            "step_key": "r6"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch",
+        "Vegan"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Sojabohnen und Sojasauce liefern Soja; geröstete Erdnüsse liefern Erdnüsse. Weizen in Sojasauce und die Röstzutaten sind nicht vollständig angegeben; zusätzlich Sesamöl.",
+        "diet_reason": "Sojabohnen, Rettich, Apfel, Erdnüsse, Reisessig, Sojasauce und Sesamöl sind die beschriebenen pflanzlichen Zutaten.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-303aeb2740c112e20f3e8db5",
+        "name": "Lauch-Bergkäse-Spätzle aus der Pfanne",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "{{ingredient:r1}} gründlich waschen und in sehr feine Halbringe schneiden.",
+          "Lauch in {{ingredient:r3}} 3 Minuten anschwitzen, Spätzle hinzufügen und nach Packungsangabe durcherhitzen.",
+          "{{ingredient:r4}} und geriebenen {{ingredient:r2}} einrühren, Pfeffer darübermahlen und schmelzen lassen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-40fa31389a4332c8851fd4289b62af26",
+            "name": "Lauch",
+            "quantity": 170,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "km-ing-aeca3e1c4dbff29d7ca2c96970727e63",
+            "name": "Kochsahne",
+            "quantity": 70,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "km-ing-d74fdde2944f475adc4a85e349d4ee7b",
+            "name": "Butter",
+            "quantity": 15,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-28174ad98a4cd0be9fb78b5e87",
+            "name": "Gemahlener schwarzer Pfeffer",
+            "quantity": 1,
+            "unit": "g",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-52243c1836fd80a574559fe15c",
+            "name": "Frische, gegarte Spätzle aus dem Kühlregal",
+            "quantity": 400,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-e01bbfba19271e33fd90a68c2e",
+            "name": "Bergkäse",
+            "quantity": 100,
+            "unit": "g",
+            "step_key": "r2"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": null,
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": false,
+        "allergen_reason": "Kochsahne, Butter und Bergkäse liefern Milch. Die Zutaten der fertigen Spätzle, insbesondere Getreide und Ei, fehlen.",
+        "diet_reason": "Milchprodukte schließen Vegan aus. Für Vegetarisch fehlen die Labangabe des Bergkäses und die Zusammensetzung der Fertigspätzle.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-5fc3b43cb5a8e2483289f423",
+        "name": "Mais-Avocado-Reisschale mit Räucherpaprika-Limetten-Butter",
+        "prep_minutes": 13,
+        "servings": 2,
+        "steps": [
+          "Reis nach Packungsangabe erhitzen und Mais in einer heißen Pfanne trocken anrösten.",
+          "{{ingredient:r3}} zum Mais geben, Paprikapulver kurz darin aufschäumen lassen und mit {{ingredient:r5}} ablöschen.",
+          "{{ingredient:r2}} würfeln; Reis mit Mais, Paprikabutter, Avocado und Kürbiskernen anrichten."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "avocado",
+            "name": "Avocado",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "corn",
+            "name": "Mais, abgetropft",
+            "quantity": 200,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "km-ing-577e1523d88291473ca3bebe78a02ec9",
+            "name": "Kürbiskerne",
+            "quantity": 25,
+            "unit": "g",
+            "step_key": "r6"
+          },
+          {
+            "ingredient_id": "km-ing-d74fdde2944f475adc4a85e349d4ee7b",
+            "name": "Butter",
+            "quantity": 20,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-i-lime",
+            "name": "Limettensaft",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-03224f12ec27dc2af4252aecf6",
+            "name": "Vorgegarter Reis, Mikrowellenpackung",
+            "quantity": 300,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-d2af8b09874d5f8958b5f615ad",
+            "name": "Paprikapulver, geräuchert",
+            "quantity": 3,
+            "unit": "g",
+            "step_key": "r4"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Butter liefert Milch. Die Mikrowellen-Reispackung ist nicht als reiner ungewürzter Reis spezifiziert; weitere Zutaten müssen geprüft werden.",
+        "diet_reason": "Butter schließt Vegan aus. Die benannte Rezeptur aus Reis, Mais, Avocado, Kürbiskernen, Butter und Gewürz ist vegetarisch.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-41a612aa1f2acf49e22d50aa",
+        "name": "Mais-Kokos-Suppe mit Limette und Bohnen",
+        "prep_minutes": 13,
+        "servings": 2,
+        "steps": [
+          "Mais, {{ingredient:r2}} und Brühe in einem Topf zum Kochen bringen und 5 Minuten köcheln.",
+          "Etwa die Hälfte der Suppe im Topf pürieren und die weißen Bohnen darin durcherhitzen.",
+          "{{ingredient:r4}} einrühren und die Suppe mit gehackter Petersilie servieren."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "coconut",
+            "name": "Kokosmilch",
+            "quantity": 200,
+            "unit": "ml",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "corn",
+            "name": "Mais, abgetropft",
+            "quantity": 280,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-i-lime",
+            "name": "Limettensaft",
+            "quantity": 20,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-3ba10e9f9a3b74728d81e8395e",
+            "name": "Weiße Bohnen, gegart und abgetropft",
+            "quantity": 220,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-45617097c0178f8e68c0131502",
+            "name": "Gemüsebrühe, zubereitet",
+            "quantity": 350,
+            "unit": "ml",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-bb7b3dc457659c066f9500b4fc",
+            "name": "Frische Petersilie",
+            "quantity": 8,
+            "unit": "g",
+            "step_key": "r5"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Kokosmilch ist keine Milchzutat. Die konkrete Gemüsebrühe ist nicht deklariert, deshalb keine vollständige Allergenfreigabe.",
+        "diet_reason": "Die Rezeptur mit Gemüsebrühe ist vegetarisch. Vegan bleibt offen, da Gemüsebrühe weitere, beispielsweise milchbasierte Zutaten enthalten kann.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-4db3b6dfa4e77d09c5af98c2",
+        "name": "Miso-Rührei-Reisschale mit Gurke",
+        "prep_minutes": 12,
+        "servings": 2,
+        "steps": [
+          "Reis nach Packung durcherhitzen, Gurke in feine Halbmonde und {{ingredient:r6}} in Ringe schneiden.",
+          "Miso mit einem Ei glatt rühren, übrige Eier untermischen und in Öl als Rührei vollständig stocken lassen.",
+          "Reis in Schalen geben, Gurke und Eier anrichten und mit {{ingredient:r5}} und Frühlingszwiebel bestreuen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-68fbeb9dedf5482c3c7f2657276a169f",
+            "name": "Rapsöl",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "km-ing-cfa65021463859c0d85d6f2e02040eeb",
+            "name": "Sesam",
+            "quantity": 10,
+            "unit": "g",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-03224f12ec27dc2af4252aecf6",
+            "name": "Vorgegarter Reis, Mikrowellenpackung",
+            "quantity": 300,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-09bc17b56e0302098104a6f5a5",
+            "name": "Helle Misopaste",
+            "quantity": 18,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-9451f1cb2828d5802c1463ee61",
+            "name": "Salatgurke",
+            "quantity": 150,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-a158a4f1ac312ee3d3c2011fe6",
+            "name": "Hühnerei",
+            "quantity": 4,
+            "unit": "Stück",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-d2f1f4150fad63dbbdc54703ff",
+            "name": "Frühlingszwiebel",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r6"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Hühnerei liefert Eier. Grundlage und Getreideanteil der hellen Misopaste sowie die Reispackung sind nicht spezifiziert; zusätzlich Sesam.",
+        "diet_reason": "Ei schließt Vegan aus. Mit Misopaste statt Dashi-/Fischbrühe ist die beschriebene Rezeptur vegetarisch.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-5cd73e738a220ef0d4d66c09",
+        "name": "Orzo mit Oliven, Zitrone und Ziegenkäse",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Wasser im Wasserkocher erhitzen und Orzo im Topf nach Packung garen.",
+          "Oliven halbieren und {{ingredient:r4}} hacken; Käse mit {{ingredient:r3}} und 2 EL Nudelwasser rühren.",
+          "Orzo abgießen, mit Käsecreme, Oliven, Öl und Petersilie mischen und heiß servieren."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-8bafced80f0180f1c5aecda463f70acd",
+            "name": "Petersilie",
+            "quantity": 12,
+            "unit": "g",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "lemon",
+            "name": "Zitronensaft",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "oil",
+            "name": "Olivenöl",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-718a394ae6338a569dbc317286",
+            "name": "Orzo-Nudeln, Garzeit höchstens 9 Minuten",
+            "quantity": 180,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-747e7f28ea6e123ae6c2269aeb",
+            "name": "Ziegenfrischkäse",
+            "quantity": 110,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-a8255d80276d1a3da0b418b384",
+            "name": "Grüne Oliven, entsteint und abgetropft",
+            "quantity": 70,
+            "unit": "g",
+            "step_key": "r1"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": null,
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": false,
+        "allergen_reason": "Ziegenfrischkäse liefert Milch. Getreidebasis und möglicher Eianteil der Orzo-Nudeln sind nicht vollständig angegeben.",
+        "diet_reason": "Die Lab-/Gerinnungsmittelangabe des Ziegenfrischkäses fehlt; keine vegetarische Freigabe. Milch schließt Vegan aus.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-7e1fbbeadbeafbe1599f9534",
+        "name": "Paprika-Mandel-Suppe mit knusprigen Kichererbsen",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Brühe, Paprika und {{ingredient:r2}} zusammen aufkochen.",
+          "Kichererbsen trocken tupfen und in einer breiten heißen Pfanne mit Öl und Paprikapulver rundum anrösten.",
+          "Suppe glatt pürieren und portionsweise mit Kichererbsen toppen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "oil",
+            "name": "Olivenöl",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-132fbd6d9f6cc2db8f7fd97708",
+            "name": "Mandelmus",
+            "quantity": 35,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-45617097c0178f8e68c0131502",
+            "name": "Gemüsebrühe, zubereitet",
+            "quantity": 400,
+            "unit": "ml",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-5e536f9c2e76e722315f9accc5",
+            "name": "Geröstete Paprika aus dem Glas, abgetropft",
+            "quantity": 300,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-d2af8b09874d5f8958b5f615ad",
+            "name": "Paprikapulver, geräuchert",
+            "quantity": 2,
+            "unit": "g",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-f6088e55a5209324e0a7c89bd0",
+            "name": "Kichererbsen, gegart und abgetropft",
+            "quantity": 240,
+            "unit": "g",
+            "step_key": "r3"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [
+        "Vegetarisch"
+      ],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Mandelmus liefert Schalenfrüchte. Gemüsebrühe und eingelegte Paprika sind nicht vollständig deklariert; keine Negativfreigabe der anderen Gruppen.",
+        "diet_reason": "Die mit Gemüsebrühe beschriebene Rezeptur ist vegetarisch. Vegan bleibt ohne konkrete Zusammensetzung der Brühe offen.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-eaa60b311b8d676c73d5f634",
+        "name": "Paprika-Rauchforellen-Salat mit Pellkartoffeln",
+        "prep_minutes": 12,
+        "servings": 2,
+        "steps": [
+          "Kartoffeln halbieren und nach Packungsangabe erhitzen.",
+          "Paprika würfeln, Forellenfilet entgräten und in grobe Stücke teilen.",
+          "Joghurt, Essig und gehackten Dill verrühren und vorsichtig mit Kartoffeln, Paprika und Forelle mischen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "yogurt",
+            "name": "Naturjoghurt",
+            "quantity": 100,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-20e59781f3ef02902037ab3d6e",
+            "name": "Weißweinessig",
+            "quantity": 12,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-597fcc2c7067c8cca1a631ec38",
+            "name": "Räucherforellenfilet, verzehrfertig",
+            "quantity": 160,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-78cdcad5dbbe2dfd75fff60f3a",
+            "name": "Vorgegarte Pellkartoffeln aus dem Kühlregal",
+            "quantity": 350,
+            "unit": "g",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-cbe07513d203ffec41060fbfce",
+            "name": "Rote Paprika",
+            "quantity": 140,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-dbf29550bea971d3b8b3ea3efb",
+            "name": "Frischer Dill",
+            "quantity": 10,
+            "unit": "g",
+            "step_key": "r5"
+          }
+        ]
+      },
+      "verified_allergens": [
+        "Milch"
+      ],
+      "verified_diets": [],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": true,
+        "diet_complete": true,
+        "allergen_reason": "Naturjoghurt liefert Milch. Die weiteren benannten Grundzutaten sind Kartoffeln, Paprika, Dill, Weißweinessig und unverändert verwendete Räucherforelle; daraus ergibt sich keine weitere der sechs App-Gruppen. Fisch liegt außerhalb der App-Auswahl.",
+        "diet_reason": "Forelle schließt Vegetarisch und Vegan eindeutig aus; bestätigte Liste ohne Treffer.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-6d2809985e4f5900f459af3e",
+        "name": "Räucherlachs-Stulle mit Apfel und Dillquark",
+        "prep_minutes": 10,
+        "servings": 2,
+        "steps": [
+          "Brot rösten und {{ingredient:r4}} fein hacken.",
+          "{{ingredient:r2}} mit Dill und {{ingredient:r5}} glatt rühren; {{ingredient:r3}} entkernen und fein schneiden.",
+          "Brot dick bestreichen, mit Apfel und Räucherlachs belegen und sofort essen."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "apple",
+            "name": "Apfel",
+            "quantity": 1,
+            "unit": "Stück",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "bread",
+            "name": "Vollkornbrot",
+            "quantity": 4,
+            "unit": "Stück",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "lemon",
+            "name": "Zitronensaft",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-i-dill",
+            "name": "Dill",
+            "quantity": 10,
+            "unit": "g",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-6e0f5e50cfafafa57ad2d2d8f4",
+            "name": "Quark",
+            "quantity": 140,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-d18e599b4d41e534de979fc02e",
+            "name": "Räucherlachs, verzehrfertig",
+            "quantity": 140,
+            "unit": "g",
+            "step_key": "r1"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Quark liefert Milch. Getreide- und weitere Zutaten des Vollkornbrots sind unbekannt; Fisch liegt zusätzlich außerhalb der sechs App-Gruppen.",
+        "diet_reason": "Räucherlachs schließt beide angebotenen Ernährungsweisen eindeutig aus.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-48ac03cb8aa142ebb141976e",
+        "name": "Schnelle Polenta mit Zucchini, Zitrone und Parmesan",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Brühe rasch erhitzen und {{ingredient:r0}} nach Packung unter Rühren garen.",
+          "{{ingredient:r2}} in dünne Halbmonde schneiden und in einer heißen Pfanne im Öl kräftig anbraten.",
+          "{{ingredient:r3}} in die Polenta rühren, Zucchini mit {{ingredient:r4}} ablöschen und darauf anrichten."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-4331ac26e387e5cc7d15b71fdcd0e847",
+            "name": "Parmesan",
+            "quantity": 45,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "lemon",
+            "name": "Zitronensaft",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "oil",
+            "name": "Olivenöl",
+            "quantity": 15,
+            "unit": "ml",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zucchini",
+            "name": "Zucchini",
+            "quantity": 230,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-45617097c0178f8e68c0131502",
+            "name": "Gemüsebrühe, zubereitet",
+            "quantity": 600,
+            "unit": "ml",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-fad1e119754702cbc213b781ba",
+            "name": "Instant-Polenta",
+            "quantity": 140,
+            "unit": "g",
+            "step_key": "r0"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Parmesan liefert Milch; Gemüsebrühe und Instant-Polenta sind nicht vollständig spezifiziert, deshalb keine vollständige Allergenfreigabe.",
+        "diet_reason": "Der ausdrücklich genannte Parmesan wird mit tierischem Lab hergestellt und ist nicht vegetarisch; Milch schließt Vegan aus.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-8be88b542fa689cd06d524ca",
+        "name": "Spanische Erbsen-Rühreier mit Serrano",
+        "prep_minutes": 12,
+        "servings": 2,
+        "steps": [
+          "Erbsen nach Packungsangabe garen und abtropfen lassen; {{ingredient:r5}} toasten.",
+          "Schinken in Streifen in einer geölten Pfanne kurz anbraten und die Erbsen zugeben.",
+          "Eier mit Paprikapulver verquirlen und unter Rühren vollständig stocken lassen; mit Brot servieren."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "km-ing-69801a4ccce0e5179a027cce35f58ab2",
+            "name": "Baguette",
+            "quantity": 160,
+            "unit": "g",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "oil",
+            "name": "Olivenöl",
+            "quantity": 10,
+            "unit": "ml",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "peas",
+            "name": "Erbsen, tiefgekühlt",
+            "quantity": 180,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-834f504a629458aeb871601077",
+            "name": "Serranoschinken",
+            "quantity": 60,
+            "unit": "g",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-a158a4f1ac312ee3d3c2011fe6",
+            "name": "Hühnerei",
+            "quantity": 4,
+            "unit": "Stück",
+            "step_key": "r0"
+          },
+          {
+            "ingredient_id": "zutio-ing-d2af8b09874d5f8958b5f615ad",
+            "name": "Paprikapulver, geräuchert",
+            "quantity": 2,
+            "unit": "g",
+            "step_key": "r4"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": [],
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": true,
+        "allergen_reason": "Hühnerei liefert Eier. Baguettezusammensetzung und weitere Produktzutaten sind nicht vollständig angegeben.",
+        "diet_reason": "Serranoschinken schließt Vegetarisch und Vegan eindeutig aus.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    },
+    {
+      "expected": {
+        "id": "zutio-20261210-da80ef309ee1fd38ed47895d",
+        "name": "Tom-Yum-Glasnudelsuppe mit Pilzen",
+        "prep_minutes": 14,
+        "servings": 2,
+        "steps": [
+          "Brühe mit {{ingredient:r3}} sofort aufkochen und währenddessen Pilze zerzupfen.",
+          "Pilze 4 Minuten in der Brühe köcheln; Glasnudeln darin nach Packungsangabe garen.",
+          "Frühlingszwiebeln in Ringe schneiden und mit {{ingredient:r4}} kurz vor dem Servieren einrühren."
+        ],
+        "ingredients": [
+          {
+            "ingredient_id": "zutio-i-lime",
+            "name": "Limettensaft",
+            "quantity": 20,
+            "unit": "ml",
+            "step_key": "r4"
+          },
+          {
+            "ingredient_id": "zutio-ing-45617097c0178f8e68c0131502",
+            "name": "Gemüsebrühe, zubereitet",
+            "quantity": 650,
+            "unit": "ml",
+            "step_key": "r2"
+          },
+          {
+            "ingredient_id": "zutio-ing-4aa4f1aac6d1bedbba81a2b063",
+            "name": "Tom-Yum-Paste",
+            "quantity": 25,
+            "unit": "g",
+            "step_key": "r3"
+          },
+          {
+            "ingredient_id": "zutio-ing-aa811e98819e5cf2a1180991c9",
+            "name": "Austernpilze",
+            "quantity": 200,
+            "unit": "g",
+            "step_key": "r1"
+          },
+          {
+            "ingredient_id": "zutio-ing-d2f1f4150fad63dbbdc54703ff",
+            "name": "Frühlingszwiebel",
+            "quantity": 2,
+            "unit": "Stück",
+            "step_key": "r5"
+          },
+          {
+            "ingredient_id": "zutio-ing-e4a5befe156ba640ae6ca54c77",
+            "name": "Glasnudeln, Garzeit bis 5 Minuten",
+            "quantity": 100,
+            "unit": "g",
+            "step_key": "r0"
+          }
+        ]
+      },
+      "verified_allergens": null,
+      "verified_diets": null,
+      "assessment": {
+        "version": "quick-restriction-review-20261211",
+        "reviewed_on": "2026-12-11",
+        "allergens_complete": false,
+        "diet_complete": false,
+        "allergen_reason": "Tom-Yum-Paste, Gemüsebrühe und Glasnudeln sind nicht vollständig deklariert. Paste kann zusätzliche Fisch-/Krebstierzutaten enthalten; keine vollständige Negativprüfung möglich.",
+        "diet_reason": "Ohne deklarierte Tom-Yum-Paste ist nicht belegt, dass die Rezeptur vegetarisch oder vegan ist; beide Freigaben bleiben unbekannt.",
+        "scope": "Rezepturbezogene Prüfung der benannten Zutaten und Anleitung; sechs App-Allergengruppen. Keine Handelsprodukt- oder Spurenprüfung."
+      }
+    }
+  ],
+  "references": [
+    "https://www.laves.niedersachsen.de/startseite/lebensmittel/kennzeichnung/allergenkennzeichnung-129841.html",
+    "https://www.parmigianoreggiano.com/de/produkt-kunst-produktion"
+  ]
+}

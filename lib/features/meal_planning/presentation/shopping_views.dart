@@ -1,31 +1,30 @@
 part of 'planning_page.dart';
 
 extension _ShoppingViews on _PlanningPageState {
-  String shoppingStockLabel(PantryIngredientMatch match) {
-    if (match.availableQuantity <= 0) {
-      return 'Kein vergleichbarer Vorrat erfasst';
-    }
-    return 'Vorrat: ${amountLabel(match.availableQuantity, match.unit)} · Noch nötig: ${amountLabel(match.missingQuantity, match.unit)}';
-  }
+  Widget shoppingWeekPicker() => weekPicker(compact: true);
 
   Future<void> copyShoppingList() async {
-    final items = shoppingBasketItems;
-    final stock = compareShoppingPantry(items, pantry, pantryToday);
     final text = StringBuffer(
       'Einkaufsliste · ${displayDate(week)} – ${displayDate(week.add(const Duration(days: 6)))}\n',
     );
-    for (var i = 0; i < items.length; i++) {
-      final item = items[i];
+    for (final entry in currentShoppingPurchases.where(
+      (entry) => entry.quantity > 0,
+    )) {
+      final item = entry.item;
       text.writeln(
-        '${checked.contains((item.ingredientId, item.unit)) ? '[x]' : '[ ]'} ${item.name} · ${amountLabel(item.quantity, item.unit)}',
+        '${checked.contains((item.ingredientId, item.unit)) ? '[x]' : '[ ]'} ${item.name} · ${purchaseLabel(entry)}',
       );
-      if (stock[i].availableQuantity > 0) {
-        text.writeln('    ${shoppingStockLabel(stock[i])}');
+      if (entry.stockQuantity > 0) {
+        text.writeln(
+          '    ${amountLabel(item.quantity, item.unit)} benötigt · ${amountLabel(entry.stockQuantity, item.unit)} vorhanden',
+        );
       }
     }
-    text.writeln(
-      'Vorrat heute: Haltbarkeit vor Verwendung prüfen. Mengen wurden nicht automatisch abgezogen.',
-    );
+    if (shoppingUseStock) {
+      text.writeln(
+        'Vergleichbare Vorräte sind abgezogen. Bestand und Haltbarkeit vor Verwendung prüfen.',
+      );
+    }
     try {
       await Clipboard.setData(ClipboardData(text: text.toString()));
       if (!mounted) return;
@@ -44,6 +43,187 @@ extension _ShoppingViews on _PlanningPageState {
         ),
       );
     }
+  }
+
+  List<ShoppingPurchase> get currentShoppingPurchases => shoppingPurchases(
+    items: shoppingBasketItems,
+    recipeDemand: buildShoppingList(
+      plan.values,
+      additionalItems: menuShoppingItems,
+    ),
+    pantry: pantry,
+    today: pantryToday,
+    useStock: shoppingUseStock,
+  );
+
+  Future<void> addShoppingItem() async {
+    final form = GlobalKey<FormState>();
+    var name = '';
+    var amount = '1';
+    var unit = 'Stück';
+    var unitTouched = false;
+    final ingredientOptions = planningIngredientOptions;
+    final ingredientUnits = {
+      for (final r in recipes)
+        for (final i in r.ingredients) i.ingredientId: i.unit,
+    };
+    final nameController = TextEditingController();
+    final accepted = await showEditSheet<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => Form(
+          key: form,
+          child: EditSheet(
+            eyebrow: 'Einkaufsliste',
+            title: 'Artikel hinzufügen',
+            primaryLabel: 'Hinzufügen',
+            onCancel: () => Navigator.pop(context, false),
+            onPrimary: () {
+              if (form.currentState!.validate()) Navigator.pop(context, true);
+            },
+            children: [
+              EditField(
+                label: 'Was brauchst du?',
+                hint: matchingIngredientId(name, ingredientOptions) != null
+                    ? 'Mit Rezepten verknüpft: wird mit Plan und Vorrat abgeglichen.'
+                    : null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      autofocus: true,
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Artikel',
+                        prefixIcon: Icon(Icons.search_rounded, size: 20),
+                      ),
+                      textCapitalization: TextCapitalization.sentences,
+                      onChanged: (value) =>
+                          setDialogState(() => name = value.trim()),
+                      validator: (_) => name.isEmpty
+                          ? 'Bitte einen Artikel eingeben.'
+                          : isKnownProduct(name, ingredients: ingredientOptions)
+                          ? null
+                          : 'Wähle einen Artikel aus den Vorschlägen.',
+                    ),
+                    if (matchingIngredientId(name, ingredientOptions) == null)
+                      ProductSuggestionChips(
+                        suggestions: suggestProducts(
+                          name,
+                          ingredients: ingredientOptions,
+                          ingredientUnits: ingredientUnits,
+                        ),
+                        onSelected: (suggestion) => setDialogState(() {
+                          name = suggestion.name;
+                          nameController.value = TextEditingValue(
+                            text: suggestion.name,
+                            selection: TextSelection.collapsed(
+                              offset: suggestion.name.length,
+                            ),
+                          );
+                          if (!unitTouched && suggestion.unit != null) {
+                            unit = suggestion.unit!;
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+              EditField(
+                label: 'Wie viel?',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      initialValue: amount,
+                      decoration: InputDecoration(
+                        labelText: 'Menge',
+                        suffixText: unit,
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: (value) => amount = value,
+                      validator: (_) =>
+                          normalizeQuantity(
+                                double.tryParse(amount.replaceAll(',', '.')) ??
+                                    0,
+                                unit,
+                                allowUnknown: true,
+                              ) ==
+                              null
+                          ? 'Bitte eine positive Menge eingeben.'
+                          : null,
+                    ),
+                    const SizedBox(height: 10),
+                    UnitChips(
+                      value: unit,
+                      units: const [
+                        'Stück',
+                        'g',
+                        'kg',
+                        'ml',
+                        'l',
+                        'Packung',
+                        'Dose',
+                        'Bund',
+                        'Glas',
+                      ],
+                      onChanged: (value) => setDialogState(() {
+                        unit = value;
+                        unitTouched = true;
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (accepted != true || !mounted || readOnlyPlanning || saving || loading) {
+      return;
+    }
+    final normalized = normalizeQuantity(
+      double.parse(amount.replaceAll(',', '.')),
+      unit,
+      allowUnknown: true,
+    )!;
+    final before = shoppingBasketItems;
+    final matches = recipes
+        .expand((r) => r.ingredients)
+        .where((i) => i.name.trim().toLowerCase() == name.toLowerCase())
+        .map((i) => i.ingredientId)
+        .toSet();
+    final extra = mergeIngredientAmounts([
+      ...pantryShoppingItems,
+      IngredientAmount(
+        matches.length == 1 ? matches.single : 'manual:${name.toLowerCase()}',
+        name,
+        normalized.$1,
+        normalized.$2,
+      ),
+    ]);
+    final after = buildShoppingList(
+      plan.values,
+      additionalItems: [
+        ...menuShoppingItems,
+        ...extra,
+        ...recurringAmounts(recurringThisWeek, dateKey(week)),
+      ],
+    );
+    final nextChecked = retainCheckedQuantities(before, after, checked);
+    if (!await persist(Map<int, PlannedMeal>.from(plan), nextChecked) ||
+        !mounted) {
+      return;
+    }
+    update(() {
+      pantryShoppingItems
+        ..clear()
+        ..addAll(extra);
+    });
+    savePreferences();
   }
 
   static const _markets = [
@@ -82,11 +262,12 @@ extension _ShoppingViews on _PlanningPageState {
       !shoppingExample && shoppingBasketItems.isNotEmpty && shoppingPage != 2;
 
   bool get showShoppingAction =>
+      shoppingExample &&
       !showingShoppingList &&
       shoppingPage != 1 &&
       (shoppingPage != 0 || cartHasItems);
 
-  List<Widget> shoppingFlow() => showingShoppingList
+  List<Widget> shoppingFlow() => !shoppingExample && shoppingPage != 2
       ? selfShoppingView()
       : switch (shoppingPage) {
           1 => selfShoppingView(),
@@ -95,7 +276,7 @@ extension _ShoppingViews on _PlanningPageState {
         };
 
   List<IngredientAmount> get shoppingBasketItems =>
-      buildShoppingList(plan.values, additionalItems: pantryShoppingItems);
+      buildShoppingList(plan.values, additionalItems: shoppingAdditionalItems);
 
   bool get cartHasItems => shoppingExample || shoppingBasketItems.isNotEmpty;
   bool get cartIsExample => shoppingExample;
@@ -142,7 +323,7 @@ extension _ShoppingViews on _PlanningPageState {
                         cartIsExample ? euro(demoShoppingTotal) : 'Preis offen',
                         style: const TextStyle(
                           fontSize: 20,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -160,7 +341,7 @@ extension _ShoppingViews on _PlanningPageState {
                       basketDelivery ? 'Lieferung prüfen' : 'Selbst einkaufen',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -206,9 +387,9 @@ extension _ShoppingViews on _PlanningPageState {
         shoppingBasketIllustration(),
         gap(30),
         const Text(
-          'Dein Korb ist noch leer',
+          'Deine Einkaufsliste ist noch leer',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
         ),
         gap(10),
         Text(
@@ -222,9 +403,9 @@ extension _ShoppingViews on _PlanningPageState {
           child: FilledButton(
             onPressed: () => selectTab(1),
             child: Text(
-              'Zum Wochenplan',
+              'Wochenplan erstellen',
               style: Theme.of(context).textTheme.labelLarge
-                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -236,6 +417,12 @@ extension _ShoppingViews on _PlanningPageState {
           }),
           child: const Text('Beispiel-Vergleich ansehen'),
         ),
+        FilledButton.icon(
+          onPressed: readOnlyPlanning ? null : addShoppingItem,
+          icon: const Icon(Icons.add),
+          label: const Text('Artikel hinzufügen'),
+        ),
+        recurringShoppingButton(),
       ] else ...[
         gap(16),
         Container(
@@ -267,7 +454,7 @@ extension _ShoppingViews on _PlanningPageState {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: basketDelivery == delivery
-                                ? FontWeight.w700
+                                ? FontWeight.w600
                                 : FontWeight.w500,
                             color: basketDelivery == delivery
                                 ? AppColors.sage
@@ -307,7 +494,7 @@ extension _ShoppingViews on _PlanningPageState {
                         side: BorderSide(
                           color: selectedMarket == index
                               ? AppColors.sage
-                              : const Color(0xFFD8DED2),
+                              : AppColors.illustrationBase,
                         ),
                       ),
                       clipBehavior: Clip.antiAlias,
@@ -328,9 +515,9 @@ extension _ShoppingViews on _PlanningPageState {
                                         maxLines: 1,
                                         style: TextStyle(
                                           fontSize: 9,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w600,
                                           color: selectedMarket == index
-                                              ? const Color(0xFFF4E9BD)
+                                              ? AppColors.warningHighlight
                                               : AppColors.sage,
                                         ),
                                       )
@@ -361,7 +548,7 @@ extension _ShoppingViews on _PlanningPageState {
                                   euro(totals[index]),
                                   style: TextStyle(
                                     fontSize: 20,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: selectedMarket == index
                                         ? Colors.white
                                         : Theme.of(context)
@@ -400,10 +587,10 @@ extension _ShoppingViews on _PlanningPageState {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF80501D),
+                color: AppColors.warningText,
               ),
             ),
-            color: const Color(0xFFF6E7CD),
+            color: AppColors.warningBackground,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),
           gap(12),
@@ -419,7 +606,7 @@ extension _ShoppingViews on _PlanningPageState {
               : 'ZUTATEN FÜR DEINEN WOCHENPLAN',
           style: const TextStyle(
             fontSize: 13,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: AppColors.muted,
             letterSpacing: .3,
           ),
@@ -491,7 +678,7 @@ extension _ShoppingViews on _PlanningPageState {
                   price,
                   style: TextStyle(
                     fontSize: price == 'Preis offen' ? 11 : 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: price == 'Preis offen' ? AppColors.muted : null,
                   ),
                 ),
@@ -614,7 +801,7 @@ extension _ShoppingViews on _PlanningPageState {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF84531E),
+              color: AppColors.warningText,
             ),
           ),
           gap(10),
@@ -642,7 +829,7 @@ extension _ShoppingViews on _PlanningPageState {
           ),
         ],
       ),
-      color: const Color(0xFFF6E9CF),
+      color: AppColors.warningBackground,
       padding: const EdgeInsets.all(16),
     ),
     gap(14),

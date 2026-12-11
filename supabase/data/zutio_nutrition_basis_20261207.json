@@ -1,0 +1,2553 @@
+{
+  "status": "Gerundete Autoren-Schätzwerte, keine Produktanalysen.",
+  "basis": "Je 100 g essbarer Zutat; bei ml je 100 ml, Öl mit 0,91 g/ml.",
+  "fields": [
+    "kcal",
+    "protein_g",
+    "carbs_g",
+    "fat_g"
+  ],
+  "ingredients": {
+    "rice": {
+      "name": "Reis, trocken",
+      "nutrition": [
+        360,
+        7,
+        79,
+        0.7
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "basmati": {
+      "name": "Basmatireis, trocken",
+      "nutrition": [
+        355,
+        8,
+        77,
+        1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "risotto": {
+      "name": "Risottoreis, trocken",
+      "nutrition": [
+        350,
+        7,
+        78,
+        0.7
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sticky-rice": {
+      "name": "Klebreis, trocken",
+      "nutrition": [
+        360,
+        7,
+        80,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "rice-noodle": {
+      "name": "Reisnudeln, trocken (nur Reis und Wasser)",
+      "nutrition": [
+        360,
+        6,
+        82,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "wheat-noodle": {
+      "name": "Weizennudeln ohne Ei, trocken",
+      "nutrition": [
+        350,
+        12,
+        70,
+        2
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "soba": {
+      "name": "Soba-Nudeln mit Weizen, trocken",
+      "nutrition": [
+        350,
+        13,
+        69,
+        2
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "ramen": {
+      "name": "Ramen-Nudeln ohne Ei, trocken",
+      "nutrition": [
+        350,
+        12,
+        70,
+        2
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "spaghetti": {
+      "name": "Spaghetti ohne Ei, trocken",
+      "nutrition": [
+        350,
+        12,
+        70,
+        2
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pasta-small": {
+      "name": "Kleine Hartweizennudeln ohne Ei, trocken",
+      "nutrition": [
+        350,
+        12,
+        70,
+        2
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "bulgur": {
+      "name": "Bulgur, trocken",
+      "nutrition": [
+        342,
+        12,
+        63,
+        1.3
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "couscous": {
+      "name": "Couscous, trocken",
+      "nutrition": [
+        350,
+        12,
+        70,
+        2
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "polenta": {
+      "name": "Polentagrieß, trocken",
+      "nutrition": [
+        350,
+        8,
+        75,
+        1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "flour": {
+      "name": "Weizenmehl Type 405",
+      "nutrition": [
+        343,
+        10,
+        72,
+        1
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "buckwheat": {
+      "name": "Buchweizenmehl",
+      "nutrition": [
+        340,
+        12,
+        65,
+        3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "bread": {
+      "name": "Veganes Weizenbrot (Weizenmehl, Wasser, Hefe, Salz)",
+      "nutrition": [
+        250,
+        8,
+        48,
+        3
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pita": {
+      "name": "Veganes Fladenbrot (Weizenmehl, Wasser, Hefe, Salz)",
+      "nutrition": [
+        260,
+        8,
+        50,
+        3
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "naan": {
+      "name": "Naan-Brot mit Joghurt, ohne Ei",
+      "nutrition": [
+        290,
+        9,
+        48,
+        7
+      ],
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "tortilla": {
+      "name": "Mais-Tortillas (nur Mais, Wasser und Salz)",
+      "nutrition": [
+        220,
+        6,
+        45,
+        3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "filo": {
+      "name": "Veganer Filoteig (Weizenmehl, Wasser, Öl, Salz)",
+      "nutrition": [
+        300,
+        8,
+        58,
+        4
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "crumbs": {
+      "name": "Veganes Weizenpaniermehl",
+      "nutrition": [
+        350,
+        12,
+        70,
+        3
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "potato": {
+      "name": "Kartoffeln, geschält",
+      "nutrition": [
+        77,
+        2,
+        17,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sweet-potato": {
+      "name": "Süßkartoffeln, geschält",
+      "nutrition": [
+        86,
+        1.6,
+        20,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "onion": {
+      "name": "Zwiebeln, geschält",
+      "nutrition": [
+        40,
+        1.1,
+        9.3,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "red-onion": {
+      "name": "Rote Zwiebeln, geschält",
+      "nutrition": [
+        40,
+        1.1,
+        9.3,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "spring-onion": {
+      "name": "Frühlingszwiebeln",
+      "nutrition": [
+        32,
+        1.8,
+        7,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "garlic": {
+      "name": "Knoblauch, geschält",
+      "nutrition": [
+        149,
+        6.4,
+        33,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "ginger": {
+      "name": "Ingwer, geschält",
+      "nutrition": [
+        80,
+        1.8,
+        18,
+        0.8
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "carrot": {
+      "name": "Karotten, geschält",
+      "nutrition": [
+        41,
+        0.9,
+        9.6,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "celery": {
+      "name": "Knollensellerie, geschält",
+      "nutrition": [
+        42,
+        1.5,
+        9,
+        0.3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": [
+        "Sellerie"
+      ]
+    },
+    "celery-stalk": {
+      "name": "Staudensellerie",
+      "nutrition": [
+        16,
+        0.7,
+        3,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": [
+        "Sellerie"
+      ]
+    },
+    "leek": {
+      "name": "Lauch, geputzt",
+      "nutrition": [
+        31,
+        1.5,
+        6,
+        0.3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "broccoli": {
+      "name": "Brokkoli",
+      "nutrition": [
+        34,
+        2.8,
+        6.6,
+        0.4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "cauliflower": {
+      "name": "Blumenkohl",
+      "nutrition": [
+        25,
+        2,
+        5,
+        0.3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "zucchini": {
+      "name": "Zucchini",
+      "nutrition": [
+        17,
+        1.2,
+        3.1,
+        0.3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "aubergine": {
+      "name": "Auberginen",
+      "nutrition": [
+        25,
+        1,
+        6,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pepper": {
+      "name": "Paprika, entkernt",
+      "nutrition": [
+        31,
+        1,
+        6,
+        0.3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "tomato": {
+      "name": "Tomaten",
+      "nutrition": [
+        18,
+        0.9,
+        3.9,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "tinned-tomato": {
+      "name": "Gehackte Tomaten aus der Dose",
+      "nutrition": [
+        24,
+        1.2,
+        4,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "passata": {
+      "name": "Passierte Tomaten",
+      "nutrition": [
+        29,
+        1.4,
+        4.5,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "tomato-paste": {
+      "name": "Tomatenmark",
+      "nutrition": [
+        82,
+        4,
+        15,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "cucumber": {
+      "name": "Gurke",
+      "nutrition": [
+        15,
+        0.7,
+        3.6,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "lettuce": {
+      "name": "Blattsalat",
+      "nutrition": [
+        15,
+        1.4,
+        2,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "spinach": {
+      "name": "Blattspinat",
+      "nutrition": [
+        23,
+        2.9,
+        3.6,
+        0.4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pak-choi": {
+      "name": "Pak Choi",
+      "nutrition": [
+        13,
+        1.5,
+        2.2,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "cabbage": {
+      "name": "Weißkohl",
+      "nutrition": [
+        25,
+        1.3,
+        5.8,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "savoy": {
+      "name": "Wirsing",
+      "nutrition": [
+        27,
+        2,
+        6,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "red-cabbage": {
+      "name": "Rotkohl",
+      "nutrition": [
+        31,
+        1.4,
+        7,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "kale": {
+      "name": "Grünkohl",
+      "nutrition": [
+        49,
+        4.3,
+        8.8,
+        0.9
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "kohlrabi": {
+      "name": "Kohlrabi, geschält",
+      "nutrition": [
+        27,
+        1.7,
+        6.2,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "mushroom": {
+      "name": "Champignons",
+      "nutrition": [
+        22,
+        3.1,
+        3.3,
+        0.3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "shiitake": {
+      "name": "Shiitake",
+      "nutrition": [
+        34,
+        2.2,
+        6.8,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pea": {
+      "name": "Erbsen, tiefgekühlt",
+      "nutrition": [
+        81,
+        5.4,
+        14,
+        0.4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "green-bean": {
+      "name": "Grüne Bohnen, geputzt",
+      "nutrition": [
+        31,
+        1.8,
+        7,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "beansprout": {
+      "name": "Mungobohnensprossen",
+      "nutrition": [
+        30,
+        3,
+        6,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "beetroot": {
+      "name": "Rote Bete, gekocht",
+      "nutrition": [
+        44,
+        1.7,
+        10,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sauerkraut": {
+      "name": "Sauerkraut, abgetropft (Kohl und Salz)",
+      "nutrition": [
+        19,
+        0.9,
+        4,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pickle": {
+      "name": "Gewürzgurken, abgetropft (ohne Senfkörner)",
+      "nutrition": [
+        12,
+        0.5,
+        2,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "kimchi": {
+      "name": "Veganes Kimchi ohne Fisch, mit glutenfreier Sojasauce",
+      "nutrition": [
+        25,
+        1.5,
+        4,
+        0.5
+      ],
+      "allergens": [
+        "Soja"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chickpea": {
+      "name": "Kichererbsen, gekocht und abgetropft",
+      "nutrition": [
+        164,
+        8.9,
+        27.4,
+        2.6
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chickpea-dry": {
+      "name": "Kichererbsen, trocken",
+      "nutrition": [
+        364,
+        20,
+        61,
+        6
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "white-bean": {
+      "name": "Weiße Bohnen, gekocht und abgetropft",
+      "nutrition": [
+        110,
+        7,
+        17,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "kidney": {
+      "name": "Kidneybohnen, gekocht und abgetropft",
+      "nutrition": [
+        110,
+        8,
+        16,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "black-bean": {
+      "name": "Schwarze Bohnen, gekocht und abgetropft",
+      "nutrition": [
+        115,
+        8,
+        18,
+        0.6
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "lentil-red": {
+      "name": "Rote Linsen, trocken",
+      "nutrition": [
+        350,
+        25,
+        52,
+        1.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "lentil-brown": {
+      "name": "Braune Linsen, trocken",
+      "nutrition": [
+        340,
+        24,
+        52,
+        1.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "corn": {
+      "name": "Mais, gekocht und abgetropft",
+      "nutrition": [
+        86,
+        3.3,
+        14.6,
+        1.4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "hominy": {
+      "name": "Hominy-Mais, gekocht und abgetropft",
+      "nutrition": [
+        72,
+        1.5,
+        15,
+        1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "tofu": {
+      "name": "Naturtofu",
+      "nutrition": [
+        125,
+        13,
+        1.5,
+        7
+      ],
+      "allergens": [
+        "Soja"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chicken": {
+      "name": "Hähnchenbrust, roh",
+      "nutrition": [
+        120,
+        22.5,
+        0,
+        2.6
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chicken-thigh": {
+      "name": "Hähnchenschenkel ohne Knochen und Haut, roh",
+      "nutrition": [
+        150,
+        19,
+        0,
+        8
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "beef": {
+      "name": "Rindfleisch zum Kurzbraten, roh",
+      "nutrition": [
+        140,
+        21,
+        0,
+        6
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "beef-stew": {
+      "name": "Rindergulasch, roh",
+      "nutrition": [
+        150,
+        21,
+        0,
+        7
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "beef-roast": {
+      "name": "Rinderschmorbraten am Stück, roh",
+      "nutrition": [
+        150,
+        21,
+        0,
+        7
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "beef-roulade": {
+      "name": "Rinderrouladen, roh",
+      "nutrition": [
+        130,
+        22,
+        0,
+        4
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "mince": {
+      "name": "Rinderhackfleisch, roh",
+      "nutrition": [
+        220,
+        20,
+        0,
+        15
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "mixed-mince": {
+      "name": "Hackfleisch aus Rind und Schwein, roh",
+      "nutrition": [
+        250,
+        18,
+        0,
+        20
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pork": {
+      "name": "Schweinegeschnetzeltes, roh",
+      "nutrition": [
+        150,
+        21,
+        0,
+        7
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pork-fillet": {
+      "name": "Schweinefilet, roh",
+      "nutrition": [
+        110,
+        22,
+        0,
+        2
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pork-stew": {
+      "name": "Schweinegulasch, roh",
+      "nutrition": [
+        170,
+        20,
+        0,
+        10
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "veal": {
+      "name": "Kalbsschnitzel, roh",
+      "nutrition": [
+        110,
+        21,
+        0,
+        2.5
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "bacon": {
+      "name": "Speck, natur (ohne weitere Allergenzutaten)",
+      "nutrition": [
+        350,
+        20,
+        0,
+        30
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "prosciutto": {
+      "name": "Luftgetrockneter Schinken (Schweinefleisch und Salz)",
+      "nutrition": [
+        250,
+        27,
+        0,
+        16
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chorizo": {
+      "name": "Chorizo ohne Milch, Soja und glutenhaltige Zusätze",
+      "nutrition": [
+        440,
+        24,
+        2,
+        37
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "corned-beef": {
+      "name": "Corned Beef (Rindfleisch, Wasser, Salz und Gewürze)",
+      "nutrition": [
+        200,
+        26,
+        0,
+        10
+      ],
+      "allergens": [],
+      "diet": "meat",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "salmon": {
+      "name": "Lachsfilet, roh",
+      "nutrition": [
+        208,
+        20,
+        0,
+        13
+      ],
+      "allergens": [],
+      "diet": "fish",
+      "unit": "g",
+      "additional_allergens": [
+        "Fisch"
+      ]
+    },
+    "cod": {
+      "name": "Kabeljaufilet, roh",
+      "nutrition": [
+        82,
+        18,
+        0,
+        0.7
+      ],
+      "allergens": [],
+      "diet": "fish",
+      "unit": "g",
+      "additional_allergens": [
+        "Fisch"
+      ]
+    },
+    "shrimp": {
+      "name": "Garnelen, roh, geschält und entdarmt",
+      "nutrition": [
+        85,
+        20,
+        0,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "fish",
+      "unit": "g",
+      "additional_allergens": [
+        "Krebstiere"
+      ]
+    },
+    "anchovy": {
+      "name": "Sardellenfilets in Öl, abgetropft",
+      "nutrition": [
+        210,
+        29,
+        0,
+        10
+      ],
+      "allergens": [],
+      "diet": "fish",
+      "unit": "g",
+      "additional_allergens": [
+        "Fisch"
+      ]
+    },
+    "egg": {
+      "name": "Vollei ohne Schale",
+      "nutrition": [
+        143,
+        12.6,
+        0.7,
+        9.5
+      ],
+      "allergens": [
+        "Eier"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "yolk": {
+      "name": "Eigelb",
+      "nutrition": [
+        322,
+        16,
+        3.6,
+        27
+      ],
+      "allergens": [
+        "Eier"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "milk": {
+      "name": "Vollmilch",
+      "nutrition": [
+        64,
+        3.3,
+        4.8,
+        3.6
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "cream": {
+      "name": "Sahne, 30 % Fett",
+      "nutrition": [
+        292,
+        2.4,
+        3,
+        30
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "butter": {
+      "name": "Butter",
+      "nutrition": [
+        717,
+        0.9,
+        0.1,
+        81
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "yogurt": {
+      "name": "Naturjoghurt",
+      "nutrition": [
+        61,
+        3.5,
+        4.7,
+        3.3
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "quark": {
+      "name": "Magerquark",
+      "nutrition": [
+        67,
+        12,
+        4,
+        0.2
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sour-cream": {
+      "name": "Schmand",
+      "nutrition": [
+        240,
+        2.5,
+        3,
+        24
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "creme-fraiche": {
+      "name": "Crème fraîche",
+      "nutrition": [
+        300,
+        2.4,
+        3,
+        30
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "paneer": {
+      "name": "Paneer mit pflanzlichem Gerinnungsmittel",
+      "nutrition": [
+        280,
+        18,
+        3,
+        22
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "feta": {
+      "name": "Feta mit mikrobiellem Lab",
+      "nutrition": [
+        265,
+        14,
+        4,
+        21
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "mozzarella": {
+      "name": "Mozzarella mit mikrobiellem Lab",
+      "nutrition": [
+        250,
+        18,
+        2,
+        19
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "hard-cheese": {
+      "name": "Vegetarischer Hartkäse mit mikrobiellem Lab",
+      "nutrition": [
+        390,
+        32,
+        0,
+        29
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "emmental": {
+      "name": "Emmentaler mit mikrobiellem Lab",
+      "nutrition": [
+        380,
+        28,
+        0,
+        30
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "goat-cheese": {
+      "name": "Ziegenweichkäse mit mikrobiellem Lab",
+      "nutrition": [
+        290,
+        18,
+        2,
+        24
+      ],
+      "allergens": [
+        "Milch"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "oil": {
+      "name": "Olivenöl",
+      "nutrition": [
+        804,
+        0,
+        0,
+        91
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "rapeseed": {
+      "name": "Rapsöl",
+      "nutrition": [
+        804,
+        0,
+        0,
+        91
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "sesame-oil": {
+      "name": "Sesamöl",
+      "nutrition": [
+        804,
+        0,
+        0,
+        91
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": [
+        "Sesam"
+      ]
+    },
+    "coconut-milk": {
+      "name": "Kokosmilch ohne Zusätze",
+      "nutrition": [
+        180,
+        2,
+        3,
+        18
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "broth": {
+      "name": "Vegane, glutenfreie Gemüsebrühe ohne Sellerie und Soja, zubereitet",
+      "nutrition": [
+        5,
+        0.3,
+        0.7,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "soy": {
+      "name": "Sojasauce (Soja und Weizen)",
+      "nutrition": [
+        53,
+        8,
+        5,
+        0
+      ],
+      "allergens": [
+        "Gluten",
+        "Soja"
+      ],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "tamari": {
+      "name": "Glutenfreie Tamari-Sojasauce",
+      "nutrition": [
+        53,
+        8,
+        5,
+        0
+      ],
+      "allergens": [
+        "Soja"
+      ],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "miso": {
+      "name": "Reis-Misopaste ohne Gerste",
+      "nutrition": [
+        200,
+        12,
+        25,
+        6
+      ],
+      "allergens": [
+        "Soja"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "fish-sauce": {
+      "name": "Fischsauce (Fisch, Wasser und Salz)",
+      "nutrition": [
+        35,
+        7,
+        2,
+        0
+      ],
+      "allergens": [],
+      "diet": "fish",
+      "unit": "ml",
+      "additional_allergens": [
+        "Fisch"
+      ]
+    },
+    "gochujang": {
+      "name": "Gochujang mit Soja und Weizen",
+      "nutrition": [
+        200,
+        5,
+        40,
+        2
+      ],
+      "allergens": [
+        "Gluten",
+        "Soja"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "doubanjiang": {
+      "name": "Doubanjiang aus Ackerbohnen, Chili und Weizen, ohne Soja",
+      "nutrition": [
+        100,
+        6,
+        15,
+        2
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "green-curry": {
+      "name": "Vegane grüne Currypaste ohne Fisch, Garnelen und Soja",
+      "nutrition": [
+        100,
+        2,
+        12,
+        5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "red-curry": {
+      "name": "Vegane rote Currypaste ohne Fisch, Garnelen und Soja",
+      "nutrition": [
+        100,
+        2,
+        12,
+        5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "mustard": {
+      "name": "Senf ohne weitere Allergenzutaten",
+      "nutrition": [
+        70,
+        4,
+        6,
+        4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": [
+        "Senf"
+      ]
+    },
+    "tahini": {
+      "name": "Tahin (100 % Sesam)",
+      "nutrition": [
+        595,
+        17,
+        12,
+        54
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": [
+        "Sesam"
+      ]
+    },
+    "peanut": {
+      "name": "Erdnüsse, ungesalzen",
+      "nutrition": [
+        570,
+        26,
+        8,
+        49
+      ],
+      "allergens": [
+        "Erdnüsse"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "peanut-butter": {
+      "name": "Erdnussmus (100 % Erdnüsse)",
+      "nutrition": [
+        600,
+        26,
+        8,
+        50
+      ],
+      "allergens": [
+        "Erdnüsse"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "walnut": {
+      "name": "Walnusskerne",
+      "nutrition": [
+        650,
+        15,
+        7,
+        65
+      ],
+      "allergens": [
+        "Schalenfrüchte"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "almond": {
+      "name": "Mandelkerne",
+      "nutrition": [
+        580,
+        21,
+        7,
+        50
+      ],
+      "allergens": [
+        "Schalenfrüchte"
+      ],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sesame": {
+      "name": "Sesamsamen",
+      "nutrition": [
+        570,
+        18,
+        12,
+        50
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": [
+        "Sesam"
+      ]
+    },
+    "olive": {
+      "name": "Oliven ohne Stein, abgetropft",
+      "nutrition": [
+        145,
+        1,
+        1,
+        15
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "caper": {
+      "name": "Kapern, abgetropft",
+      "nutrition": [
+        23,
+        2,
+        2,
+        0.9
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "vinegar": {
+      "name": "Weißweinessig (unter 10 mg/kg Sulfit)",
+      "nutrition": [
+        20,
+        0,
+        0.5,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "rice-vinegar": {
+      "name": "Reisessig ohne weitere Allergenzutaten",
+      "nutrition": [
+        20,
+        0,
+        0.5,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "red-wine": {
+      "name": "Rotwein",
+      "nutrition": [
+        85,
+        0,
+        2.5,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": [
+        "Sulfite"
+      ]
+    },
+    "lemon": {
+      "name": "Zitronensaft",
+      "nutrition": [
+        22,
+        0.4,
+        7,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "lime": {
+      "name": "Limettensaft",
+      "nutrition": [
+        25,
+        0.4,
+        8,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "orange": {
+      "name": "Orangenfilets",
+      "nutrition": [
+        47,
+        0.9,
+        12,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "apple": {
+      "name": "Apfel ohne Kerngehäuse",
+      "nutrition": [
+        52,
+        0.3,
+        14,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pineapple": {
+      "name": "Ananas, geschält",
+      "nutrition": [
+        50,
+        0.5,
+        13,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "mango": {
+      "name": "Mango, geschält",
+      "nutrition": [
+        60,
+        0.8,
+        15,
+        0.4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "melon": {
+      "name": "Honigmelone, geschält und entkernt",
+      "nutrition": [
+        36,
+        0.5,
+        9,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "pear": {
+      "name": "Birnen ohne Kerngehäuse",
+      "nutrition": [
+        57,
+        0.4,
+        15,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "raspberry": {
+      "name": "Himbeeren",
+      "nutrition": [
+        52,
+        1.2,
+        12,
+        0.7
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "berries": {
+      "name": "Beerenmischung, tiefgekühlt",
+      "nutrition": [
+        45,
+        1,
+        8,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "cherry": {
+      "name": "Sauerkirschen im eigenen Saft, abgetropft",
+      "nutrition": [
+        60,
+        0.8,
+        14,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "apricot": {
+      "name": "Getrocknete Aprikosen ohne Schwefelung",
+      "nutrition": [
+        240,
+        3.4,
+        55,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "lemon-zest": {
+      "name": "Bio-Zitronenabrieb",
+      "nutrition": [
+        47,
+        1.5,
+        16,
+        0.3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sugar": {
+      "name": "Zucker",
+      "nutrition": [
+        400,
+        0,
+        100,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "honey": {
+      "name": "Honig",
+      "nutrition": [
+        304,
+        0.3,
+        82,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chocolate": {
+      "name": "Zartbitterschokolade ohne Milch, Soja und Nüsse",
+      "nutrition": [
+        550,
+        6,
+        46,
+        38
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "starch": {
+      "name": "Maisstärke",
+      "nutrition": [
+        350,
+        0.3,
+        86,
+        0.1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "agar": {
+      "name": "Agar-Agar, rein",
+      "nutrition": [
+        300,
+        0,
+        75,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chia": {
+      "name": "Chiasamen",
+      "nutrition": [
+        480,
+        17,
+        5,
+        31
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "oat-drink": {
+      "name": "Haferdrink ohne Soja und Nüsse",
+      "nutrition": [
+        45,
+        1,
+        7,
+        1.5
+      ],
+      "allergens": [
+        "Gluten"
+      ],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "coconut-grated": {
+      "name": "Kokosraspeln",
+      "nutrition": [
+        660,
+        7,
+        7,
+        65
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "salt": {
+      "name": "Salz",
+      "nutrition": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "black-pepper": {
+      "name": "Schwarzer Pfeffer",
+      "nutrition": [
+        250,
+        10,
+        40,
+        3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "paprika": {
+      "name": "Paprikapulver, edelsüß",
+      "nutrition": [
+        280,
+        14,
+        20,
+        13
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "smoked-paprika": {
+      "name": "Geräuchertes Paprikapulver",
+      "nutrition": [
+        280,
+        14,
+        20,
+        13
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "cumin": {
+      "name": "Kreuzkümmel, gemahlen",
+      "nutrition": [
+        375,
+        18,
+        34,
+        22
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "coriander-ground": {
+      "name": "Koriander, gemahlen",
+      "nutrition": [
+        300,
+        12,
+        30,
+        18
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "turmeric": {
+      "name": "Kurkuma, gemahlen",
+      "nutrition": [
+        310,
+        10,
+        44,
+        3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "garam": {
+      "name": "Garam Masala ohne weitere Allergenzutaten",
+      "nutrition": [
+        300,
+        10,
+        35,
+        10
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "curry-powder": {
+      "name": "Currypulver ohne Senf und Sellerie",
+      "nutrition": [
+        300,
+        10,
+        35,
+        10
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "cinnamon": {
+      "name": "Zimt, gemahlen",
+      "nutrition": [
+        250,
+        4,
+        28,
+        1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "vanilla": {
+      "name": "Vanilleextrakt ohne Zucker",
+      "nutrition": [
+        288,
+        0,
+        13,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "nutmeg": {
+      "name": "Muskatnuss, gemahlen",
+      "nutrition": [
+        525,
+        6,
+        28,
+        36
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chili": {
+      "name": "Chili, frisch",
+      "nutrition": [
+        40,
+        2,
+        9,
+        0.2
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "chili-flake": {
+      "name": "Chiliflocken",
+      "nutrition": [
+        280,
+        12,
+        30,
+        14
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sichuan-pepper": {
+      "name": "Szechuanpfeffer",
+      "nutrition": [
+        250,
+        10,
+        40,
+        3
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "saffron": {
+      "name": "Safranfäden",
+      "nutrition": [
+        310,
+        11,
+        65,
+        6
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "star-anise": {
+      "name": "Sternanis",
+      "nutrition": [
+        337,
+        18,
+        35,
+        16
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "lemongrass": {
+      "name": "Zitronengras, geputzt",
+      "nutrition": [
+        99,
+        2,
+        25,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "lime-leaf": {
+      "name": "Makrut-Limettenblätter",
+      "nutrition": [
+        100,
+        3,
+        20,
+        1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "galangal": {
+      "name": "Galgant, geschält",
+      "nutrition": [
+        71,
+        1,
+        15,
+        1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "basil": {
+      "name": "Basilikum",
+      "nutrition": [
+        23,
+        3,
+        3,
+        0.6
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "thai-basil": {
+      "name": "Thai-Basilikum",
+      "nutrition": [
+        23,
+        3,
+        3,
+        0.6
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "coriander": {
+      "name": "Koriandergrün",
+      "nutrition": [
+        23,
+        2,
+        4,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "parsley": {
+      "name": "Petersilie",
+      "nutrition": [
+        36,
+        3,
+        6,
+        0.8
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "dill": {
+      "name": "Dill",
+      "nutrition": [
+        43,
+        3.5,
+        7,
+        1
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "mint": {
+      "name": "Minze",
+      "nutrition": [
+        44,
+        3,
+        8,
+        0.7
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "rosemary": {
+      "name": "Rosmarin",
+      "nutrition": [
+        130,
+        3,
+        21,
+        6
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "sage": {
+      "name": "Salbei",
+      "nutrition": [
+        315,
+        11,
+        20,
+        13
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "thyme": {
+      "name": "Thymian, getrocknet",
+      "nutrition": [
+        276,
+        9,
+        27,
+        7
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "oregano": {
+      "name": "Oregano, getrocknet",
+      "nutrition": [
+        265,
+        9,
+        27,
+        4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "bay": {
+      "name": "Lorbeerblatt",
+      "nutrition": [
+        310,
+        8,
+        49,
+        8
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "wakame": {
+      "name": "Wakame, getrocknet",
+      "nutrition": [
+        180,
+        15,
+        20,
+        4
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "yeast": {
+      "name": "Trockenhefe",
+      "nutrition": [
+        325,
+        40,
+        14,
+        7
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "dumpling": {
+      "name": "Kartoffelklöße aus Kartoffeln, Kartoffelstärke und Salz (ohne Ei und Milch)",
+      "nutrition": [
+        125,
+        2,
+        27,
+        0.5
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "schupfnudel": {
+      "name": "Schupfnudeln aus Kartoffeln, Weizenmehl und Ei (ohne Milch)",
+      "nutrition": [
+        165,
+        5,
+        30,
+        2
+      ],
+      "allergens": [
+        "Gluten",
+        "Eier"
+      ],
+      "diet": "vegetarian",
+      "unit": "g",
+      "additional_allergens": []
+    },
+    "cherry-juice": {
+      "name": "Sauerkirschsaft",
+      "nutrition": [
+        50,
+        0.3,
+        12,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    },
+    "pomegranate": {
+      "name": "Granatapfelsirup (Granatapfelsaft und Zucker)",
+      "nutrition": [
+        280,
+        0,
+        70,
+        0
+      ],
+      "allergens": [],
+      "diet": "vegan",
+      "unit": "ml",
+      "additional_allergens": []
+    }
+  }
+}

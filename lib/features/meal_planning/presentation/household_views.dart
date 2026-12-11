@@ -221,7 +221,7 @@ extension _HouseholdViews on _PlanningPageState {
           case 5: editCommonRules(); break;
           case 6: reviewHouseholdMeals(); break;
         }
-      }, style: FilledButton.styleFrom(minimumSize: const Size(0, 56), backgroundColor: householdPage == 4 ? const Color(0xFF8A3A2C) : AppColors.sage), child: Text(label, textAlign: TextAlign.center))), gap(8),
+      }, style: FilledButton.styleFrom(minimumSize: const Size(0, 56), backgroundColor: householdPage == 4 ? AppColors.destructive : AppColors.sage), child: Text(label, textAlign: TextAlign.center))), gap(8),
       Text(householdPage == 6 ? 'Mengen prüfen und erst danach deinen Wochenplan ändern.' : 'Lokale Demo · keine Einladungen oder Rechte auf dem Server.', textAlign: TextAlign.center, style: muted.copyWith(fontSize: 12)),
     ]))));
   }

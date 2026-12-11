@@ -34,31 +34,433 @@ extension _RecipeCollectionViews on _PlanningPageState {
         .toList();
   }
 
-  bool collectionMatches(Recipe r, String filter) => switch (filter) {
-    'Gemerkt' => rememberedRecipes.contains(r.id),
-    'Favoriten' => favoriteRecipes.contains(r.id),
-    'Gekocht' => recipeWasCooked(r.id),
-    'Eigene' => personalRecipeRecord(r.id)?['kind'] == 'own',
-    'Importiert' => personalRecipeRecord(r.id)?['kind'] == 'imported',
-    _ => true,
+  /// Alle Rezepte, die in Ordnern liegen können (Katalog und Plan).
+  Map<String, Recipe> get collectionPool => {
+    for (final m in plan.values)
+      if (m.preparedMealId == null) m.recipe.id: m.recipe,
+    for (final r in recipes) r.id: r,
   };
-  List<Widget> recipeCollectionView() {
-    final all = collectedRecipes;
-    final filtered = all.where((r) {
-      final notes = personalRecipeRecord(r.id)?['notes'] as String? ?? '';
-      final haystack =
-          '${r.name} $notes ${r.ingredients.map((i) => i.name).join(' ')}'
-              .toLowerCase();
-      return haystack.contains(collectionQuery.toLowerCase()) &&
-          collectionFilters.every((f) => collectionMatches(r, f));
+
+  /// Feste Ordner zuerst, dann die eigenen.
+  List<(String, String, IconData)> get recipeFolderList => [
+    ('favorites', 'Favoriten', Icons.favorite_border),
+    ('remembered', 'Alle gemerkten', Icons.bookmark_border),
+    for (final folder in recipeFolders)
+      (folder['id'] as String, folder['name'] as String, Icons.folder_outlined),
+    ('own', 'Eigene & importierte', Icons.edit_note_outlined),
+    ('cooked', 'Schon gekocht', Icons.history),
+  ];
+
+  Map<String, dynamic>? customRecipeFolder(String id) {
+    for (final folder in recipeFolders) {
+      if (folder['id'] == id) return folder;
+    }
+    return null;
+  }
+
+  List<Recipe> recipesInFolder(String id) {
+    final custom = customRecipeFolder(id);
+    if (custom != null) {
+      final pool = collectionPool;
+      return [
+        for (final rid in List<String>.from(custom['recipes'] as List))
+          ?pool[rid],
+      ];
+    }
+    return collectedRecipes.where((r) => switch (id) {
+      'favorites' => favoriteRecipes.contains(r.id),
+      'remembered' => rememberedRecipes.contains(r.id),
+      'own' => personalRecipeRecord(r.id) != null,
+      'cooked' => recipeWasCooked(r.id),
+      _ => false,
     }).toList();
+  }
+
+  String emptyFolderText(String id) => switch (id) {
+    'favorites' =>
+      'Noch keine Favoriten. Tippe bei einem Rezept auf das Herz und wähle „Als Favorit speichern“.',
+    'remembered' =>
+      'Noch nichts gemerkt. Tippe bei einem Rezept auf das Herz und wähle „Merken“.',
+    'own' => 'Noch keine eigenen oder importierten Rezepte.',
+    'cooked' => 'Sobald du ein Rezept gekocht hast, findest du es hier.',
+    _ =>
+      'Dieser Ordner ist noch leer. Über das Herz eines Rezepts und „In Ordner legen …“ kommen Rezepte hinein.',
+  };
+
+  Future<String?> askFolderName({String initial = ''}) async {
+    final controller = TextEditingController(text: initial);
+    final form = GlobalKey<FormState>();
+    final name = await showEditSheet<String>(
+      context: context,
+      builder: (context) => Form(
+        key: form,
+        child: EditSheet(
+          eyebrow: 'Gemerkt',
+          title: initial.isEmpty ? 'Neuer Ordner' : 'Ordner umbenennen',
+          primaryLabel: initial.isEmpty ? 'Anlegen' : 'Speichern',
+          onPrimary: () {
+            if (form.currentState!.validate()) {
+              Navigator.pop(context, controller.text.trim());
+            }
+          },
+          children: [
+            EditField(
+              label: 'Name',
+              hint: 'Zum Beispiel „Schnell unter der Woche“ oder „Für Gäste“.',
+              child: TextFormField(
+                controller: controller,
+                autofocus: true,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Ordnername'),
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'Bitte einen Namen eingeben.'
+                    : null,
+                onFieldSubmitted: (_) {
+                  if (form.currentState!.validate()) {
+                    Navigator.pop(context, controller.text.trim());
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return name == null || name.isEmpty ? null : name;
+  }
+
+  Future<String?> createRecipeFolder() async {
+    if (cloudOffline) {
+      offlineEditMessage();
+      return null;
+    }
+    final name = await askFolderName();
+    if (name == null || !mounted) return null;
+    final id = 'f${DateTime.now().microsecondsSinceEpoch}';
+    update(() => recipeFolders.add({'id': id, 'name': name, 'recipes': []}));
+    savePreferences();
+    return id;
+  }
+
+  Future<void> renameRecipeFolder(String id) async {
+    final folder = customRecipeFolder(id);
+    if (folder == null) return;
+    final name = await askFolderName(initial: folder['name'] as String);
+    if (name == null || !mounted) return;
+    update(() => folder['name'] = name);
+    savePreferences();
+  }
+
+  Future<void> deleteRecipeFolder(String id) async {
+    final folder = customRecipeFolder(id);
+    if (folder == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('„${folder['name']}“ löschen?'),
+        content: const Text(
+          'Nur der Ordner wird gelöscht. Die Rezepte bleiben gemerkt.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Ordner löschen'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    update(() {
+      recipeFolders.remove(folder);
+      openRecipeFolder = null;
+    });
+    savePreferences();
+  }
+
+  /// Blatt „Gemerkt“: Favoriten und eigene Ordner an- und abwählen,
+  /// neuen Ordner anlegen oder das Rezept nicht mehr merken.
+  Future<void> chooseRecipeFolders(Recipe recipe) async {
+    if (cloudOffline) {
+      offlineEditMessage();
+      return;
+    }
+    void setIn(List<dynamic> ids, bool value) {
+      if (value) {
+        if (!ids.contains(recipe.id)) ids.add(recipe.id);
+        rememberedRecipes.add(recipe.id);
+      } else {
+        ids.remove(recipe.id);
+      }
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, refresh) {
+          Widget folderTile({
+            required IconData icon,
+            required String name,
+            required bool value,
+            required ValueChanged<bool> onChanged,
+          }) => CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.trailing,
+            secondary: Icon(
+              icon,
+              color: Theme.of(sheetContext).colorScheme.primary,
+            ),
+            title: Text(name),
+            value: value,
+            onChanged: (v) {
+              update(() => onChanged(v ?? false));
+              savePreferences();
+              refresh(() {});
+            },
+          );
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                eyebrow('Gemerkt'),
+                gap(6),
+                Text(
+                  recipe.name,
+                  style: Theme.of(sheetContext).textTheme.headlineSmall
+                      ?.copyWith(fontSize: 24, height: 1.2),
+                ),
+                gap(4),
+                Text('In welche Ordner gehört es?', style: muted),
+                gap(10),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        folderTile(
+                          icon: Icons.favorite_border,
+                          name: 'Favoriten',
+                          value: favoriteRecipes.contains(recipe.id),
+                          onChanged: (v) {
+                            if (v) {
+                              favoriteRecipes.add(recipe.id);
+                              rememberedRecipes.add(recipe.id);
+                            } else {
+                              favoriteRecipes.remove(recipe.id);
+                            }
+                          },
+                        ),
+                        for (final folder in recipeFolders)
+                          folderTile(
+                            icon: Icons.folder_outlined,
+                            name: folder['name'] as String,
+                            value: (folder['recipes'] as List).contains(
+                              recipe.id,
+                            ),
+                            onChanged: (v) =>
+                                setIn(folder['recipes'] as List, v),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final id = await createRecipeFolder();
+                      final folder = id == null ? null : customRecipeFolder(id);
+                      if (folder != null) {
+                        update(() => setIn(folder['recipes'] as List, true));
+                        savePreferences();
+                      }
+                      refresh(() {});
+                    },
+                    icon: const Icon(Icons.create_new_folder_outlined),
+                    label: const Text('Neuer Ordner'),
+                  ),
+                ),
+                gap(8),
+                OverflowBar(
+                  alignment: MainAxisAlignment.spaceBetween,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  overflowSpacing: 4,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () {
+                        update(() {
+                          rememberedRecipes.remove(recipe.id);
+                          favoriteRecipes.remove(recipe.id);
+                          for (final folder in recipeFolders) {
+                            (folder['recipes'] as List).remove(recipe.id);
+                          }
+                        });
+                        savePreferences();
+                        Navigator.pop(sheetContext);
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(
+                          sheetContext,
+                        ).colorScheme.error,
+                      ),
+                      icon: const Icon(Icons.bookmark_remove_outlined, size: 18),
+                      label: const Text('Nicht mehr merken'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(sheetContext),
+                      child: const Text('Fertig'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget recipeFolderTile(String id, String name, IconData icon) {
+    final colors = Theme.of(context).colorScheme;
+    final items = recipesInFolder(id);
+    Recipe? cover;
+    for (final r in items) {
+      if (recipeImageSource(r) != null) {
+        cover = r;
+        break;
+      }
+    }
+    return Card(
+      key: ValueKey('recipe-folder-$id'),
+      margin: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () => update(() => openRecipeFolder = id),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 96,
+              child: cover != null
+                  ? recipePhoto(cover, height: 96)
+                  : ColoredBox(
+                      color: colors.primaryContainer,
+                      child: Icon(icon, color: colors.primary, size: 30),
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Row(
+                children: [
+                  Icon(icon, size: 16, color: colors.secondary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '${items.length} ${items.length == 1 ? 'Rezept' : 'Rezepte'}',
+                          style: muted.copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> recipeFolderView(String id) {
+    final entry = recipeFolderList.firstWhere(
+      (f) => f.$1 == id,
+      orElse: () => (id, 'Ordner', Icons.folder_outlined),
+    );
+    final items = recipesInFolder(id);
+    final custom = customRecipeFolder(id) != null;
+    return [
+      proposalBack('Alle Ordner', () => update(() => openRecipeFolder = null)),
+      gap(14),
+      eyebrow(custom ? 'Eigener Ordner' : 'Gemerkt'),
+      gap(6),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: title(entry.$2)),
+          if (custom)
+            PopupMenuButton<String>(
+              tooltip: 'Ordneroptionen',
+              icon: const Icon(Icons.more_horiz),
+              onSelected: (value) => value == 'rename'
+                  ? renameRecipeFolder(id)
+                  : deleteRecipeFolder(id),
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'rename', child: Text('Umbenennen')),
+                PopupMenuItem(value: 'delete', child: Text('Ordner löschen')),
+              ],
+            ),
+        ],
+      ),
+      gap(6),
+      Text(
+        '${items.length} ${items.length == 1 ? 'Rezept' : 'Rezepte'}',
+        style: muted,
+      ),
+      gap(20),
+      if (items.isEmpty)
+        surveyCard(
+          'Hier ist noch Platz.',
+          emptyFolderText(id),
+          color: Theme.of(context).colorScheme.primaryContainer,
+        )
+      else
+        recipeGrid(items),
+    ];
+  }
+
+  List<Widget> recipeCollectionView() {
+    final folder = openRecipeFolder;
+    if (folder != null) return recipeFolderView(folder);
+    final all = collectedRecipes;
+    final query = collectionQuery.trim().toLowerCase();
+    final results = query.isEmpty
+        ? const <Recipe>[]
+        : collectionPool.values.where((r) {
+            final inCollection =
+                all.contains(r) ||
+                recipeFolders.any(
+                  (f) => (f['recipes'] as List).contains(r.id),
+                );
+            final notes = personalRecipeRecord(r.id)?['notes'] as String? ?? '';
+            final haystack =
+                '${r.name} $notes ${r.ingredients.map((i) => i.name).join(' ')}'
+                    .toLowerCase();
+            return inCollection && haystack.contains(query);
+          }).toList();
     return [
       proposalBack('Rezepte entdecken', () => update(() => collectionPage = 0)),
       gap(14),
-      title('Meine Rezepte'),
-      gap(12),
+      title('Gemerkt'),
+      gap(6),
       Text(
-        '${all.length} Rezepte · dein Geschmack, deine Sammlung',
+        '${all.length} ${all.length == 1 ? 'Rezept' : 'Rezepte'} · deine Sammlung in Ordnern',
         style: muted,
       ),
       gap(18),
@@ -71,42 +473,43 @@ extension _RecipeCollectionViews on _PlanningPageState {
         ),
         onChanged: (v) => update(() => collectionQuery = v),
       ),
-      gap(18),
-      Wrap(
-        spacing: 6,
-        runSpacing: 8,
-        children: [
-          FilterChip(
-            label: Text('Alle ${all.length}'),
-            selected: collectionFilters.isEmpty,
-            onSelected: (_) => update(collectionFilters.clear),
+      gap(22),
+      if (query.isNotEmpty) ...[
+        section('Treffer'),
+        if (results.isEmpty)
+          Text('Für diese Suche gibt es keine Treffer.', style: muted)
+        else
+          recipeGrid(results),
+      ] else ...[
+        section(
+          'Ordner',
+          action: TextButton.icon(
+            key: const ValueKey('create-recipe-folder'),
+            onPressed: createRecipeFolder,
+            icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+            label: const Text('Neuer Ordner'),
           ),
-          for (final filter in [
-            'Gemerkt',
-            'Favoriten',
-            'Gekocht',
-            'Eigene',
-            'Importiert',
-          ])
-            FilterChip(
-              label: Text(
-                '$filter ${all.where((r) => collectionMatches(r, filter)).length}',
-              ),
-              selected: collectionFilters.contains(filter),
-              onSelected: (_) => update(() {
-                if (!collectionFilters.add(filter)) {
-                  collectionFilters.remove(filter);
-                }
-              }),
-            ),
-        ],
-      ),
-      gap(10),
-      Text(
-        'Filter lassen sich kombinieren.',
-        style: muted.copyWith(fontSize: 12),
-      ),
-      gap(18),
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 700 ? 3 : 2;
+            final width =
+                (constraints.maxWidth - 12 * (columns - 1)) / columns;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final (id, name, icon) in recipeFolderList)
+                  SizedBox(
+                    width: width,
+                    child: recipeFolderTile(id, name, icon),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+      gap(24),
       recipeAction(
         'Rezept importieren →',
         false,
@@ -116,68 +519,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
           personalRecipeError = null;
         }),
       ),
-      gap(18),
-      if (filtered.isEmpty)
-        surveyCard(
-          'Hier ist noch Platz.',
-          all.isEmpty
-              ? 'Merke Rezepte, wähle Favoriten oder lege dein eigenes Rezept an.'
-              : 'Für diese Suche und Filter gibt es keine Treffer.',
-          color: AppColors.softGreen,
-        ),
-      for (final recipe in filtered) ...[
-        panel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                [
-                  if (personalRecipeRecord(recipe.id)?['kind'] == 'own')
-                    'Eigenes Rezept',
-                  if (personalRecipeRecord(recipe.id)?['kind'] == 'imported')
-                    'Importiert',
-                  if (rememberedRecipes.contains(recipe.id)) 'Gemerkt',
-                  if (favoriteRecipes.contains(recipe.id)) 'Favorit',
-                  if (recipeWasCooked(recipe.id)) 'Bereits gekocht',
-                ].join(' · '),
-                style: const TextStyle(color: AppColors.sage, fontSize: 13),
-              ),
-              gap(9),
-              Text(
-                recipe.name,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              gap(9),
-              Text(
-                '${recipe.minutes} Min. · ${recipe.servings} Portionen',
-                style: muted,
-              ),
-              if (personalRecipeRecord(recipe.id) != null) ...[
-                gap(6),
-                Text(
-                  'Zutaten und Allergene nicht redaktionell geprüft.',
-                  style: muted.copyWith(fontSize: 12),
-                ),
-              ],
-              gap(12),
-              recipeAction('Öffnen', false, () => details(recipe)),
-              if (personalRecipeRecord(recipe.id) != null)
-                TextButton(
-                  onPressed: () =>
-                      editPersonalRecipe(personalRecipeRecord(recipe.id)!),
-                  child: const Text('Eigenes Rezept bearbeiten'),
-                ),
-            ],
-          ),
-          padding: const EdgeInsets.all(16),
-        ),
-        gap(18),
-      ],
+      gap(14),
       Text(
-        'Eigene Rezepte und Notizen werden lokal gespeichert und nicht automatisch mit einem Haushalt geteilt.',
+        'Eigene Rezepte, Ordner und Notizen werden lokal gespeichert und nicht automatisch mit einem Haushalt geteilt.',
         style: muted,
       ),
     ];
@@ -205,7 +549,23 @@ extension _RecipeCollectionViews on _PlanningPageState {
         'name': recipe?.name ?? '',
         'servings': '${recipe?.servings ?? 2}',
         'minutes': '${recipe?.minutes ?? 30}',
+        'image_url': recipe?.imageUrl,
+        'nutrition_recipe': recipe == null ? null : recipeSnapshot(recipe),
+        'planning': {
+          for (final field in recipePlanningFields)
+            field: recipe == null ? null : recipeSnapshot(recipe)[field],
+        },
         'categories': recipe?.categories.toList() ?? <String>[],
+        'meal_types':
+            recipe?.mealTypes?.toList() ??
+            <String>[
+              if (recipe == null || isDinnerRecipe(recipe))
+                'dinner'
+              else if (recipe.categories.contains('breakfast'))
+                'breakfast'
+              else
+                'dessert',
+            ],
         'source': record?['source'] ?? '',
         'notes': record?['notes'] ?? '',
         'ingredients': recipe == null
@@ -216,6 +576,7 @@ extension _RecipeCollectionViews on _PlanningPageState {
                     'key':
                         '${DateTime.now().microsecondsSinceEpoch}-${i.ingredientId}',
                     'id': i.ingredientId,
+                    'step_key': i.referenceKey,
                     'name': i.name,
                     'quantity': '${i.quantity}',
                     'unit': i.unit,
@@ -235,6 +596,8 @@ extension _RecipeCollectionViews on _PlanningPageState {
       (personalRecipeDraft['ingredients'] as List).cast<Map<String, dynamic>>();
   List<Map<String, dynamic>> get personalStepRows =>
       (personalRecipeDraft['steps'] as List).cast<Map<String, dynamic>>();
+  Map<String, dynamic> get personalPlanningMetadata =>
+      personalRecipeDraft['planning'] as Map<String, dynamic>;
   Widget personalField(
     String field,
     String label, {
@@ -257,7 +620,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
     gap(14),
     title(
       importedPreview
-          ? 'Import prüfen.'
+          ? personalRecipeDraft['kind'] == 'assistant'
+                ? 'Rezeptidee prüfen.'
+                : 'Import prüfen.'
           : personalRecipeDraft['existing'] == true
           ? 'Rezept bearbeiten.'
           : 'Dein eigenes Rezept.',
@@ -265,7 +630,9 @@ extension _RecipeCollectionViews on _PlanningPageState {
     gap(12),
     Text(
       importedPreview
-          ? 'Importvorschau · noch nicht gespeichert. Prüfe alle Angaben.'
+          ? personalRecipeDraft['kind'] == 'assistant'
+                ? 'Koch-Assistent · Entwurf noch nicht gespeichert. Prüfe alle Angaben.'
+                : 'Importvorschau · noch nicht gespeichert. Prüfe alle Angaben.'
           : 'Ein persönlicher Entwurf für deine Sammlung.',
       style: muted,
     ),
@@ -287,6 +654,12 @@ extension _RecipeCollectionViews on _PlanningPageState {
     ),
     gap(18),
     section('Kategorien'),
+    RecipeMealTypes(
+      value: (personalRecipeDraft['meal_types'] as List).cast<String>().toSet(),
+      onChanged: (v) =>
+          update(() => personalRecipeDraft['meal_types'] = v.toList()),
+    ),
+    gap(16),
     Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -315,6 +688,31 @@ extension _RecipeCollectionViews on _PlanningPageState {
             }),
           ),
       ],
+    ),
+    gap(18),
+    panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          section('Planungsmerkmale'),
+          Text(
+            'Geprüfte Angaben helfen bei Kochzeit, Abwechslung und Budget. Leere Felder bleiben unbekannt.',
+            style: muted,
+          ),
+          gap(12),
+          RecipePlanningFields(
+            key: ValueKey('personal-planning-${personalRecipeDraft['id']}'),
+            values: personalPlanningMetadata,
+            totalMinutes: () =>
+                int.tryParse(personalRecipeDraft['minutes'] as String),
+            activeMinutesText:
+                personalRecipeDraft['active_minutes_text'] as String?,
+            onActiveMinutesChanged: (value) =>
+                personalRecipeDraft['active_minutes_text'] = value,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
     ),
     gap(18),
     panel(
@@ -433,7 +831,7 @@ extension _RecipeCollectionViews on _PlanningPageState {
     surveyCard(
       'Zutaten & Allergene noch prüfen',
       'Als persönliches Rezept speicherbar. Angaben sind nicht redaktionell geprüft und gelten nicht als verlässliche Allergendaten für die automatische Planung mit festen Ausschlüssen. Nährwerte werden nicht geschätzt.',
-      color: const Color(0xFFF6E9CF),
+      color: AppColors.warningBackground,
     ),
     gap(18),
     if (personalRecipeDraft['existing'] == true) ...[
@@ -459,10 +857,11 @@ extension _RecipeCollectionViews on _PlanningPageState {
   String personalIngredientId(Map<String, dynamic> row) {
     if (row['id'] is String) return row['id'] as String;
     final name = (row['name'] as String).trim().toLowerCase();
-    for (final r in recipes)
+    for (final r in recipes) {
       for (final i in r.ingredients) {
         if (i.name.toLowerCase() == name) return i.ingredientId;
       }
+    }
     return 'personal-ingredient-${Uri.encodeComponent(name)}';
   }
 
@@ -472,8 +871,24 @@ extension _RecipeCollectionViews on _PlanningPageState {
       return;
     }
     final name = (personalRecipeDraft['name'] as String).trim();
+    if ((personalRecipeDraft['meal_types'] as List? ?? []).isEmpty) {
+      update(
+        () => personalRecipeError =
+            'Bitte mindestens eine passende Mahlzeit auswählen.',
+      );
+      return;
+    }
     final portions = int.tryParse(personalRecipeDraft['servings'] as String);
     final minutes = int.tryParse(personalRecipeDraft['minutes'] as String);
+    final activeTimeError = validateActiveMinutes(
+      personalRecipeDraft['active_minutes_text'] as String? ??
+          personalPlanningMetadata['active_minutes']?.toString(),
+      minutes,
+    );
+    if (activeTimeError != null) {
+      update(() => personalRecipeError = activeTimeError);
+      return;
+    }
     final invalidIngredients = personalIngredientRows.any((r) {
       final q = double.tryParse((r['quantity'] as String).replaceAll(',', '.'));
       return (r['name'] as String).trim().isEmpty ||
@@ -498,12 +913,26 @@ extension _RecipeCollectionViews on _PlanningPageState {
       );
       return;
     }
-    final recipe = Recipe(
+    var recipe = Recipe(
       id: personalRecipeDraft['id'] as String,
       name: name,
       minutes: minutes,
       servings: portions,
+      imageUrl: personalRecipeDraft['image_url'] as String?,
+      primarySide: personalPlanningMetadata['primary_side'] as String?,
+      dishType: personalPlanningMetadata['dish_type'] as String?,
+      mainIngredient: personalPlanningMetadata['main_ingredient'] as String?,
+      activeMinutes: personalPlanningMetadata['active_minutes'] as int?,
+      preparationMethod:
+          personalPlanningMetadata['preparation_method'] as String?,
+      flavors: (personalPlanningMetadata['flavors'] as List? ?? [])
+          .cast<String>()
+          .toSet(),
+      costClass: personalPlanningMetadata['cost_class'] as String?,
       categories: (personalRecipeDraft['categories'] as List)
+          .cast<String>()
+          .toSet(),
+      mealTypes: (personalRecipeDraft['meal_types'] as List)
           .cast<String>()
           .toSet(),
       ingredients: [
@@ -513,12 +942,42 @@ extension _RecipeCollectionViews on _PlanningPageState {
             (row['name'] as String).trim(),
             double.parse((row['quantity'] as String).replaceAll(',', '.')),
             (row['unit'] as String).trim(),
+            stepKey: row['step_key'] as String?,
           ),
       ],
       steps: [
         for (final row in personalStepRows) (row['text'] as String).trim(),
       ],
     );
+    final oldSnapshot =
+        personalRecipeDraft['nutrition_recipe'] as Map<String, dynamic>?;
+    if (oldSnapshot != null) {
+      final oldRecipe = recipeFromSnapshot(oldSnapshot);
+      String foodSignature(Recipe value) => jsonEncode([
+        for (final item in value.ingredients)
+          [item.ingredientId, item.name, item.quantity, item.unit],
+        value.steps,
+      ]);
+      if (foodSignature(recipe) == foodSignature(oldRecipe)) {
+        recipe = recipeFromSnapshot({
+          ...recipeSnapshot(recipe),
+          for (final field in recipeNutritionFields)
+            field: oldSnapshot[field] == null
+                ? null
+                : (oldSnapshot[field] as num) * oldRecipe.servings / portions,
+          'nutrition_is_estimated': oldRecipe.nutritionIsEstimated,
+        });
+      }
+    }
+    final report = inspectRecipeQuality(recipe);
+    if (report.hasBlockingIssues) {
+      update(
+        () => personalRecipeError = report.issues
+            .firstWhere((issue) => issue.blocking)
+            .message,
+      );
+      return;
+    }
     final record = {
       'recipe': recipeSnapshot(recipe),
       'kind': personalRecipeDraft['kind'],
@@ -614,14 +1073,36 @@ extension _RecipeCollectionViews on _PlanningPageState {
         labelText: 'Rezept-Link / Quelle (optional)',
       ),
       keyboardType: TextInputType.url,
-      onChanged: (v) => recipeImportSource = v,
+      onChanged: (v) {
+        if (recipeLoadedFrom != null && recipeLoadedFrom != v.trim()) {
+          update(() => recipeImportText = '');
+        }
+        recipeImportSource = v;
+        recipeLoadedFrom = null;
+      },
     ),
     gap(18),
     if (recipeImportLinkMode) ...[
       surveyCard(
-        'Link als Quelle erhalten',
-        'Automatisches Auslesen von Webseiten ist noch nicht angebunden. Füge den Rezepttext unten ein. Der Link bleibt bei deinem Import gespeichert.',
+        'Rezept automatisch übernehmen',
+        'Füge einen Rezept-Link ein. Zutaten und Schritte werden geladen und vor dem Speichern geprüft. Falls die Seite nicht unterstützt wird, kannst du den Text unten einfügen.',
         color: AppColors.cream,
+      ),
+      gap(18),
+      OutlinedButton.icon(
+        onPressed: recipeImportLoading ? null : loadRecipeLink,
+        icon: recipeImportLoading
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.link),
+        label: Text(
+          recipeImportLoading
+              ? 'Rezept wird geladen …'
+              : 'Rezept vom Link laden',
+        ),
       ),
       gap(18),
     ],
@@ -655,7 +1136,48 @@ extension _RecipeCollectionViews on _PlanningPageState {
         style: TextStyle(color: Theme.of(context).colorScheme.error),
       ),
   ];
-  void previewRecipeImport() {
+  Future<void> loadRecipeLink() async {
+    if (recipeImportLoading) return;
+    final importer =
+        widget.recipeLinkImporter ??
+        (widget.client == null
+            ? null
+            : SupabaseRecipeLinkImporter(widget.client!));
+    if (importer == null) {
+      update(
+        () => personalRecipeError = 'Für den Linkimport bitte die Online-App öffnen. Rezepttext kannst du auch hier einfügen.',
+      );
+      return;
+    }
+    final source = recipeImportSource.trim();
+    update(() {
+      recipeImportLoading = true;
+      personalRecipeError = null;
+    });
+    try {
+      final text = await importer.load(source);
+      if (!mounted || source != recipeImportSource.trim()) return;
+      update(() {
+        recipeImportText = text;
+        recipeLoadedFrom = source;
+      });
+    } catch (error) {
+      if (mounted) {
+        update(
+          () => personalRecipeError = error is FormatException ? error.message : 'Die Rezeptseite konnte nicht geladen werden. Bitte erneut versuchen oder Rezepttext einfügen.',
+        );
+      }
+    } finally {
+      if (mounted) update(() => recipeImportLoading = false);
+    }
+  }
+
+  Future<void> previewRecipeImport() async {
+    if (recipeImportLoading) return;
+    if (recipeImportLinkMode && recipeImportText.trim().isEmpty) {
+      await loadRecipeLink();
+      if (!mounted) return;
+    }
     final text = recipeImportText.trim();
     if (text.isEmpty) {
       update(

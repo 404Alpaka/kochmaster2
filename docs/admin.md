@@ -1,5 +1,9 @@
 # Rezeptverwaltung und Rechte
 
+Die aktuelle [Prüfung der Rezeptparameter](recipe-parameters.md) ordnet alle
+Rezeptfelder den App-Funktionen zu und dokumentiert fehlende Live-Katalogdaten.
+Die Rezeptprüfung zeigt jetzt auch die Auswirkungen fehlender Planungsangaben.
+
 ## Rezeptkategorien
 
 Migration `202611180003_recipe_categories.sql` ergänzt `recipes.categories`.

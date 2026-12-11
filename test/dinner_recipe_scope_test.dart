@@ -5,16 +5,21 @@ import 'package:kochmaster/features/recipes/domain/recipe.dart';
 import 'package:kochmaster/features/meal_planning/domain/weekly_planner.dart';
 import 'package:kochmaster/features/meal_planning/presentation/planning_page.dart';
 
-Recipe sample(String id, String name, {Set<String> categories = const {}}) =>
-    Recipe(
-      id: id,
-      name: name,
-      minutes: 20,
-      servings: 2,
-      ingredients: const [IngredientAmount('oats', 'Haferflocken', 100, 'g')],
-      steps: const ['Kochen'],
-      categories: categories,
-    );
+Recipe sample(
+  String id,
+  String name, {
+  Set<String> categories = const {},
+  Set<String>? mealTypes,
+}) => Recipe(
+  id: id,
+  name: name,
+  minutes: 20,
+  servings: 2,
+  ingredients: const [IngredientAmount('oats', 'Haferflocken', 100, 'g')],
+  steps: const ['Kochen'],
+  categories: categories,
+  mealTypes: mealTypes,
+);
 void main() {
   test(
     'dinner scope excludes breakfast categories and untagged cereal dishes',
@@ -92,4 +97,57 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Dessert and cake categories show their recipes', (tester) async {
+    final dessert = sample(
+      'dessert',
+      'Schokopudding',
+      categories: {'dessert'},
+      mealTypes: {'dessert'},
+    );
+    final cake = sample(
+      'cake',
+      'Apfelkuchen',
+      categories: {'cake'},
+      mealTypes: {'dessert'},
+    );
+    final breakfast = sample(
+      'breakfast',
+      'Frühstücksbrei',
+      categories: {'breakfast'},
+      mealTypes: {'breakfast'},
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: PlanningPage(isDemo: true, recipes: [dessert, cake, breakfast]),
+      ),
+    );
+    await tester.tap(find.text('Rezepte'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Kategorien durchsuchen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Desserts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Schokopudding'), findsWidgets);
+    expect(find.text('Apfelkuchen'), findsNothing);
+    expect(find.text('Frühstücksbrei'), findsNothing);
+
+    await tester.tap(find.byTooltip('Kategorien durchsuchen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(TextField),
+      ),
+      'Kuchen',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Kuchen & Gebäck'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apfelkuchen'), findsWidgets);
+    expect(find.text('Schokopudding'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -1,5 +1,10 @@
 # Regelbasierter Wochenplaner
 
+Erweiterung vom 07.12.2026: [persönliche Essensprofile, Tagesanwesenheit,
+Rezeptanpassungen und Abendessen-Zuordnung](household-food-preferences.md).
+Gemeinsam geteilte Geschmacksprofile ergänzen die nachfolgend beschriebenen
+festen Regeln; private Bewertungen und Notizen bleiben weiterhin persönlich.
+
 Zunächst werden Allergien, Ernährungsregeln, persönliche Ausschlüsse,
 Ein-Stern-Bewertungen, Tageszeitlimits und eine Pause von 30 Kalendertagen
 geprüft. Erst danach vergleicht eine Beam Search mit Breite 50 mögliche Wochen.
@@ -70,14 +75,15 @@ Unter „Mitessende & feste Regeln“ werden aktive Mitglieder und zusätzliche
 Personen mit ihren ausdrücklich bestätigten Ernährungsregeln erfasst.
 Nicht mitessende Personen lassen sich abwählen. Bei aktiven Personen mit
 unbestätigten Angaben entstehen keine automatischen Freigaben. Alle festen
-Regeln der aktiven Personen gelten gemeinsam; Geschmack, Sterne, Favoriten
-und private Notizen bleiben beim persönlichen Profil des Planenden.
+Regeln werden für die jeweils zugeteilte Portion geprüft. Ausdrücklich geteilte
+Abneigungen und Lieblingszutaten ergänzen die Planung; Sterne, Favoriten und
+private Notizen bleiben beim persönlichen Profil des Planenden.
 
 Vor einem neuen Haushaltsvorschlag werden die aktuelle Mitgliederliste und der
 geteilte Regelstand geladen. Private Profile anderer Konten werden nicht gelesen
 oder automatisch geteilt. Gemeinsame Deklarationen, Vorräte, Kostenangaben und
 Budgetwünsche sind ausdrücklich geteilte Haushaltsdaten. Zuschauer können diese
-Angaben ansehen, aber nicht bearbeiten. Die Speicherung verwendet die vorhandene
+Angaben ansehen und nur ihr eigenes Essensprofil bearbeiten. Die Speicherung verwendet die vorhandene
 Versionsprüfung. Alte Clients können die neuen Deklarationen nicht versehentlich
 beim Speichern eines älteren Dokuments entfernen.
 
@@ -230,3 +236,100 @@ Zutaten-IDs haben dabei Vorrang vor abweichenden Produktnamen.
 
 Prüfung: `flutter test test/quantity_consistency_test.dart test/quantity_flow_test.dart`.
 Eine zusätzliche Datenbankmigration ist nicht nötig.
+
+## Zutaten ersetzen und mit dem Einkauf tauschen
+
+„Zutat sinnvoll ersetzen“ in der Rezeptansicht und „Zutat ersetzen“ am geplanten
+Gericht zeigen eine kleine, regelbasierte Auswahl kulinarisch vergleichbarer
+Alternativen, skalierte Mengen, den freien Bestand und Zubereitungshinweise.
+Aktuell abgedeckt sind Pastaformen, Brokkoli/Blumenkohl, Zucchini/Aubergine,
+Spinat/Mangold, Zwiebel- und Paprikavarianten, Champignons sowie Speiseöle. Ungeeignete
+Back- und Rohkostanwendungen werden ausgeschlossen. Ernährungsregeln und
+Haushaltsvorgaben gelten auch nach dem Tausch; unbekannte Allergenangaben bleiben
+unbekannt. Bei Pasta werden mögliche Eier und Gluten konservativ berücksichtigt.
+Zutatenverweise in Kochschritten bleiben erhalten, freie Zutatennamen werden
+ersetzt und der Zubereitungshinweis wird am angepassten Rezept gespeichert.
+Der Katalog bleibt unverändert. Ein Zutatentausch am geplanten Gericht passt
+dessen Einkaufsbedarf an; die Rezeptansicht kann anschließend eingeplant werden.
+
+„Gericht tauschen“ im Wochenplan bietet ausschließlich Rezepte an,
+deren vollständige Mengen für die geplanten Portionen durch eingekaufte Zutaten
+und gültige Vorräte gedeckt sind. Falls nötig, werden passende Zutatenalternativen
+offen angezeigt. Für übrige ungekochte Wochengerichte und Menüs benötigte Mengen
+werden vorher reserviert. Abgehakte, noch nicht in den Vorrat übertragene Käufe
+zählen genau einmal. Bereits verbrauchte Käufe, abgelaufene Vorräte, mehrdeutige
+Zutatennamen und unbekannte Packungsinhalte begründen keine Verfügbarkeit.
+Explizite Löffel- und Gewürzmengen zählen nur in derselben Einheit; es wird
+weder ein Packungsinhalt noch eine Umrechnung von Löffeln in Milliliter angenommen.
+
+Beim Gerichtetausch wird der vorherige Einkaufsbedarf als `shopping_snapshot`
+am Planplatz in den bestehenden JSON-Daten gespeichert. Einkaufsmengen und
+Häkchen bleiben dadurch auch bei wiederholtem Tausch und nach einem Neustart
+erhalten. Kochen und Reservierungen verwenden die tatsächlichen Zutaten des
+Ersatzrezepts. Eine ausdrücklich geänderte Portionszahl oder ein separater
+Zutatentausch berechnet den Bedarf wieder aus dem angepassten Rezept.
+Vor dem Speichern werden Bestand, Vorgaben und Planplatz erneut geprüft;
+Abbrechen oder ein Speicherfehler ändern den bisherigen Plan nicht.
+
+Prüfung: `flutter test test/meal_adaptation_test.dart test/meal_adaptation_flow_test.dart`.
+Diese Erweiterung benötigt keine Datenbankmigration.
+
+## Kompakte Wochenansicht
+
+Die Planseite zeigt eine Datumsnavigation mit auswählbaren Wochentagen und
+genau eine große Karte für das ausgewählte Gericht. „Jetzt kochen“ ist die
+Hauptaktion; „Gericht tauschen“ verwendet den bestehenden Einkauf. Die übrigen
+geplanten Tage erscheinen als kompakte Zeilen. Eine Auswahl bringt die große
+Gerichtskarte wieder in den sichtbaren Bereich. Der Einkaufszugang steht einmal
+fest über der unteren Navigation.
+
+„Gericht anpassen“ öffnet ein Menü mit Portionen, Zutatenersatz, Mitkochen für
+morgen und Planung pro Person. Änderungen werden über die bestehenden
+Speicherwege gesichert; Speicherfehler bleiben sichtbar. Das Entfernen eines
+Gerichts benötigt eine Bestätigung. Das Stiftsymbol neben „Deine Woche“ öffnet
+weiterhin den vollständigen Wochenentwurf. Bei einer leeren Woche bleiben
+Planerstellung, Vorwochenübernahme, Rezeptideen und Gäste & Menüs erreichbar.
+
+Layout- und Bedienprüfung: `flutter test test/week_overview_test.dart`.
+Vorschauen: `flutter test --dart-define=CAPTURE_UX=true test/ux_visual_test.dart`.
+
+## Rezeptdetails und Kochen
+
+Die Rezeptansicht bündelt Zeit, Zutatenzahl und Portionswahl. Favorisieren ist
+über das Herz erreichbar; „Jetzt kochen“ und „Einplanen“ stehen jeweils einmal
+fest über der Navigation. Bei schmalen Displays oder großer Schrift stehen die
+beiden Aktionen untereinander. Notizen, Bewertung und weitere Aktionen bleiben
+aufklappbar.
+
+Im Kochmodus steht die aktuelle Anweisung im Vordergrund. Zutatenverweise und
+vollständige Zutatennamen ordnen passende, skalierte Gesamtmengen dem Schritt zu.
+Die Anzeige verteilt Mengen nicht automatisch auf mehrere Verwendungen derselben
+Zutat. Bei unklaren Formulierungen hilft die aufklappbare vollständige Zutatenliste.
+Frei geschriebene Mengen im Rezepttext behalten ihre ursprüngliche Bedeutung.
+
+Ein Timer erscheint als Vorschlag bei einer einzelnen Zeitangabe im Schritt;
+bei Zeitspannen wird der obere Wert verwendet. Bei mehreren Zeitangaben oder
+ohne Zeitangabe wird ein Timer ausdrücklich hinzugefügt. Seine Dauer muss wie
+bisher geprüft werden. Laufende und pausierte Timer bleiben beim Schrittwechsel
+erhalten. Gestartete Timer stehen zusätzlich fest über den Kochaktionen und
+führen beim Antippen zum zugehörigen Schritt; weitere Timer erscheinen auch
+kompakt im Schrittinhalt.
+„Zurück“ und „Weiter“ bleiben am unteren Rand erreichbar. „Später weiterkochen“
+und der weiterhin bestätigungspflichtige Abbruch liegen im Menü „Kochoptionen“.
+
+Der Abschluss zeigt gegessene und aufgehobene Portionen, bei Restportionen den
+Lagerort sowie Vorratsmengen vor und nach dem vorgeschlagenen Verbrauch. Die
+Vorratsbuchung lässt sich abschalten oder je Zutat korrigieren. Erst „Gekocht
+speichern“ verändert Vorräte, Restportionen und Kochhistorie; derselbe Vorgang
+wird nicht doppelt gebucht. Änderungen bleiben in den bestehenden privaten und
+gemeinsamen Speicherwegen.
+
+Gezielte Prüfungen: `test/cooking_redesign_test.dart`,
+`test/cooking_step_context_test.dart`, `test/week_action_card_test.dart` und
+`test/quantity_flow_test.dart`. Die Layoutprüfung umfasst 320, 390 und 1280 Pixel,
+große Schrift sowie Hell- und Dunkelmodus. Echte mobile Gerätetests bleiben
+zusätzlich erforderlich.
+
+Gerenderte Vorschauen mit lokalen Windows-Schriften:
+`flutter test --dart-define=CAPTURE_COOKING=true test/cooking_redesign_test.dart`.
+Die Bilder liegen anschließend unter `build/ux-review/09*.png`.

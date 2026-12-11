@@ -48,6 +48,11 @@ void main() {
       await reveal(tester, card);
       await tester.tap(card);
       await tester.pumpAndSettle();
+      final rewe = find.widgetWithText(FilterChip, 'REWE');
+      await reveal(tester, rewe);
+      await tester.tap(rewe);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.widgetWithText(ChoiceChip, 'Vegetarisch'));
       await tester.tap(find.widgetWithText(ChoiceChip, 'Vegetarisch'));
       await tester.pumpAndSettle();
       final peanuts = find.widgetWithText(FilterChip, 'Erdnüsse');
@@ -55,8 +60,15 @@ void main() {
       await tester.tap(peanuts);
       await tester.pumpAndSettle();
       final more = find.byTooltip('Mehr Personen');
-      await reveal(tester, more);
+      await reveal(tester, more, delta: -150);
       await tester.tap(more);
+      await tester.pumpAndSettle();
+      final enableBudget = find.widgetWithText(
+        SwitchListTile,
+        'Budget festlegen',
+      );
+      await reveal(tester, enableBudget);
+      await tester.tap(enableBudget);
       await tester.pumpAndSettle();
       final field = find.byKey(const ValueKey('food-preferences-budget'));
       await reveal(tester, field);
@@ -74,6 +86,9 @@ void main() {
       await reveal(tester, preferences);
       await tester.tap(preferences);
       await tester.pumpAndSettle();
+      await reveal(tester, rewe);
+      expect(tester.widget<FilterChip>(rewe).selected, isTrue);
+      await reveal(tester, find.widgetWithText(ChoiceChip, 'Vegetarisch'));
       expect(
         tester
             .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Vegetarisch'))
@@ -107,6 +122,13 @@ void main() {
       await reveal(tester, card);
       await tester.tap(card);
       await tester.pumpAndSettle();
+      final enableBudget = find.widgetWithText(
+        SwitchListTile,
+        'Budget festlegen',
+      );
+      await reveal(tester, enableBudget);
+      await tester.tap(enableBudget);
+      await tester.pumpAndSettle();
       final budget = find.byKey(const ValueKey('food-preferences-budget'));
       await reveal(tester, budget);
       await tester.enterText(budget, '40');
@@ -116,10 +138,11 @@ void main() {
       expect(card, findsNothing);
       await tester.tap(find.text('Plan'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
       await tester.tap(find.byKey(const ValueKey('week-primary-action')));
       await tester.pumpAndSettle();
       expect(find.byType(FoodPreferencesPage), findsNothing);
-      expect(find.text('Deine Woche. Dein Mix.'), findsOneWidget);
+      expect(find.text('Dein Wochenvorschlag'), findsOneWidget);
       expect(find.text('Was darf dein Plan kosten?'), findsNothing);
       expect(find.textContaining('Budgetkonflikt'), findsNothing);
       expect(tester.takeException(), isNull);

@@ -7,6 +7,9 @@ import 'package:supabase/supabase.dart';
 import '../data/session_storage.dart';
 import '../data/auth_store.dart';
 import 'password_reset_page.dart';
+import '../../../core/web_push.dart';
+import '../data/native_auth_links.dart';
+import '../data/auth_callback_uri.dart';
 
 class AccountScope extends StatefulWidget {
   const AccountScope({
@@ -29,6 +32,37 @@ class _AccountScopeState extends State<AccountScope> {
   bool ready = false;
   String? error;
   bool recovery = false;
+  final nativeLinks = NativeAuthLinks();
+  Future<void> nativeLinkTail = Future.value();
+  final handledNativeCodes = <String>{};
+  String? previousUser;
+  Future<void> handleNativeLink(Uri uri) async {
+    if (!mounted) return;
+    if (authErrorFromUri(uri) != null) {
+      setState(
+        () => error = 'Der E-Mail-Link ist ungültig oder abgelaufen. Bitte einen neuen Link anfordern.',
+      );
+      return;
+    }
+    final code = uri.queryParameters['code'];
+    if (code == null ||
+        code.isEmpty ||
+        code.length > 4096 ||
+        !handledNativeCodes.add(code)) {
+      return;
+    }
+    try {
+      await widget.client.auth.exchangeCodeForSession(code);
+      if (mounted) setState(() => error = null);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => error = 'Der E-Mail-Link konnte nicht eingelöst werden. Bitte auf demselben Gerät einen neuen Link anfordern.',
+        );
+      }
+    }
+  }
+
   late final AuthStore store = OrderedAuthStore(
     widget.sessionStore ?? createAuthStore(),
   );
@@ -62,10 +96,16 @@ class _AccountScopeState extends State<AccountScope> {
     if (!mounted) return;
     subscription = widget.client.auth.onAuthStateChange.listen(
       (event) {
+        final nextUser = event.session?.user.id;
+        if (previousUser != null && previousUser != nextUser) {
+          unawaited(unsubscribeBrowserPush());
+        }
+        previousUser = nextUser;
         if (event.event == AuthChangeEvent.passwordRecovery) {
           recovery = true;
           persistSession(recoveryKey, 'true');
         } else if (event.event == AuthChangeEvent.signedOut) {
+          unawaited(unsubscribeBrowserPush());
           recovery = false;
           persistSession(recoveryKey, null);
         }
@@ -124,11 +164,18 @@ class _AccountScopeState extends State<AccountScope> {
         clearAuthCallback();
       }
     }
+    unawaited(
+      nativeLinks.start(
+        (uri) =>
+            nativeLinkTail = nativeLinkTail.then((_) => handleNativeLink(uri)),
+      ),
+    );
     if (mounted) setState(() => ready = true);
   }
 
   @override
   void dispose() {
+    nativeLinks.dispose();
     subscription?.cancel();
     super.dispose();
   }

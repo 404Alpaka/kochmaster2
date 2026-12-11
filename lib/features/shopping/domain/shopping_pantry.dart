@@ -2,25 +2,58 @@ import '../../meal_planning/domain/pantry_recipe_matcher.dart';
 import '../../recipes/domain/recipe.dart';
 import '../../../core/quantities.dart';
 
+class ShoppingPurchase {
+  const ShoppingPurchase(this.item, this.stockQuantity);
+  final IngredientAmount item;
+  final double stockQuantity;
+  double get quantity => sameQuantity(item.quantity, stockQuantity)
+      ? 0
+      : (item.quantity - stockQuantity).clamp(0, double.infinity).toDouble();
+}
+
+/// Explicit additions (including already calculated missing ingredients) must
+/// not have stock subtracted a second time. Only recipe demand is eligible.
+List<ShoppingPurchase> shoppingPurchases({
+  required List<IngredientAmount> items,
+  required List<IngredientAmount> recipeDemand,
+  required List<Map<String, dynamic>> pantry,
+  required DateTime today,
+  required bool useStock,
+}) {
+  final coverage = <(String, String), double>{};
+  if (useStock) {
+    for (final match in compareShoppingPantry(recipeDemand, pantry, today)) {
+      coverage[(match.ingredient.ingredientId, match.unit)] = match
+          .availableQuantity
+          .clamp(0, match.requiredQuantity)
+          .toDouble();
+    }
+  }
+  return [
+    for (final item in items)
+      ShoppingPurchase(item, coverage[(item.ingredientId, item.unit)] ?? 0),
+  ];
+}
+
 class PurchasedShoppingAmount {
   const PurchasedShoppingAmount({
     required this.item,
     required this.quantity,
     required this.location,
+    this.expires,
   });
 
   final IngredientAmount item;
   final double quantity;
   final String location;
+  final String? expires;
 }
 
 List<Map<String, dynamic>> addPurchasedShoppingAmountsToPantry(
   List<Map<String, dynamic>> pantry,
   Iterable<PurchasedShoppingAmount> purchases,
 ) {
-  final result = pantry
-      .map((item) => Map<String, dynamic>.from(item))
-      .toList();
+  final result = pantry.map((item) => Map<String, dynamic>.from(item)).toList();
   for (final purchase in purchases) {
     final normalized = normalizeQuantity(
       purchase.quantity,
@@ -37,12 +70,12 @@ List<Map<String, dynamic>> addPurchasedShoppingAmountsToPantry(
 
     final isCustom = purchase.item.ingredientId.startsWith('manual:');
     final index = result.indexWhere((item) {
-      if (item['location'] != purchase.location || item['expires'] != null) {
+      if (item['location'] != purchase.location ||
+          item['expires'] != purchase.expires) {
         return false;
       }
       final sameItem = isCustom
-          ? item['ingredientId'] == null &&
-                item['name'] == purchase.item.name
+          ? item['ingredientId'] == null && item['name'] == purchase.item.name
           : item['ingredientId'] == purchase.item.ingredientId;
       if (!sameItem) return false;
       final existing = parseQuantity(item['amount'] as String?);
@@ -62,7 +95,7 @@ List<Map<String, dynamic>> addPurchasedShoppingAmountsToPantry(
         'name': purchase.item.name,
         'amount': amount,
         'location': purchase.location,
-        'expires': null,
+        'expires': purchase.expires,
       });
     }
   }

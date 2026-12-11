@@ -141,6 +141,6 @@ void main() {
 
     await reveal(tester, find.text('Tomaten-Spinat-Pasta'));
     expect(find.text('Tomaten-Spinat-Pasta'), findsOneWidget);
-    expect(find.byTooltip('Rezeptauswahl ändern'), findsOneWidget);
+    expect(find.byTooltip('Rezept hinzufügen'), findsOneWidget);
   });
 }

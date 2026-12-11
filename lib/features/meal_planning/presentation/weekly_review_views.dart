@@ -42,13 +42,15 @@ extension _WeeklyReviewViews on _PlanningPageState {
       actualCookingCount < reviewedCookingDays.length;
   double? reviewNumber(dynamic value) =>
       double.tryParse((value?.toString() ?? '').replaceAll(',', '.'));
-  double reviewExpenseSum(Map<String, dynamic> record) => reviewRows(
-    record,
-    'expenses',
-  ).fold<double>(0, (sum, r) => sum + (reviewNumber(r['amount']) ?? 0));
+  double reviewExpenseSum(Map<String, dynamic> record) =>
+      reviewRows(record, 'expenses').fold<double>(
+        receiptExpenseTotal,
+        (sum, r) => sum + (reviewNumber(r['amount']) ?? 0),
+      );
   bool reviewExpensesComplete(Map<String, dynamic> record) =>
       record['expensesComplete'] == true &&
-      reviewRows(record, 'expenses').isNotEmpty &&
+      (reviewRows(record, 'expenses').isNotEmpty ||
+          receiptExpensesForWeek.isNotEmpty) &&
       reviewRows(
         record,
         'expenses',
@@ -127,7 +129,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
               Text(secondNote, style: muted.copyWith(fontSize: 12)),
             ],
           ),
-          color: incomplete ? const Color(0xFFF6E9CF) : AppColors.softGreen,
+          color: incomplete ? AppColors.warningBackground : AppColors.softGreen,
           padding: const EdgeInsets.all(12),
         ),
       ),
@@ -188,13 +190,19 @@ extension _WeeklyReviewViews on _PlanningPageState {
                   ? 'keine Kostenschätzung'
                   : 'eigene Kostenschätzung',
               'Erfasst',
-              rows.any((r) => reviewNumber(r['amount']) != null)
+              (rows.any((r) => reviewNumber(r['amount']) != null) ||
+                      receiptExpensesForWeek.isNotEmpty)
                   ? euro(reviewExpenseSum(currentReview))
                   : '—',
               complete ? 'als vollständig bestätigt' : 'noch unvollständig',
               incomplete: !complete,
             ),
             gap(10),
+            if (receiptExpensesForWeek.isNotEmpty)
+              Text(
+                'Darin ${euro(receiptExpenseTotal)} aus ${receiptExpensesForWeek.length} bestätigten Bons. Weitere Einkäufe ohne diese Bons eintragen.',
+                style: muted,
+              ),
             Text(
               '${rows.where((r) => reviewNumber(r['amount']) != null).length} von ${rows.length} Einkaufsbeträgen erfasst. ${complete && estimate != null ? '${euro((reviewExpenseSum(currentReview) - estimate).abs())} ${reviewExpenseSum(currentReview) > estimate ? 'mehr' : 'weniger'} als deine Schätzung.' : 'Noch keine verlässliche Differenz oder Ersparnis ausweisen.'}',
               style: muted,
@@ -288,6 +296,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
     section('Kochtermine ergänzen'),
     for (final day in reviewedCookingDays) ...[
       DropdownButtonFormField<String>(
+        borderRadius: BorderRadius.circular(18),
         initialValue: (reviewDraft['statuses'] as Map)['$day'] as String,
         decoration: InputDecoration(
           labelText:
@@ -303,6 +312,11 @@ extension _WeeklyReviewViews on _PlanningPageState {
       gap(14),
     ],
     section('Einkäufe für geplante Abendessen'),
+    if (receiptExpensesForWeek.isNotEmpty)
+      Text(
+        '${euro(receiptExpenseTotal)} aus bestätigten Bons sind bereits enthalten. Hier nur weitere Einkäufe ergänzen.',
+        style: muted,
+      ),
     surveyCard(
       'Vergleich nur im gleichen Umfang.',
       'Frühstück, Snacks und Zusatzartikel nicht als Abendessenkosten einrechnen. Erfasste Gebühren gehören zum jeweiligen Einkauf.',
@@ -436,7 +450,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
     );
     final completeValid =
         reviewDraft['expensesComplete'] != true ||
-        (expenseDraftRows.isNotEmpty &&
+        ((expenseDraftRows.isNotEmpty || receiptExpensesForWeek.isNotEmpty) &&
             expenseDraftRows.every((r) => validNonnegative(r['amount'])));
     final estimate = (reviewDraft['estimate'] as String? ?? '').trim();
     final wasteValid = wasteDraftRows.every(
@@ -519,7 +533,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
       gap(18),
       surveyCard(
         'Plan und Ist nach der Ergänzung',
-        'Gekocht: $actualCookingCount von ${reviewedCookingDays.length} geplanten Kochterminen. $knownCookingCount Termine gepflegt.\nAusgaben: ${reviewRows(currentReview, 'expenses').isEmpty ? 'nicht erfasst' : euro(reviewExpenseSum(currentReview))} · ${complete ? 'vollständig bestätigt' : 'unvollständig'}.\n${complete && estimate != null ? 'Differenz zur eigenen Schätzung: ${euro((reviewExpenseSum(currentReview) - estimate).abs())} ${reviewExpenseSum(currentReview) > estimate ? 'mehr' : 'weniger'}.\n' : ''}Weggeworfen: ${wasteSummary(currentReview)}.',
+        'Gekocht: $actualCookingCount von ${reviewedCookingDays.length} geplanten Kochterminen. $knownCookingCount Termine gepflegt.\nAusgaben: ${reviewRows(currentReview, 'expenses').isEmpty && receiptExpensesForWeek.isEmpty ? 'nicht erfasst' : euro(reviewExpenseSum(currentReview))} · ${complete ? 'vollständig bestätigt' : 'unvollständig'}.\n${complete && estimate != null ? 'Differenz zur eigenen Schätzung: ${euro((reviewExpenseSum(currentReview) - estimate).abs())} ${reviewExpenseSum(currentReview) > estimate ? 'mehr' : 'weniger'}.\n' : ''}Weggeworfen: ${wasteSummary(currentReview)}.',
       ),
       gap(18),
       if (canSuggestFewerDays)
@@ -593,6 +607,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
       if (fewerDays != null) {
         planningDays = fewerDays;
         startDay = 0;
+        selectedPlanningDays = null;
       }
       tab = 1;
       householdPage = 0;

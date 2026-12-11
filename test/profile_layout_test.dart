@@ -12,6 +12,7 @@ import 'package:kochmaster/features/recipes/data/demo_recipe_repository.dart';
 
 import 'account_household_test.dart' as account;
 import 'scroll_helpers.dart';
+import 'household_live_stub.dart';
 
 void main() {
   for (final width in [320.0, 390.0, 1280.0]) {
@@ -72,6 +73,7 @@ void main() {
                 recipes: DemoRecipeRepository().getAll(),
                 client: client,
                 user: user,
+                liveSource: PassiveHouseholdLiveSource(),
               ),
             ),
           ),
@@ -118,7 +120,7 @@ void main() {
         await reveal(tester, find.text('Meine Rezepte'));
         await tester.tap(find.text('Meine Rezepte'));
         await tester.pumpAndSettle();
-        expect(find.text('Meine Rezepte'), findsOneWidget);
+        expect(find.text('Gemerkt'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

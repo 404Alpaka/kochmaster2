@@ -1,0 +1,4242 @@
+{
+  "km_recipes": [
+    {
+      "id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "slug": "pesto-tagliatelle",
+      "title": "Pesto-Tagliatelle",
+      "category": "Pasta",
+      "description": "Pesto-Tagliatelle – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 6,
+      "cook_time_minutes": 14,
+      "total_time_minutes": 20,
+      "calories_kcal_per_serving": 620,
+      "protein_g_per_serving": 19,
+      "carbs_g_per_serving": 76,
+      "fat_g_per_serving": 25,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch",
+        "Schalenfrüchte"
+      ],
+      "tags": [
+        "vegetarisch",
+        "pasta"
+      ],
+      "image_path": "pesto-tagliatelle.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/pesto-tagliatelle.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "slug": "klassische-lasagne",
+      "title": "Klassische Lasagne",
+      "category": "Auflauf",
+      "description": "Klassische Lasagne – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 20,
+      "cook_time_minutes": 45,
+      "total_time_minutes": 65,
+      "calories_kcal_per_serving": 760,
+      "protein_g_per_serving": 43,
+      "carbs_g_per_serving": 63,
+      "fat_g_per_serving": 35,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "auflauf"
+      ],
+      "image_path": "klassische-lasagne.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/klassische-lasagne.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "slug": "champignon-risotto",
+      "title": "Champignon-Risotto",
+      "category": "Reisgericht",
+      "description": "Champignon-Risotto – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 12,
+      "cook_time_minutes": 28,
+      "total_time_minutes": 40,
+      "calories_kcal_per_serving": 560,
+      "protein_g_per_serving": 15,
+      "carbs_g_per_serving": 73,
+      "fat_g_per_serving": 21,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "reisgericht"
+      ],
+      "image_path": "champignon-risotto.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/champignon-risotto.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "slug": "pizza-margherita",
+      "title": "Pizza Margherita",
+      "category": "Pizza",
+      "description": "Pizza Margherita – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 14,
+      "cook_time_minutes": 31,
+      "total_time_minutes": 45,
+      "calories_kcal_per_serving": 720,
+      "protein_g_per_serving": 28,
+      "carbs_g_per_serving": 94,
+      "fat_g_per_serving": 22,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "pizza"
+      ],
+      "image_path": "pizza-margherita.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/pizza-margherita.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "slug": "ruehrei-auf-toast",
+      "title": "Rührei auf Toast",
+      "category": "Frühstück",
+      "description": "Rührei auf Toast – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 5,
+      "cook_time_minutes": 10,
+      "total_time_minutes": 15,
+      "calories_kcal_per_serving": 430,
+      "protein_g_per_serving": 23,
+      "carbs_g_per_serving": 34,
+      "fat_g_per_serving": 22,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "vegetarisch",
+        "frühstück"
+      ],
+      "image_path": "ruehrei-auf-toast.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/ruehrei-auf-toast.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "slug": "haehnchen-curry-mit-reis",
+      "title": "Hähnchen-Curry mit Reis",
+      "category": "Curry",
+      "description": "Hähnchen-Curry mit Reis – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 25,
+      "total_time_minutes": 35,
+      "calories_kcal_per_serving": 690,
+      "protein_g_per_serving": 45,
+      "carbs_g_per_serving": 74,
+      "fat_g_per_serving": 22,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "curry"
+      ],
+      "image_path": "haehnchen-curry-mit-reis.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/haehnchen-curry-mit-reis.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "slug": "chili-con-carne",
+      "title": "Chili con Carne",
+      "category": "Eintopf",
+      "description": "Chili con Carne – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 12,
+      "cook_time_minutes": 28,
+      "total_time_minutes": 40,
+      "calories_kcal_per_serving": 640,
+      "protein_g_per_serving": 43,
+      "carbs_g_per_serving": 51,
+      "fat_g_per_serving": 25,
+      "nutrition_is_estimated": true,
+      "allergens": [],
+      "tags": [
+        "eintopf"
+      ],
+      "image_path": "chili-con-carne.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/chili-con-carne.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "slug": "bunte-ofengemuese-bowl",
+      "title": "Bunte Ofengemüse-Bowl",
+      "category": "Bowl",
+      "description": "Bunte Ofengemüse-Bowl – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 25,
+      "total_time_minutes": 35,
+      "calories_kcal_per_serving": 570,
+      "protein_g_per_serving": 17,
+      "carbs_g_per_serving": 61,
+      "fat_g_per_serving": 27,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "bowl"
+      ],
+      "image_path": "bunte-ofengemuese-bowl.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/bunte-ofengemuese-bowl.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "slug": "avocado-edamame-bowl",
+      "title": "Avocado-Edamame-Bowl",
+      "category": "Bowl",
+      "description": "Avocado-Edamame-Bowl – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 590,
+      "protein_g_per_serving": 24,
+      "carbs_g_per_serving": 63,
+      "fat_g_per_serving": 28,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Soja"
+      ],
+      "tags": [
+        "vegetarisch",
+        "bowl"
+      ],
+      "image_path": "avocado-edamame-bowl.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/avocado-edamame-bowl.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "40799321-e087-510f-85a2-e46b83a11090",
+      "slug": "haehnchen-wrap",
+      "title": "Hähnchen-Wrap",
+      "category": "Wrap",
+      "description": "Hähnchen-Wrap – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 610,
+      "protein_g_per_serving": 42,
+      "carbs_g_per_serving": 59,
+      "fat_g_per_serving": 22,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "wrap"
+      ],
+      "image_path": "haehnchen-wrap.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/haehnchen-wrap.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "slug": "haehnchenschnitzel-mit-kartoffelsalat",
+      "title": "Hähnchenschnitzel mit Kartoffelsalat",
+      "category": "Fleisch",
+      "description": "Hähnchenschnitzel mit Kartoffelsalat – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 14,
+      "cook_time_minutes": 31,
+      "total_time_minutes": 45,
+      "calories_kcal_per_serving": 770,
+      "protein_g_per_serving": 48,
+      "carbs_g_per_serving": 66,
+      "fat_g_per_serving": 34,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "fleisch"
+      ],
+      "image_path": "haehnchenschnitzel-mit-kartoffelsalat.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/haehnchenschnitzel-mit-kartoffelsalat.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "slug": "gnocchi-in-tomatensauce",
+      "title": "Gnocchi in Tomatensauce",
+      "category": "Pasta",
+      "description": "Gnocchi in Tomatensauce – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 570,
+      "protein_g_per_serving": 17,
+      "carbs_g_per_serving": 81,
+      "fat_g_per_serving": 18,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "pasta"
+      ],
+      "image_path": "gnocchi-in-tomatensauce.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/gnocchi-in-tomatensauce.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "slug": "griechischer-bauernsalat",
+      "title": "Griechischer Bauernsalat",
+      "category": "Salat",
+      "description": "Griechischer Bauernsalat – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 5,
+      "cook_time_minutes": 10,
+      "total_time_minutes": 15,
+      "calories_kcal_per_serving": 420,
+      "protein_g_per_serving": 16,
+      "carbs_g_per_serving": 21,
+      "fat_g_per_serving": 30,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "salat"
+      ],
+      "image_path": "griechischer-bauernsalat.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/griechischer-bauernsalat.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "slug": "caesar-salad-mit-haehnchen",
+      "title": "Caesar Salad mit Hähnchen",
+      "category": "Salat",
+      "description": "Caesar Salad mit Hähnchen – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 590,
+      "protein_g_per_serving": 45,
+      "carbs_g_per_serving": 31,
+      "fat_g_per_serving": 30,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch",
+        "Senf"
+      ],
+      "tags": [
+        "salat"
+      ],
+      "image_path": "caesar-salad-mit-haehnchen.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/caesar-salad-mit-haehnchen.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "slug": "rindfleisch-mit-brokkoli",
+      "title": "Rindfleisch mit Brokkoli",
+      "category": "Asiatisch",
+      "description": "Rindfleisch mit Brokkoli – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 640,
+      "protein_g_per_serving": 42,
+      "carbs_g_per_serving": 69,
+      "fat_g_per_serving": 19,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Soja",
+        "Sesam"
+      ],
+      "tags": [
+        "asiatisch"
+      ],
+      "image_path": "rindfleisch-mit-brokkoli.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/rindfleisch-mit-brokkoli.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "slug": "kichererbsen-curry",
+      "title": "Kichererbsen-Curry",
+      "category": "Curry",
+      "description": "Kichererbsen-Curry – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 25,
+      "total_time_minutes": 35,
+      "calories_kcal_per_serving": 630,
+      "protein_g_per_serving": 20,
+      "carbs_g_per_serving": 79,
+      "fat_g_per_serving": 24,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "curry"
+      ],
+      "image_path": "kichererbsen-curry.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/kichererbsen-curry.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "slug": "tofu-teriyaki-mit-reis",
+      "title": "Tofu-Teriyaki mit Reis",
+      "category": "Asiatisch",
+      "description": "Tofu-Teriyaki mit Reis – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 620,
+      "protein_g_per_serving": 29,
+      "carbs_g_per_serving": 75,
+      "fat_g_per_serving": 23,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Soja",
+        "Sesam"
+      ],
+      "tags": [
+        "vegetarisch",
+        "asiatisch"
+      ],
+      "image_path": "tofu-teriyaki-mit-reis.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/tofu-teriyaki-mit-reis.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "slug": "pasta-mit-schinken-und-erbsen",
+      "title": "Pasta mit Schinken und Erbsen",
+      "category": "Pasta",
+      "description": "Pasta mit Schinken und Erbsen – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 650,
+      "protein_g_per_serving": 34,
+      "carbs_g_per_serving": 72,
+      "fat_g_per_serving": 24,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "pasta"
+      ],
+      "image_path": "pasta-mit-schinken-und-erbsen.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/pasta-mit-schinken-und-erbsen.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "slug": "ofenlachs-auf-spinat",
+      "title": "Ofenlachs auf Spinat",
+      "category": "Fisch",
+      "description": "Ofenlachs auf Spinat – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 25,
+      "total_time_minutes": 35,
+      "calories_kcal_per_serving": 560,
+      "protein_g_per_serving": 43,
+      "carbs_g_per_serving": 14,
+      "fat_g_per_serving": 35,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch",
+        "Fisch"
+      ],
+      "tags": [
+        "fisch"
+      ],
+      "image_path": "ofenlachs-auf-spinat.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/ofenlachs-auf-spinat.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "slug": "gefuellte-paprika",
+      "title": "Gefüllte Paprika",
+      "category": "Auflauf",
+      "description": "Gefüllte Paprika – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 35,
+      "total_time_minutes": 50,
+      "calories_kcal_per_serving": 610,
+      "protein_g_per_serving": 33,
+      "carbs_g_per_serving": 58,
+      "fat_g_per_serving": 26,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "auflauf"
+      ],
+      "image_path": "gefuellte-paprika.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/gefuellte-paprika.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "slug": "protein-salat-mit-ei-und-haehnchen",
+      "title": "Protein-Salat mit Ei und Hähnchen",
+      "category": "Salat",
+      "description": "Protein-Salat mit Ei und Hähnchen – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 520,
+      "protein_g_per_serving": 55,
+      "carbs_g_per_serving": 16,
+      "fat_g_per_serving": 25,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "salat"
+      ],
+      "image_path": "protein-salat-mit-ei-und-haehnchen.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/protein-salat-mit-ei-und-haehnchen.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "slug": "gemuese-frittata",
+      "title": "Gemüse-Frittata",
+      "category": "Frühstück",
+      "description": "Gemüse-Frittata – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 450,
+      "protein_g_per_serving": 30,
+      "carbs_g_per_serving": 16,
+      "fat_g_per_serving": 29,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "vegetarisch",
+        "frühstück"
+      ],
+      "image_path": "gemuese-frittata.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/gemuese-frittata.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "739f8150-b6aa-52bf-a214-444714033588",
+      "slug": "mac-and-cheese",
+      "title": "Mac and Cheese",
+      "category": "Pasta",
+      "description": "Mac and Cheese – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 740,
+      "protein_g_per_serving": 32,
+      "carbs_g_per_serving": 83,
+      "fat_g_per_serving": 32,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "pasta"
+      ],
+      "image_path": "mac-and-cheese.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/mac-and-cheese.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "slug": "tagliatelle-mit-pilzrahm",
+      "title": "Tagliatelle mit Pilzrahm",
+      "category": "Pasta",
+      "description": "Tagliatelle mit Pilzrahm – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 670,
+      "protein_g_per_serving": 20,
+      "carbs_g_per_serving": 75,
+      "fat_g_per_serving": 31,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "pasta"
+      ],
+      "image_path": "tagliatelle-mit-pilzrahm.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/tagliatelle-mit-pilzrahm.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "slug": "couscous-gemuese-salat",
+      "title": "Couscous-Gemüse-Salat",
+      "category": "Salat",
+      "description": "Couscous-Gemüse-Salat – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 530,
+      "protein_g_per_serving": 16,
+      "carbs_g_per_serving": 78,
+      "fat_g_per_serving": 16,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten"
+      ],
+      "tags": [
+        "vegetarisch",
+        "salat"
+      ],
+      "image_path": "couscous-gemuese-salat.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/couscous-gemuese-salat.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "slug": "herzhafter-linseneintopf",
+      "title": "Herzhafter Linseneintopf",
+      "category": "Eintopf",
+      "description": "Herzhafter Linseneintopf – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 14,
+      "cook_time_minutes": 31,
+      "total_time_minutes": 45,
+      "calories_kcal_per_serving": 510,
+      "protein_g_per_serving": 26,
+      "carbs_g_per_serving": 66,
+      "fat_g_per_serving": 15,
+      "nutrition_is_estimated": true,
+      "allergens": [],
+      "tags": [
+        "vegetarisch",
+        "eintopf"
+      ],
+      "image_path": "herzhafter-linseneintopf.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/herzhafter-linseneintopf.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "slug": "butter-chicken",
+      "title": "Butter Chicken",
+      "category": "Curry",
+      "description": "Butter Chicken – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 14,
+      "cook_time_minutes": 31,
+      "total_time_minutes": 45,
+      "calories_kcal_per_serving": 750,
+      "protein_g_per_serving": 47,
+      "carbs_g_per_serving": 70,
+      "fat_g_per_serving": 31,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "curry"
+      ],
+      "image_path": "butter-chicken.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/butter-chicken.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "slug": "gebratener-reis-mit-haehnchen",
+      "title": "Gebratener Reis mit Hähnchen",
+      "category": "Asiatisch",
+      "description": "Gebratener Reis mit Hähnchen – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 660,
+      "protein_g_per_serving": 40,
+      "carbs_g_per_serving": 73,
+      "fat_g_per_serving": 22,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Ei",
+        "Soja",
+        "Sesam"
+      ],
+      "tags": [
+        "asiatisch"
+      ],
+      "image_path": "gebratener-reis-mit-haehnchen.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/gebratener-reis-mit-haehnchen.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "slug": "spinat-quiche",
+      "title": "Spinat-Quiche",
+      "category": "Auflauf",
+      "description": "Spinat-Quiche – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 16,
+      "cook_time_minutes": 39,
+      "total_time_minutes": 55,
+      "calories_kcal_per_serving": 640,
+      "protein_g_per_serving": 29,
+      "carbs_g_per_serving": 43,
+      "fat_g_per_serving": 38,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "vegetarisch",
+        "auflauf"
+      ],
+      "image_path": "spinat-quiche.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/spinat-quiche.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "slug": "quesadillas-mit-kaese-und-gemuese",
+      "title": "Quesadillas mit Käse und Gemüse",
+      "category": "Tex-Mex",
+      "description": "Quesadillas mit Käse und Gemüse – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 6,
+      "cook_time_minutes": 14,
+      "total_time_minutes": 20,
+      "calories_kcal_per_serving": 690,
+      "protein_g_per_serving": 32,
+      "carbs_g_per_serving": 66,
+      "fat_g_per_serving": 32,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "tex-mex"
+      ],
+      "image_path": "quesadillas-mit-kaese-und-gemuese.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/quesadillas-mit-kaese-und-gemuese.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "slug": "rinder-tacos",
+      "title": "Rinder-Tacos",
+      "category": "Tex-Mex",
+      "description": "Rinder-Tacos – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 710,
+      "protein_g_per_serving": 40,
+      "carbs_g_per_serving": 65,
+      "fat_g_per_serving": 30,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "tex-mex"
+      ],
+      "image_path": "rinder-tacos.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/rinder-tacos.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "slug": "gnocchi-mit-spinat-sahne",
+      "title": "Gnocchi mit Spinat-Sahne",
+      "category": "Pasta",
+      "description": "Gnocchi mit Spinat-Sahne – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 650,
+      "protein_g_per_serving": 20,
+      "carbs_g_per_serving": 78,
+      "fat_g_per_serving": 27,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "pasta"
+      ],
+      "image_path": "gnocchi-mit-spinat-sahne.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/gnocchi-mit-spinat-sahne.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "slug": "tomatensuppe-mit-brot",
+      "title": "Tomatensuppe mit Brot",
+      "category": "Suppe",
+      "description": "Tomatensuppe mit Brot – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 450,
+      "protein_g_per_serving": 13,
+      "carbs_g_per_serving": 55,
+      "fat_g_per_serving": 19,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "suppe"
+      ],
+      "image_path": "tomatensuppe-mit-brot.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/tomatensuppe-mit-brot.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "slug": "pancakes-mit-beeren",
+      "title": "Pancakes mit Beeren",
+      "category": "Dessert",
+      "description": "Pancakes mit Beeren – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 570,
+      "protein_g_per_serving": 18,
+      "carbs_g_per_serving": 83,
+      "fat_g_per_serving": 18,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "vegetarisch",
+        "dessert"
+      ],
+      "image_path": "pancakes-mit-beeren.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/pancakes-mit-beeren.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "slug": "haehnchen-pasta-in-sahnesauce",
+      "title": "Hähnchen-Pasta in Sahnesauce",
+      "category": "Pasta",
+      "description": "Hähnchen-Pasta in Sahnesauce – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 670,
+      "protein_g_per_serving": 44,
+      "carbs_g_per_serving": 70,
+      "fat_g_per_serving": 23,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "pasta"
+      ],
+      "image_path": "haehnchen-pasta-in-sahnesauce.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/haehnchen-pasta-in-sahnesauce.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "slug": "spaghetti-mit-tomatensauce",
+      "title": "Spaghetti mit Tomatensauce",
+      "category": "Pasta",
+      "description": "Spaghetti mit Tomatensauce – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 520,
+      "protein_g_per_serving": 16,
+      "carbs_g_per_serving": 84,
+      "fat_g_per_serving": 11,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "pasta"
+      ],
+      "image_path": "spaghetti-mit-tomatensauce.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/spaghetti-mit-tomatensauce.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "slug": "shakshuka",
+      "title": "Shakshuka",
+      "category": "Frühstück",
+      "description": "Shakshuka – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 390,
+      "protein_g_per_serving": 19,
+      "carbs_g_per_serving": 25,
+      "fat_g_per_serving": 23,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "vegetarisch",
+        "frühstück"
+      ],
+      "image_path": "shakshuka.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/shakshuka.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "slug": "lachs-mit-ofenkartoffeln",
+      "title": "Lachs mit Ofenkartoffeln",
+      "category": "Fisch",
+      "description": "Lachs mit Ofenkartoffeln – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 12,
+      "cook_time_minutes": 28,
+      "total_time_minutes": 40,
+      "calories_kcal_per_serving": 660,
+      "protein_g_per_serving": 41,
+      "carbs_g_per_serving": 48,
+      "fat_g_per_serving": 31,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Fisch"
+      ],
+      "tags": [
+        "fisch"
+      ],
+      "image_path": "lachs-mit-ofenkartoffeln.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/lachs-mit-ofenkartoffeln.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "slug": "saftiger-cheeseburger",
+      "title": "Saftiger Cheeseburger",
+      "category": "Burger",
+      "description": "Saftiger Cheeseburger – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 790,
+      "protein_g_per_serving": 46,
+      "carbs_g_per_serving": 55,
+      "fat_g_per_serving": 42,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "burger"
+      ],
+      "image_path": "saftiger-cheeseburger.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/saftiger-cheeseburger.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "slug": "cremige-kuerbissuppe",
+      "title": "Cremige Kürbissuppe",
+      "category": "Suppe",
+      "description": "Cremige Kürbissuppe – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 25,
+      "total_time_minutes": 35,
+      "calories_kcal_per_serving": 350,
+      "protein_g_per_serving": 7,
+      "carbs_g_per_serving": 36,
+      "fat_g_per_serving": 20,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "suppe"
+      ],
+      "image_path": "cremige-kuerbissuppe.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/cremige-kuerbissuppe.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "slug": "pad-thai-mit-haehnchen",
+      "title": "Pad Thai mit Hähnchen",
+      "category": "Asiatisch",
+      "description": "Pad Thai mit Hähnchen – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 10,
+      "cook_time_minutes": 25,
+      "total_time_minutes": 35,
+      "calories_kcal_per_serving": 710,
+      "protein_g_per_serving": 43,
+      "carbs_g_per_serving": 82,
+      "fat_g_per_serving": 23,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Ei",
+        "Soja",
+        "Erdnüsse"
+      ],
+      "tags": [
+        "asiatisch"
+      ],
+      "image_path": "pad-thai-mit-haehnchen.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/pad-thai-mit-haehnchen.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "slug": "lachs-poke-bowl",
+      "title": "Lachs-Poke-Bowl",
+      "category": "Bowl",
+      "description": "Lachs-Poke-Bowl – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 9,
+      "cook_time_minutes": 21,
+      "total_time_minutes": 30,
+      "calories_kcal_per_serving": 700,
+      "protein_g_per_serving": 38,
+      "carbs_g_per_serving": 72,
+      "fat_g_per_serving": 29,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Soja",
+        "Fisch"
+      ],
+      "tags": [
+        "bowl"
+      ],
+      "image_path": "lachs-poke-bowl.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/lachs-poke-bowl.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "slug": "ratatouille",
+      "title": "Ratatouille",
+      "category": "Gemüse",
+      "description": "Ratatouille – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 14,
+      "cook_time_minutes": 31,
+      "total_time_minutes": 45,
+      "calories_kcal_per_serving": 310,
+      "protein_g_per_serving": 8,
+      "carbs_g_per_serving": 28,
+      "fat_g_per_serving": 17,
+      "nutrition_is_estimated": true,
+      "allergens": [],
+      "tags": [
+        "vegetarisch",
+        "gemüse"
+      ],
+      "image_path": "ratatouille.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/ratatouille.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "slug": "kaese-omelett-mit-gemuese",
+      "title": "Käse-Omelett mit Gemüse",
+      "category": "Frühstück",
+      "description": "Käse-Omelett mit Gemüse – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 5,
+      "cook_time_minutes": 10,
+      "total_time_minutes": 15,
+      "calories_kcal_per_serving": 480,
+      "protein_g_per_serving": 33,
+      "carbs_g_per_serving": 12,
+      "fat_g_per_serving": 33,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "vegetarisch",
+        "frühstück"
+      ],
+      "image_path": "kaese-omelett-mit-gemuese.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/kaese-omelett-mit-gemuese.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "slug": "rote-bete-salat-mit-feta",
+      "title": "Rote-Bete-Salat mit Feta",
+      "category": "Salat",
+      "description": "Rote-Bete-Salat mit Feta – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 6,
+      "cook_time_minutes": 14,
+      "total_time_minutes": 20,
+      "calories_kcal_per_serving": 430,
+      "protein_g_per_serving": 17,
+      "carbs_g_per_serving": 36,
+      "fat_g_per_serving": 25,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Milch",
+        "Schalenfrüchte"
+      ],
+      "tags": [
+        "vegetarisch",
+        "salat"
+      ],
+      "image_path": "rote-bete-salat-mit-feta.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/rote-bete-salat-mit-feta.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "slug": "gebratene-udon-nudeln",
+      "title": "Gebratene Udon-Nudeln",
+      "category": "Asiatisch",
+      "description": "Gebratene Udon-Nudeln – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 610,
+      "protein_g_per_serving": 23,
+      "carbs_g_per_serving": 85,
+      "fat_g_per_serving": 18,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Soja",
+        "Sesam"
+      ],
+      "tags": [
+        "vegetarisch",
+        "asiatisch"
+      ],
+      "image_path": "gebratene-udon-nudeln.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/gebratene-udon-nudeln.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "slug": "pizza-mit-schinken-und-rucola",
+      "title": "Pizza mit Schinken und Rucola",
+      "category": "Pizza",
+      "description": "Pizza mit Schinken und Rucola – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 14,
+      "cook_time_minutes": 31,
+      "total_time_minutes": 45,
+      "calories_kcal_per_serving": 780,
+      "protein_g_per_serving": 36,
+      "carbs_g_per_serving": 88,
+      "fat_g_per_serving": 31,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "pizza"
+      ],
+      "image_path": "pizza-mit-schinken-und-rucola.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/pizza-mit-schinken-und-rucola.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "slug": "schoko-brownies",
+      "title": "Schoko-Brownies",
+      "category": "Dessert",
+      "description": "Schoko-Brownies – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 14,
+      "cook_time_minutes": 31,
+      "total_time_minutes": 45,
+      "calories_kcal_per_serving": 630,
+      "protein_g_per_serving": 10,
+      "carbs_g_per_serving": 68,
+      "fat_g_per_serving": 35,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch",
+        "Ei"
+      ],
+      "tags": [
+        "vegetarisch",
+        "dessert"
+      ],
+      "image_path": "schoko-brownies.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/schoko-brownies.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "slug": "tiramisu-im-glas",
+      "title": "Tiramisu im Glas",
+      "category": "Dessert",
+      "description": "Tiramisu im Glas – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 8,
+      "cook_time_minutes": 17,
+      "total_time_minutes": 25,
+      "calories_kcal_per_serving": 680,
+      "protein_g_per_serving": 15,
+      "carbs_g_per_serving": 65,
+      "fat_g_per_serving": 39,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "dessert"
+      ],
+      "image_path": "tiramisu-im-glas.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/tiramisu-im-glas.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    },
+    {
+      "id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "slug": "apple-crumble-mit-vanilleeis",
+      "title": "Apple Crumble mit Vanilleeis",
+      "category": "Dessert",
+      "description": "Apple Crumble mit Vanilleeis – ein alltagstaugliches Rezept für zwei Portionen.",
+      "servings": 2,
+      "prep_time_minutes": 15,
+      "cook_time_minutes": 35,
+      "total_time_minutes": 50,
+      "calories_kcal_per_serving": 620,
+      "protein_g_per_serving": 8,
+      "carbs_g_per_serving": 91,
+      "fat_g_per_serving": 25,
+      "nutrition_is_estimated": true,
+      "allergens": [
+        "Gluten",
+        "Milch"
+      ],
+      "tags": [
+        "vegetarisch",
+        "dessert"
+      ],
+      "image_path": "apple-crumble-mit-vanilleeis.webp",
+      "image_url": "https://xeujowhyrwymrgjvfjhz.supabase.co/storage/v1/object/public/km-recipe-images/apple-crumble-mit-vanilleeis.webp",
+      "created_at": "2026-11-20T00:17:00.62035+01:00"
+    }
+  ],
+  "km_recipe_ingredients": [
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "position": 1,
+      "name": "Hähnchenbrust",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "position": 2,
+      "name": "Penne",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "position": 3,
+      "name": "Kochsahne",
+      "quantity": 150.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "position": 4,
+      "name": "Champignons",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "position": 5,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "position": 1,
+      "name": "Spaghetti",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "position": 2,
+      "name": "Passierte Tomaten",
+      "quantity": 350.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "position": 3,
+      "name": "Knoblauch",
+      "quantity": 2.0,
+      "unit": "Zehen"
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "position": 4,
+      "name": "Olivenöl",
+      "quantity": 15.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "position": 5,
+      "name": "Parmesan",
+      "quantity": 25.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "position": 6,
+      "name": "Basilikum",
+      "quantity": 10.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "position": 1,
+      "name": "Tagliatelle",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "position": 2,
+      "name": "Basilikumpesto",
+      "quantity": 65.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "position": 3,
+      "name": "Kirschtomaten",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "position": 4,
+      "name": "Parmesan",
+      "quantity": 25.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "position": 5,
+      "name": "Pinienkerne",
+      "quantity": 15.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 1,
+      "name": "Rinderhackfleisch",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 2,
+      "name": "Lasagneplatten",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 3,
+      "name": "Passierte Tomaten",
+      "quantity": 400.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 4,
+      "name": "Milch",
+      "quantity": 250.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 5,
+      "name": "Mehl",
+      "quantity": 20.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 6,
+      "name": "Butter",
+      "quantity": 20.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 7,
+      "name": "Mozzarella",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "position": 8,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "position": 1,
+      "name": "Risottoreis",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "position": 2,
+      "name": "Champignons",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "position": 3,
+      "name": "Gemüsebrühe",
+      "quantity": 650.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "position": 4,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "position": 5,
+      "name": "Parmesan",
+      "quantity": 50.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "position": 6,
+      "name": "Butter",
+      "quantity": 25.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "position": 1,
+      "name": "Pizzateig",
+      "quantity": 400.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "position": 2,
+      "name": "Passierte Tomaten",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "position": 3,
+      "name": "Mozzarella",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "position": 4,
+      "name": "Basilikum",
+      "quantity": 10.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "position": 5,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "position": 1,
+      "name": "Eier",
+      "quantity": 4.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "position": 2,
+      "name": "Gehackte Tomaten",
+      "quantity": 400.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "position": 3,
+      "name": "Paprika",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "position": 4,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "position": 5,
+      "name": "Olivenöl",
+      "quantity": 15.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "position": 6,
+      "name": "Feta",
+      "quantity": 50.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "position": 1,
+      "name": "Eier",
+      "quantity": 4.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "position": 2,
+      "name": "Vollkorntoast",
+      "quantity": 4.0,
+      "unit": "Scheiben"
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "position": 3,
+      "name": "Milch",
+      "quantity": 35.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "position": 4,
+      "name": "Butter",
+      "quantity": 15.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "position": 5,
+      "name": "Schnittlauch",
+      "quantity": 10.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "position": 1,
+      "name": "Hähnchenbrust",
+      "quantity": 320.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "position": 2,
+      "name": "Basmatireis",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "position": 3,
+      "name": "Kokosmilch",
+      "quantity": 220.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "position": 4,
+      "name": "Currypaste",
+      "quantity": 35.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "position": 5,
+      "name": "Zucchini",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "position": 6,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "position": 1,
+      "name": "Rinderhackfleisch",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "position": 2,
+      "name": "Kidneybohnen",
+      "quantity": 240.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "position": 3,
+      "name": "Mais",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "position": 4,
+      "name": "Gehackte Tomaten",
+      "quantity": 400.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "position": 5,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "position": 6,
+      "name": "Paprika",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "position": 7,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "position": 1,
+      "name": "Lachsfilet",
+      "quantity": 320.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "position": 2,
+      "name": "Kartoffeln",
+      "quantity": 450.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "position": 3,
+      "name": "Grüne Bohnen",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "position": 4,
+      "name": "Olivenöl",
+      "quantity": 20.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "position": 5,
+      "name": "Zitrone",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "position": 1,
+      "name": "Süßkartoffel",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "position": 2,
+      "name": "Zucchini",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "position": 3,
+      "name": "Feta",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "position": 4,
+      "name": "Quinoa",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "position": 5,
+      "name": "Olivenöl",
+      "quantity": 20.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "position": 6,
+      "name": "Kürbiskerne",
+      "quantity": 20.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "position": 1,
+      "name": "Reis",
+      "quantity": 140.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "position": 2,
+      "name": "Edamame",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "position": 3,
+      "name": "Avocado",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "position": 4,
+      "name": "Karotte",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "position": 5,
+      "name": "Rotkohl",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "position": 6,
+      "name": "Sojasauce",
+      "quantity": 25.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "position": 1,
+      "name": "Weizentortillas",
+      "quantity": 4.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "position": 2,
+      "name": "Hähnchenbrust",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "position": 3,
+      "name": "Tomate",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "position": 4,
+      "name": "Salat",
+      "quantity": 80.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "position": 5,
+      "name": "Joghurt",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "position": 6,
+      "name": "Gurke",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "position": 1,
+      "name": "Rinderhackfleisch",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "position": 2,
+      "name": "Burgerbrötchen",
+      "quantity": 2.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "position": 3,
+      "name": "Cheddar",
+      "quantity": 2.0,
+      "unit": "Scheiben"
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "position": 4,
+      "name": "Tomate",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "position": 5,
+      "name": "Salat",
+      "quantity": 40.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "position": 6,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "position": 7,
+      "name": "Ketchup",
+      "quantity": 30.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 1,
+      "name": "Hähnchenbrust",
+      "quantity": 320.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 2,
+      "name": "Kartoffeln",
+      "quantity": 450.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 3,
+      "name": "Eier",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 4,
+      "name": "Semmelbrösel",
+      "quantity": 70.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 5,
+      "name": "Mehl",
+      "quantity": 35.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 6,
+      "name": "Joghurt",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 7,
+      "name": "Gurke",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "position": 8,
+      "name": "Rapsöl",
+      "quantity": 30.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "position": 1,
+      "name": "Gnocchi",
+      "quantity": 500.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "position": 2,
+      "name": "Passierte Tomaten",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "position": 3,
+      "name": "Mozzarella",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "position": 4,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "position": 5,
+      "name": "Knoblauch",
+      "quantity": 2.0,
+      "unit": "Zehen"
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "position": 6,
+      "name": "Basilikum",
+      "quantity": 10.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "position": 1,
+      "name": "Hokkaidokürbis",
+      "quantity": 600.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "position": 2,
+      "name": "Kartoffeln",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "position": 3,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "position": 4,
+      "name": "Gemüsebrühe",
+      "quantity": 550.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "position": 5,
+      "name": "Kokosmilch",
+      "quantity": 160.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "position": 6,
+      "name": "Kürbiskerne",
+      "quantity": 20.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "position": 1,
+      "name": "Tomaten",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "position": 2,
+      "name": "Gurke",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "position": 3,
+      "name": "Feta",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "position": 4,
+      "name": "Oliven",
+      "quantity": 80.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "position": 5,
+      "name": "Rote Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 20.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "position": 1,
+      "name": "Hähnchenbrust",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "position": 2,
+      "name": "Römersalat",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "position": 3,
+      "name": "Parmesan",
+      "quantity": 45.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "position": 4,
+      "name": "Croutons",
+      "quantity": 70.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "position": 5,
+      "name": "Joghurt",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "position": 6,
+      "name": "Mayonnaise",
+      "quantity": 30.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "position": 7,
+      "name": "Zitrone",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "position": 1,
+      "name": "Rindergeschnetzeltes",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "position": 2,
+      "name": "Brokkoli",
+      "quantity": 350.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "position": 3,
+      "name": "Reis",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "position": 4,
+      "name": "Sojasauce",
+      "quantity": 45.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "position": 5,
+      "name": "Sesamöl",
+      "quantity": 15.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "position": 6,
+      "name": "Knoblauch",
+      "quantity": 2.0,
+      "unit": "Zehen"
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "position": 1,
+      "name": "Reisnudeln",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "position": 2,
+      "name": "Hähnchenbrust",
+      "quantity": 260.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "position": 3,
+      "name": "Eier",
+      "quantity": 2.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "position": 4,
+      "name": "Karotte",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "position": 5,
+      "name": "Sojasauce",
+      "quantity": 35.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "position": 6,
+      "name": "Erdnüsse",
+      "quantity": 35.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "position": 7,
+      "name": "Limette",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "position": 1,
+      "name": "Kichererbsen",
+      "quantity": 400.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "position": 2,
+      "name": "Gehackte Tomaten",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "position": 3,
+      "name": "Kokosmilch",
+      "quantity": 200.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "position": 4,
+      "name": "Reis",
+      "quantity": 140.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "position": 5,
+      "name": "Spinat",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "position": 6,
+      "name": "Currypaste",
+      "quantity": 30.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "position": 1,
+      "name": "Naturtofu",
+      "quantity": 350.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "position": 2,
+      "name": "Reis",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "position": 3,
+      "name": "Pak Choi",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "position": 4,
+      "name": "Teriyakisauce",
+      "quantity": 75.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "position": 5,
+      "name": "Sesam",
+      "quantity": 15.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "position": 6,
+      "name": "Sesamöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "position": 1,
+      "name": "Lachsfilet",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "position": 2,
+      "name": "Sushireis",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "position": 3,
+      "name": "Edamame",
+      "quantity": 140.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "position": 4,
+      "name": "Avocado",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "position": 5,
+      "name": "Gurke",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "position": 6,
+      "name": "Sojasauce",
+      "quantity": 30.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "position": 1,
+      "name": "Penne",
+      "quantity": 190.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "position": 2,
+      "name": "Kochschinken",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "position": 3,
+      "name": "Erbsen",
+      "quantity": 170.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "position": 4,
+      "name": "Kochsahne",
+      "quantity": 180.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "position": 5,
+      "name": "Parmesan",
+      "quantity": 35.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "position": 6,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "position": 1,
+      "name": "Lachsfilet",
+      "quantity": 320.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "position": 2,
+      "name": "Blattspinat",
+      "quantity": 350.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "position": 3,
+      "name": "Kirschtomaten",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "position": 4,
+      "name": "Frischkäse",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "position": 5,
+      "name": "Olivenöl",
+      "quantity": 15.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "position": 6,
+      "name": "Zitrone",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "position": 1,
+      "name": "Aubergine",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "position": 2,
+      "name": "Zucchini",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "position": 3,
+      "name": "Paprika",
+      "quantity": 2.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "position": 4,
+      "name": "Gehackte Tomaten",
+      "quantity": 350.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "position": 5,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 25.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "position": 1,
+      "name": "Paprika",
+      "quantity": 4.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "position": 2,
+      "name": "Rinderhackfleisch",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "position": 3,
+      "name": "Reis",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "position": 4,
+      "name": "Gehackte Tomaten",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "position": 5,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "position": 6,
+      "name": "Feta",
+      "quantity": 60.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "position": 1,
+      "name": "Hähnchenbrust",
+      "quantity": 260.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "position": 2,
+      "name": "Eier",
+      "quantity": 2.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "position": 3,
+      "name": "Salatmix",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "position": 4,
+      "name": "Tomaten",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "position": 5,
+      "name": "Avocado",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "position": 6,
+      "name": "Joghurt",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "position": 1,
+      "name": "Eier",
+      "quantity": 5.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "position": 2,
+      "name": "Gouda",
+      "quantity": 80.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "position": 3,
+      "name": "Tomaten",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "position": 4,
+      "name": "Spinat",
+      "quantity": 80.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "position": 5,
+      "name": "Butter",
+      "quantity": 12.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "position": 1,
+      "name": "Eier",
+      "quantity": 5.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "position": 2,
+      "name": "Zucchini",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "position": 3,
+      "name": "Paprika",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "position": 4,
+      "name": "Spinat",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "position": 5,
+      "name": "Feta",
+      "quantity": 90.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "position": 1,
+      "name": "Makkaroni",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "position": 2,
+      "name": "Cheddar",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "position": 3,
+      "name": "Milch",
+      "quantity": 280.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "position": 4,
+      "name": "Butter",
+      "quantity": 25.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "position": 5,
+      "name": "Mehl",
+      "quantity": 25.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "position": 6,
+      "name": "Semmelbrösel",
+      "quantity": 30.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "position": 1,
+      "name": "Tagliatelle",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "position": 2,
+      "name": "Champignons",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "position": 3,
+      "name": "Kochsahne",
+      "quantity": 220.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "position": 4,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "position": 5,
+      "name": "Parmesan",
+      "quantity": 40.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "position": 1,
+      "name": "Gekochte Rote Bete",
+      "quantity": 350.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "position": 2,
+      "name": "Feta",
+      "quantity": 130.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "position": 3,
+      "name": "Walnüsse",
+      "quantity": 45.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "position": 4,
+      "name": "Rucola",
+      "quantity": 80.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "position": 5,
+      "name": "Honig",
+      "quantity": 15.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 15.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "position": 1,
+      "name": "Couscous",
+      "quantity": 170.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "position": 2,
+      "name": "Kichererbsen",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "position": 3,
+      "name": "Gurke",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "position": 4,
+      "name": "Kirschtomaten",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "position": 5,
+      "name": "Petersilie",
+      "quantity": 15.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 20.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "position": 7,
+      "name": "Zitrone",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "position": 1,
+      "name": "Berglinsen",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "position": 2,
+      "name": "Karotten",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "position": 3,
+      "name": "Kartoffeln",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "position": 4,
+      "name": "Lauch",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "position": 5,
+      "name": "Gemüsebrühe",
+      "quantity": 800.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 15.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "position": 1,
+      "name": "Hähnchenbrust",
+      "quantity": 340.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "position": 2,
+      "name": "Basmatireis",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "position": 3,
+      "name": "Passierte Tomaten",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "position": 4,
+      "name": "Sahne",
+      "quantity": 160.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "position": 5,
+      "name": "Butter",
+      "quantity": 25.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "position": 6,
+      "name": "Garam Masala",
+      "quantity": 12.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "position": 7,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "position": 1,
+      "name": "Reis",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "position": 2,
+      "name": "Hähnchenbrust",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "position": 3,
+      "name": "Eier",
+      "quantity": 2.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "position": 4,
+      "name": "Erbsen",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "position": 5,
+      "name": "Karotten",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "position": 6,
+      "name": "Sojasauce",
+      "quantity": 35.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "position": 7,
+      "name": "Sesamöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "position": 1,
+      "name": "Udon-Nudeln",
+      "quantity": 400.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "position": 2,
+      "name": "Brokkoli",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "position": 3,
+      "name": "Champignons",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "position": 4,
+      "name": "Tofu",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "position": 5,
+      "name": "Sojasauce",
+      "quantity": 45.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "position": 6,
+      "name": "Sesamöl",
+      "quantity": 15.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "position": 1,
+      "name": "Quicheteig",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "position": 2,
+      "name": "Blattspinat",
+      "quantity": 300.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "position": 3,
+      "name": "Eier",
+      "quantity": 3.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "position": 4,
+      "name": "Sahne",
+      "quantity": 150.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "position": 5,
+      "name": "Feta",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "position": 6,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "position": 1,
+      "name": "Weizentortillas",
+      "quantity": 4.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "position": 2,
+      "name": "Cheddar",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "position": 3,
+      "name": "Paprika",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "position": 4,
+      "name": "Mais",
+      "quantity": 140.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "position": 5,
+      "name": "Kidneybohnen",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "position": 6,
+      "name": "Joghurt",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "position": 1,
+      "name": "Taco-Schalen",
+      "quantity": 6.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "position": 2,
+      "name": "Rinderhackfleisch",
+      "quantity": 280.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "position": 3,
+      "name": "Tomaten",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "position": 4,
+      "name": "Salat",
+      "quantity": 80.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "position": 5,
+      "name": "Rote Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "position": 6,
+      "name": "Joghurt",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "position": 7,
+      "name": "Cheddar",
+      "quantity": 70.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "position": 1,
+      "name": "Pizzateig",
+      "quantity": 400.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "position": 2,
+      "name": "Passierte Tomaten",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "position": 3,
+      "name": "Mozzarella",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "position": 4,
+      "name": "Rohschinken",
+      "quantity": 90.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "position": 5,
+      "name": "Rucola",
+      "quantity": 60.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "position": 1,
+      "name": "Gnocchi",
+      "quantity": 500.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "position": 2,
+      "name": "Blattspinat",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "position": 3,
+      "name": "Kochsahne",
+      "quantity": 200.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "position": 4,
+      "name": "Parmesan",
+      "quantity": 50.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "position": 5,
+      "name": "Knoblauch",
+      "quantity": 2.0,
+      "unit": "Zehen"
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "position": 6,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "position": 1,
+      "name": "Gehackte Tomaten",
+      "quantity": 700.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "position": 2,
+      "name": "Zwiebel",
+      "quantity": 1.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "position": 3,
+      "name": "Knoblauch",
+      "quantity": 2.0,
+      "unit": "Zehen"
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "position": 4,
+      "name": "Gemüsebrühe",
+      "quantity": 250.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "position": 5,
+      "name": "Sahne",
+      "quantity": 80.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "position": 6,
+      "name": "Baguette",
+      "quantity": 160.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "position": 7,
+      "name": "Olivenöl",
+      "quantity": 10.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "position": 1,
+      "name": "Mehl",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "position": 2,
+      "name": "Milch",
+      "quantity": 230.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "position": 3,
+      "name": "Eier",
+      "quantity": 2.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "position": 4,
+      "name": "Backpulver",
+      "quantity": 10.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "position": 5,
+      "name": "Beeren",
+      "quantity": 200.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "position": 6,
+      "name": "Ahornsirup",
+      "quantity": 35.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "position": 7,
+      "name": "Butter",
+      "quantity": 15.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "position": 1,
+      "name": "Zartbitterschokolade",
+      "quantity": 180.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "position": 2,
+      "name": "Butter",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "position": 3,
+      "name": "Zucker",
+      "quantity": 120.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "position": 4,
+      "name": "Eier",
+      "quantity": 3.0,
+      "unit": "Stück"
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "position": 5,
+      "name": "Mehl",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "position": 6,
+      "name": "Himbeeren",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "position": 1,
+      "name": "Mascarpone",
+      "quantity": 250.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "position": 2,
+      "name": "Joghurt",
+      "quantity": 150.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "position": 3,
+      "name": "Löffelbiskuits",
+      "quantity": 130.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "position": 4,
+      "name": "Espresso",
+      "quantity": 160.0,
+      "unit": "ml"
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "position": 5,
+      "name": "Zucker",
+      "quantity": 45.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "position": 6,
+      "name": "Kakaopulver",
+      "quantity": 15.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "position": 1,
+      "name": "Äpfel",
+      "quantity": 600.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "position": 2,
+      "name": "Mehl",
+      "quantity": 130.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "position": 3,
+      "name": "Haferflocken",
+      "quantity": 70.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "position": 4,
+      "name": "Butter",
+      "quantity": 100.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "position": 5,
+      "name": "Zucker",
+      "quantity": 75.0,
+      "unit": "g"
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "position": 6,
+      "name": "Vanilleeis",
+      "quantity": 140.0,
+      "unit": "g"
+    }
+  ],
+  "km_recipe_steps": [
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "step_number": 1,
+      "instruction": "Pasta in Salzwasser garen."
+    },
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "step_number": 2,
+      "instruction": "Hähnchen würfeln und mit Zwiebel und Pilzen anbraten."
+    },
+    {
+      "recipe_id": "5dd3d1f4-ae17-592e-af17-af06939310ba",
+      "step_number": 3,
+      "instruction": "Sahne einrühren und 5 Minuten köcheln; Pasta untermischen."
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "step_number": 1,
+      "instruction": "Spaghetti bissfest kochen."
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "step_number": 2,
+      "instruction": "Knoblauch in Öl anschwitzen und Tomaten 12 Minuten einkochen."
+    },
+    {
+      "recipe_id": "b49f4d24-9870-5875-b4f7-f67b5a1429dd",
+      "step_number": 3,
+      "instruction": "Pasta mit Sauce, Parmesan und Basilikum servieren."
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "step_number": 1,
+      "instruction": "Nudeln kochen und etwas Kochwasser aufheben."
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "step_number": 2,
+      "instruction": "Tomaten halbieren und kurz in der Pfanne erwärmen."
+    },
+    {
+      "recipe_id": "ac72ed48-05c7-5bfc-a49c-3ce7b4042fa6",
+      "step_number": 3,
+      "instruction": "Pesto mit Kochwasser cremig rühren; Nudeln und Toppings zugeben."
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "step_number": 1,
+      "instruction": "Hack mit Zwiebel anbraten und Tomaten 15 Minuten köcheln."
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "step_number": 2,
+      "instruction": "Aus Butter, Mehl und Milch eine Béchamel herstellen."
+    },
+    {
+      "recipe_id": "47126c4f-371e-5544-8c62-fd7ca7833c34",
+      "step_number": 3,
+      "instruction": "Mit Nudelplatten schichten, Käse daraufgeben und bei 190 °C 35 Minuten backen."
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "step_number": 1,
+      "instruction": "Pilze anbraten und beiseitestellen."
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "step_number": 2,
+      "instruction": "Zwiebel und Reis in etwas Butter glasig dünsten; Brühe portionsweise einrühren."
+    },
+    {
+      "recipe_id": "b323b712-8713-518c-be36-3fc6cc4a938f",
+      "step_number": 3,
+      "instruction": "Nach etwa 22 Minuten Pilze, Parmesan und restliche Butter unterziehen."
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "step_number": 1,
+      "instruction": "Backofen auf 250 °C vorheizen und Teig ausziehen."
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "step_number": 2,
+      "instruction": "Mit Tomaten und Mozzarella belegen."
+    },
+    {
+      "recipe_id": "27e63930-6c09-5724-9185-664f9fa96872",
+      "step_number": 3,
+      "instruction": "Etwa 10–13 Minuten kräftig backen und mit Basilikum vollenden."
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "step_number": 1,
+      "instruction": "Paprika und Zwiebel würfeln und in Öl anschwitzen."
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "step_number": 2,
+      "instruction": "Tomaten zugeben und würzen; 10 Minuten reduzieren."
+    },
+    {
+      "recipe_id": "88363629-bc39-5100-bf0c-ebe55298d38b",
+      "step_number": 3,
+      "instruction": "Vier Mulden formen, Eier hineingeben und zugedeckt stocken lassen; Feta darüberstreuen."
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "step_number": 1,
+      "instruction": "Toast rösten."
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "step_number": 2,
+      "instruction": "Eier mit Milch verquirlen und langsam in Butter cremig stocken lassen."
+    },
+    {
+      "recipe_id": "5dc0b633-7cbb-5383-acb4-8e6a2c006613",
+      "step_number": 3,
+      "instruction": "Mit Schnittlauch auf Toast servieren."
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "step_number": 1,
+      "instruction": "Reis garen."
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "step_number": 2,
+      "instruction": "Hähnchen und Zwiebel anbraten, Currypaste kurz mitrösten."
+    },
+    {
+      "recipe_id": "e2a09e8c-25cc-59d3-8d9b-0824b5843a78",
+      "step_number": 3,
+      "instruction": "Kokosmilch und Zucchini zugeben und 12 Minuten köcheln; mit Reis servieren."
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "step_number": 1,
+      "instruction": "Hackfleisch mit Zwiebel in Öl krümelig braten."
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "step_number": 2,
+      "instruction": "Paprika, Tomaten und Bohnen einrühren."
+    },
+    {
+      "recipe_id": "7b4f88db-e981-5e5e-8dc3-5db615f86c46",
+      "step_number": 3,
+      "instruction": "20 Minuten köcheln; Mais zuletzt zugeben und abschmecken."
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "step_number": 1,
+      "instruction": "Kartoffeln würfeln, ölen und bei 200 °C 20 Minuten vorgaren."
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "step_number": 2,
+      "instruction": "Bohnen und Lachs zugeben und weitere 15 Minuten backen."
+    },
+    {
+      "recipe_id": "6fb70c88-ef7e-5458-b438-dfaeef4b7c68",
+      "step_number": 3,
+      "instruction": "Mit Zitronensaft beträufeln und servieren."
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "step_number": 1,
+      "instruction": "Quinoa nach Packungsangabe garen."
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "step_number": 2,
+      "instruction": "Gemüse schneiden, mit Öl mischen und bei 210 °C etwa 25 Minuten backen."
+    },
+    {
+      "recipe_id": "224d8c42-9b8d-5389-a4e9-c3b6328fcd6e",
+      "step_number": 3,
+      "instruction": "Mit Quinoa, Feta und Kernen in Schalen anrichten."
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "step_number": 1,
+      "instruction": "Reis kochen und Edamame garen."
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "step_number": 2,
+      "instruction": "Avocado, Karotte und Rotkohl schneiden."
+    },
+    {
+      "recipe_id": "12862736-410c-5ce4-a921-67b8673994a7",
+      "step_number": 3,
+      "instruction": "Alles in zwei Schalen anrichten und mit Sojasauce servieren."
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "step_number": 1,
+      "instruction": "Hähnchen würzen und in der Pfanne durchgaren."
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "step_number": 2,
+      "instruction": "Joghurt mit fein gehackter Gurke verrühren."
+    },
+    {
+      "recipe_id": "40799321-e087-510f-85a2-e46b83a11090",
+      "step_number": 3,
+      "instruction": "Tortillas kurz wärmen, mit Salat, Gemüse und Hähnchen füllen und aufrollen."
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "step_number": 1,
+      "instruction": "Aus Hackfleisch zwei Patties formen und kräftig braten."
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "step_number": 2,
+      "instruction": "Cheddar zum Schluss auflegen und schmelzen lassen."
+    },
+    {
+      "recipe_id": "d926fb96-5298-5e67-afd5-b78ce988f09e",
+      "step_number": 3,
+      "instruction": "Brötchen toasten und mit Gemüse, Patty und Ketchup zusammensetzen."
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "step_number": 1,
+      "instruction": "Kartoffeln garen und mit Gurke und Joghurt zu Salat mischen."
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "step_number": 2,
+      "instruction": "Hähnchen flach klopfen, mehlieren, durch Ei ziehen und panieren."
+    },
+    {
+      "recipe_id": "1e93a151-6272-59ca-b3d2-21755caa663e",
+      "step_number": 3,
+      "instruction": "In Öl goldbraun und vollständig durchbraten; mit Salat servieren."
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "step_number": 1,
+      "instruction": "Knoblauch in Öl anschwitzen und Tomatensauce einkochen."
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "step_number": 2,
+      "instruction": "Gnocchi nach Packungsangabe garen."
+    },
+    {
+      "recipe_id": "958777ab-950d-5eb5-9c29-d85eff57daaa",
+      "step_number": 3,
+      "instruction": "Gnocchi mit Sauce mischen und mit Mozzarella und Basilikum servieren."
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "step_number": 1,
+      "instruction": "Kürbis, Kartoffel und Zwiebel würfeln."
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "step_number": 2,
+      "instruction": "Mit Brühe etwa 20 Minuten weich kochen."
+    },
+    {
+      "recipe_id": "16f5995d-a5f2-581b-baaf-ce3023a15ab3",
+      "step_number": 3,
+      "instruction": "Kokosmilch zugeben, fein pürieren und mit Kernen servieren."
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "step_number": 1,
+      "instruction": "Tomaten, Gurke und Zwiebel grob schneiden."
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "step_number": 2,
+      "instruction": "Feta würfeln und mit Oliven zugeben."
+    },
+    {
+      "recipe_id": "d2359b8a-4b42-51fc-b42b-1ede8cdc304c",
+      "step_number": 3,
+      "instruction": "Mit Olivenöl, Oregano und etwas Pfeffer anmachen."
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "step_number": 1,
+      "instruction": "Hähnchen kräftig würzen, braten und in Streifen schneiden."
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "step_number": 2,
+      "instruction": "Aus Joghurt, Mayonnaise, Zitrone und Parmesan Dressing rühren."
+    },
+    {
+      "recipe_id": "c193383c-b59d-5ab3-971d-6984c9b1093f",
+      "step_number": 3,
+      "instruction": "Salat mit Dressing, Croutons und Hähnchen mischen."
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "step_number": 1,
+      "instruction": "Reis kochen und Brokkoli bissfest vorgaren."
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "step_number": 2,
+      "instruction": "Rindfleisch scharf anbraten, dann Knoblauch hinzufügen."
+    },
+    {
+      "recipe_id": "b3f335c9-da75-55da-b581-4b785117b601",
+      "step_number": 3,
+      "instruction": "Brokkoli und Sojasauce untermischen und mit Reis servieren."
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "step_number": 1,
+      "instruction": "Reisnudeln nach Packungsangabe einweichen."
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "step_number": 2,
+      "instruction": "Hähnchen und Karotte anbraten, Eier hineingeben und verrühren."
+    },
+    {
+      "recipe_id": "a2bfb789-84bd-5307-9f89-8dcb01d2f723",
+      "step_number": 3,
+      "instruction": "Nudeln und Sojasauce zugeben; mit Erdnüssen und Limette servieren."
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "step_number": 1,
+      "instruction": "Reis garen."
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "step_number": 2,
+      "instruction": "Currypaste kurz erhitzen, Tomaten, Kokosmilch und Kichererbsen 15 Minuten köcheln."
+    },
+    {
+      "recipe_id": "1036b2cd-4649-595a-8fa8-729467cd9019",
+      "step_number": 3,
+      "instruction": "Spinat unterheben und mit Reis servieren."
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "step_number": 1,
+      "instruction": "Reis garen und Tofu gut trocken tupfen."
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "step_number": 2,
+      "instruction": "Tofuwürfel in Sesamöl knusprig braten, Pak Choi dazugeben."
+    },
+    {
+      "recipe_id": "539de4d0-925e-5e0c-a708-4634e64ebcb5",
+      "step_number": 3,
+      "instruction": "Mit Teriyakisauce glasieren und mit Reis und Sesam servieren."
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "step_number": 1,
+      "instruction": "Sushireis garen; Lachs vollständig durchbraten oder durchbacken."
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "step_number": 2,
+      "instruction": "Edamame kochen, Gurke und Avocado würfeln."
+    },
+    {
+      "recipe_id": "2bdf2655-ee91-5b5f-8654-63473da2cc41",
+      "step_number": 3,
+      "instruction": "Alles in zwei Bowls anrichten und mit Sojasauce beträufeln."
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "step_number": 1,
+      "instruction": "Pasta kochen."
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "step_number": 2,
+      "instruction": "Zwiebel und Schinken anbraten; Sahne und Erbsen zugeben."
+    },
+    {
+      "recipe_id": "a7f14c8f-3db4-5875-97ad-7d7d1a106ddf",
+      "step_number": 3,
+      "instruction": "5 Minuten köcheln und mit Pasta und Parmesan vermengen."
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "step_number": 1,
+      "instruction": "Spinat in eine Auflaufform geben und mit Frischkäse vermengen."
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "step_number": 2,
+      "instruction": "Lachs und halbierte Tomaten darauf verteilen."
+    },
+    {
+      "recipe_id": "67534c72-4a53-5ecf-8435-842ca773e433",
+      "step_number": 3,
+      "instruction": "Bei 190 °C 20–25 Minuten garen, bis der Lachs durch ist."
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "step_number": 1,
+      "instruction": "Gemüse in ähnlich große Scheiben schneiden."
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "step_number": 2,
+      "instruction": "Zwiebel anbraten; Tomaten in eine Form geben und Gemüse darauf schichten."
+    },
+    {
+      "recipe_id": "3f2e3b5c-673c-56ae-8235-1b551df7c33f",
+      "step_number": 3,
+      "instruction": "Mit Öl beträufeln und bei 190 °C 30 Minuten garen."
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "step_number": 1,
+      "instruction": "Reis knapp garen und mit angebratenem Hack sowie Zwiebel mischen."
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "step_number": 2,
+      "instruction": "Paprika entkernen und füllen."
+    },
+    {
+      "recipe_id": "a73ad291-b8fa-5b8f-bf29-eaf934c3c604",
+      "step_number": 3,
+      "instruction": "In Tomatensauce bei 190 °C 30 Minuten garen und mit Feta bestreuen."
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "step_number": 1,
+      "instruction": "Eier hart kochen und Hähnchen vollständig durchbraten."
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "step_number": 2,
+      "instruction": "Salat waschen, Gemüse und Avocado schneiden."
+    },
+    {
+      "recipe_id": "24e7f3b1-d586-5038-8f89-46b5c4147f50",
+      "step_number": 3,
+      "instruction": "Alles zusammenstellen und mit Joghurt-Dressing servieren."
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "step_number": 1,
+      "instruction": "Eier verquirlen und leicht würzen."
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "step_number": 2,
+      "instruction": "Spinat und Tomaten kurz in Butter schwenken, Eier darübergießen."
+    },
+    {
+      "recipe_id": "cc9da4f6-1088-562a-88cd-cc33a9972878",
+      "step_number": 3,
+      "instruction": "Käse darüberstreuen, bei milder Hitze stocken lassen und umklappen."
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "step_number": 1,
+      "instruction": "Backofen auf 190 °C vorheizen."
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "step_number": 2,
+      "instruction": "Gemüse in einer ofenfesten Pfanne anschwitzen; verquirlte Eier und Feta zugeben."
+    },
+    {
+      "recipe_id": "c04c8a2e-48cb-5eb5-a45c-7e4e7d2248cd",
+      "step_number": 3,
+      "instruction": "Etwa 15 Minuten im Ofen fertig stocken lassen."
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "step_number": 1,
+      "instruction": "Makkaroni bissfest kochen."
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "step_number": 2,
+      "instruction": "Butter und Mehl anschwitzen, Milch einrühren und mit Cheddar schmelzen."
+    },
+    {
+      "recipe_id": "739f8150-b6aa-52bf-a214-444714033588",
+      "step_number": 3,
+      "instruction": "Nudeln unterheben und mit Bröseln kurz überbacken."
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "step_number": 1,
+      "instruction": "Tagliatelle garen."
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "step_number": 2,
+      "instruction": "Pilze und Zwiebel kräftig braten, Sahne eingießen und reduzieren."
+    },
+    {
+      "recipe_id": "9bce7770-e456-53f4-9898-eae504a41329",
+      "step_number": 3,
+      "instruction": "Mit Nudeln und Parmesan vermengen."
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "step_number": 1,
+      "instruction": "Rote Bete schneiden und Rucola waschen."
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "step_number": 2,
+      "instruction": "Feta zerbröseln und Walnüsse grob hacken."
+    },
+    {
+      "recipe_id": "1bd52dad-f4eb-5b9f-971e-5fce1d21cef8",
+      "step_number": 3,
+      "instruction": "Alles mischen und mit Honig und Öl anrichten."
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "step_number": 1,
+      "instruction": "Couscous mit heißem Wasser quellen lassen."
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "step_number": 2,
+      "instruction": "Gemüse würfeln und Kichererbsen abspülen."
+    },
+    {
+      "recipe_id": "d45bbfed-f485-596d-b597-51e12521b04e",
+      "step_number": 3,
+      "instruction": "Alles mit Petersilie, Zitronensaft und Öl vermengen."
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "step_number": 1,
+      "instruction": "Linsen abspülen; Gemüse klein schneiden."
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "step_number": 2,
+      "instruction": "Gemüse in Öl anschwitzen und Linsen mit Brühe zugeben."
+    },
+    {
+      "recipe_id": "5ae83165-6d7a-56aa-adbb-71075b5d6ed7",
+      "step_number": 3,
+      "instruction": "Etwa 30 Minuten köcheln, bis alles gar ist; würzen."
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "step_number": 1,
+      "instruction": "Reis kochen."
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "step_number": 2,
+      "instruction": "Hähnchen und Zwiebel in Butter anbraten; Gewürze zugeben."
+    },
+    {
+      "recipe_id": "cb7dbb64-0821-538f-a64d-c33e4de3ed0f",
+      "step_number": 3,
+      "instruction": "Tomaten und Sahne einrühren und 20 Minuten sanft köcheln lassen."
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "step_number": 1,
+      "instruction": "Reis vorkochen und abkühlen lassen."
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "step_number": 2,
+      "instruction": "Hähnchen vollständig durchbraten; Karotten und Erbsen zugeben."
+    },
+    {
+      "recipe_id": "b574482b-56be-59c2-b147-e7eb38228f0b",
+      "step_number": 3,
+      "instruction": "Eier und Reis in der Pfanne braten, mit Sojasauce abschmecken."
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "step_number": 1,
+      "instruction": "Tofu würfeln und knusprig braten."
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "step_number": 2,
+      "instruction": "Brokkoli und Pilze in derselben Pfanne anbraten."
+    },
+    {
+      "recipe_id": "fa91b60e-fa3b-515a-93ac-cffb4d43a1f1",
+      "step_number": 3,
+      "instruction": "Udon und Sojasauce zugeben, alles heiß durchschwenken."
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "step_number": 1,
+      "instruction": "Teig in eine Quicheform legen und Ofen auf 190 °C vorheizen."
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "step_number": 2,
+      "instruction": "Spinat und Zwiebel anschwitzen, mit Ei, Sahne und Feta mischen."
+    },
+    {
+      "recipe_id": "842b3389-e1ff-5f57-8867-91446f62c391",
+      "step_number": 3,
+      "instruction": "Auf Teig geben und etwa 35 Minuten backen."
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "step_number": 1,
+      "instruction": "Paprika klein schneiden und mit Mais und Bohnen vermengen."
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "step_number": 2,
+      "instruction": "Zwei Tortillas belegen, mit Käse bestreuen und übrige Tortillas auflegen."
+    },
+    {
+      "recipe_id": "509ec8b6-6cf9-5250-9683-cde487b54593",
+      "step_number": 3,
+      "instruction": "In einer Pfanne von beiden Seiten goldbraun braten; Joghurt dazugeben."
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "step_number": 1,
+      "instruction": "Hackfleisch mit Kreuzkümmel und Paprika krümelig braten."
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "step_number": 2,
+      "instruction": "Tomaten, Zwiebel und Salat klein schneiden."
+    },
+    {
+      "recipe_id": "8f10c93d-8e84-5eb9-b826-1589be23513a",
+      "step_number": 3,
+      "instruction": "Taco-Schalen erwärmen und mit Hack, Gemüse, Joghurt und Käse füllen."
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "step_number": 1,
+      "instruction": "Backofen auf 250 °C vorheizen und Pizzateig ausrollen."
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "step_number": 2,
+      "instruction": "Mit Tomatensauce und Mozzarella belegen und 10–13 Minuten backen."
+    },
+    {
+      "recipe_id": "2de7eb8b-2bb7-5b2e-9a45-35228cd94a15",
+      "step_number": 3,
+      "instruction": "Schinken und Rucola auf der heißen Pizza verteilen."
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "step_number": 1,
+      "instruction": "Gnocchi nach Packungsangabe garen."
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "step_number": 2,
+      "instruction": "Knoblauch in Öl anschwitzen, Spinat zusammenfallen lassen."
+    },
+    {
+      "recipe_id": "ca943c8c-00b4-5e91-aa45-e836784a146b",
+      "step_number": 3,
+      "instruction": "Sahne und Parmesan einrühren und Gnocchi darin schwenken."
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "step_number": 1,
+      "instruction": "Zwiebel und Knoblauch in Öl glasig braten."
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "step_number": 2,
+      "instruction": "Tomaten und Brühe 20 Minuten köcheln, anschließend pürieren."
+    },
+    {
+      "recipe_id": "5bcfe35e-d1b7-58fd-b01e-f16dd1d2f7a1",
+      "step_number": 3,
+      "instruction": "Sahne einrühren und mit geröstetem Baguette servieren."
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "step_number": 1,
+      "instruction": "Mehl und Backpulver mischen, mit Milch und Eiern zu einem Teig verrühren."
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "step_number": 2,
+      "instruction": "Kleine Pancakes in wenig Butter portionsweise ausbacken."
+    },
+    {
+      "recipe_id": "6e87eb6b-2b5a-5238-abab-82108429b897",
+      "step_number": 3,
+      "instruction": "Mit Beeren und Ahornsirup servieren."
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "step_number": 1,
+      "instruction": "Ofen auf 175 °C vorheizen; Schokolade mit Butter schmelzen."
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "step_number": 2,
+      "instruction": "Eier und Zucker verrühren, Schokolade und Mehl unterheben."
+    },
+    {
+      "recipe_id": "43bb719f-53d4-581a-a61b-e97cc227b4dd",
+      "step_number": 3,
+      "instruction": "In kleiner Form 22–28 Minuten backen, abkühlen lassen und mit Himbeeren servieren."
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "step_number": 1,
+      "instruction": "Espresso kochen und abkühlen lassen."
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "step_number": 2,
+      "instruction": "Mascarpone mit Joghurt und Zucker glatt rühren."
+    },
+    {
+      "recipe_id": "b76eab6a-745f-531b-88ca-b3ce06f017c8",
+      "step_number": 3,
+      "instruction": "Biskuits kurz eintauchen und mit Creme in Gläser schichten; kalt stellen und mit Kakao bestäuben."
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "step_number": 1,
+      "instruction": "Äpfel würfeln und in eine kleine Auflaufform geben."
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "step_number": 2,
+      "instruction": "Mehl, Haferflocken, Butter und Zucker zu Streuseln verkneten."
+    },
+    {
+      "recipe_id": "4c8494ff-2bf5-5f5a-98ee-17802bb7464c",
+      "step_number": 3,
+      "instruction": "Auf Äpfel geben, bei 185 °C 30 Minuten backen und mit Eis servieren."
+    }
+  ]
+}

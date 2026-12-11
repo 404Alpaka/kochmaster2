@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'household_live_stub.dart';
+
 import 'scroll_helpers.dart';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -24,9 +26,12 @@ class AccountBackend {
   final writes = <Map<String, dynamic>>[];
   String role = 'editor';
   bool missing = false;
+  String missingCode = '42P01';
+  String missingMessage = 'table does not exist';
   bool offline = false;
   int stateRevision = 0;
   Map<String, dynamic> shared = {'pantry': <dynamic>[]};
+  final notices = <Map<String, dynamic>>[];
   Map<String, dynamic> sharedWeek = {
     'meals': <dynamic>[],
     'checked': <dynamic>[],
@@ -77,17 +82,27 @@ class AccountBackend {
       if (path == 'is_recipe_admin') return response(false);
       if (offline) throw http.ClientException('offline');
       if (missing) {
-        return response({
-          'code': '42P01',
-          'message': 'table does not exist',
-        }, 404);
+        return response({'code': missingCode, 'message': missingMessage}, 404);
+      }
+      if (path == 'household_notifications') {
+        return response(notices.where((n) => n['recipient_id'] == id).toList());
+      }
+      if (path == 'mark_household_notifications_read') {
+        final ids = body['p_ids'] as List?;
+        for (final notice in notices) {
+          if (notice['recipient_id'] == id &&
+              (ids == null || ids.contains(notice['id']))) {
+            notice['read_at'] = DateTime.now().toUtc().toIso8601String();
+          }
+        }
+        return response(null);
       }
       if (path == 'user_preferences') {
-        expect(request.url.queryParameters['user_id'], 'eq.$id');
+        expectSync(request.url.queryParameters['user_id'], 'eq.$id');
         return response(documents[id]);
       }
       if (path == 'save_user_preferences') {
-        expect(body['p_user'], id);
+        expectSync(body['p_user'], id);
         final old = documents[id];
         if (body['p_revision'] != (old?['revision'] ?? 0)) {
           return response({'code': '40001', 'message': 'conflict'}, 409);
@@ -144,6 +159,7 @@ class AccountBackend {
         return response(sharedWeek['revision']);
       }
       if (path == 'user_week_plans') return response(null);
+      if (path == 'household_menu_events') return response([]);
       throw StateError('Unexpected endpoint $path');
     });
     return SupabaseClient(
@@ -169,6 +185,7 @@ Widget planning(SupabaseClient client) => MaterialApp(
     isDemo: false,
     client: client,
     user: client.auth.currentUser,
+    liveSource: PassiveHouseholdLiveSource(),
     store: SupabaseWeeklyPlanRepository(client, client.auth.currentUser!.id),
   ),
 );
@@ -253,7 +270,7 @@ void main() {
     expect(private['pantry'], personal['pantry']);
     expect(private['household'], 'Privat');
   });
-  test('Shared week persists snapshots and checked items and rejects stale versions', () async {
+  test('Shared week preserves concurrent additions when a stale client saves unchanged data', () async {
     final backend = AccountBackend();
     final client = backend.client(accountA);
     addTearDown(client.dispose);
@@ -274,10 +291,9 @@ void main() {
     final restored = await first.load(week, []);
     expect(restored.meals[0]!.servings, 4);
     expect(restored.checked, {('pasta', 'g')});
-    await expectLater(
-      second.save(week, WeeklyPlan()),
-      throwsA(isA<PostgrestException>().having((e) => e.code, 'code', '40001')),
-    );
+    await second.save(week, WeeklyPlan());
+    expect(second.savedPlan(week)!.meals[0]!.servings, 4);
+    expect(second.savedPlan(week)!.checked, {('pasta', 'g')});
   });
   testWidgets(
     'Connected household shows real members and switching preserves private data',
@@ -388,33 +404,50 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
-  testWidgets(
-    'Missing migration gives a concrete error and does not overwrite local data',
-    (tester) async {
-      final backend = AccountBackend()..missing = true;
-      final client = (await tester.runAsync(
-        () async => backend.client(accountA),
-      ))!;
-      await tester.runAsync(() => login(client));
-      addTearDown(() async {
+  for (final failure in [
+    (
+      code: '42P01',
+      message: 'table does not exist',
+      migration: '202611170003_account_data_and_households.sql',
+    ),
+    (
+      code: '42883',
+      message:
+          'function public.validate_everyday_shopping(jsonb) does not exist',
+      migration: '202612070005_repair_shopping_validation.sql',
+    ),
+  ]) {
+    testWidgets(
+      'Missing ${failure.code} gives the correct repair and does not overwrite local data',
+      (tester) async {
+        final backend = AccountBackend()
+          ..missing = true
+          ..missingCode = failure.code
+          ..missingMessage = failure.message;
+        final client = (await tester.runAsync(
+          () async => backend.client(accountA),
+        ))!;
+        await tester.runAsync(() => login(client));
+        addTearDown(() async {
+          await tester.pumpWidget(const SizedBox());
+          await tester.runAsync(client.dispose);
+        });
+
+        await tester.pumpWidget(planning(client));
+
+        await settleAccount(tester);
+
+        expect(
+          find.textContaining(failure.migration),
+          findsOneWidget,
+          reason: tester
+              .widgetList<Text>(find.byType(Text))
+              .map((w) => w.data)
+              .join(' | '),
+        );
+        expect(backend.writes, isEmpty);
         await tester.pumpWidget(const SizedBox());
-        await tester.runAsync(client.dispose);
-      });
-
-      await tester.pumpWidget(planning(client));
-
-      await settleAccount(tester);
-
-      expect(
-        find.textContaining('202611170003_account_data_and_households.sql'),
-        findsOneWidget,
-        reason: tester
-            .widgetList<Text>(find.byType(Text))
-            .map((w) => w.data)
-            .join(' | '),
-      );
-      expect(backend.writes, isEmpty);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+      },
+    );
+  }
 }

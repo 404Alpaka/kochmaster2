@@ -81,10 +81,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Korb'));
+    await tester.tap(find.text('Einkauf'));
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('Einkaufsliste kopieren'));
-    await tester.tap(find.text('Einkaufsliste kopieren'));
+    await reveal(tester, find.byTooltip('Einkaufsliste kopieren'));
+    await tester.tap(find.byTooltip('Einkaufsliste kopieren'));
     await tester.pumpAndSettle();
     expect(copied, contains('Einkaufsliste ·'));
     expect(copied, contains('[x] ${recipe.ingredients.first.name}'));
@@ -121,7 +121,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Plan'));
       await tester.pumpAndSettle();
-      final reuse = find.text('Vorwoche als Entwurf verwenden');
+      final reuse = find.text('Vorwoche übernehmen');
       await reveal(tester, reuse);
       await tester.tap(reuse);
       await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
       await tester.tap(find.text('Entwurf erstellen'));
       await tester.pumpAndSettle();
       expect(store.saveCalls, 0);
-      await tester.tap(find.text('Wochenplan bestätigen'));
+      await tester.tap(find.text('Wochenplan übernehmen'));
       await tester.pumpAndSettle();
       expect(store.saveCalls, 1);
       final saved = WeeklyPlan.fromJson(store.rows[dateKey(week)]!, recipes);

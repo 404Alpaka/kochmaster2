@@ -1,3 +1,4 @@
+import 'scroll_helpers.dart';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -125,14 +126,14 @@ void main() {
 
         Future<void> shopping() async {
           expect(
-            find.text('Korb'),
+            find.text('Einkauf'),
             findsOneWidget,
             reason: tester
                 .widgetList<Text>(find.byType(Text))
                 .map((text) => text.data)
                 .join(' | '),
           );
-          await tester.tap(find.text('Korb'));
+          await tester.tap(find.text('Einkauf'));
           await tester.pumpAndSettle();
           if (find.text('Selbst einkaufen').evaluate().isNotEmpty) {
             await tester.tap(find.text('Selbst einkaufen').last);
@@ -160,7 +161,7 @@ void main() {
           );
           await shopping();
           final tomato = find.widgetWithText(CheckboxListTile, 'Tomaten');
-          await tester.ensureVisible(tomato);
+          await reveal(tester, tomato);
           await tester.pumpAndSettle();
           await tester.tap(tomato);
           await tester.pumpAndSettle();
@@ -174,8 +175,9 @@ void main() {
           );
           await show(second);
           await shopping();
-          await tester.ensureVisible(tomato);
+          await reveal(tester, tomato);
           await tester.pumpAndSettle();
+          await reveal(tester, tomato);
           expect(tester.widget<CheckboxListTile>(tomato).value, isTrue);
           expect((row['meals'] as List).single['servings'], 4);
           await tester.tap(tomato);
