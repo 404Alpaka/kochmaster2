@@ -220,6 +220,9 @@ void main() {
         find.widgetWithText(TextFormField, 'Lebensmittel'),
         'Erbsen',
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Erbsen, tiefgekühlt'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Menge'),
         '500 g',
@@ -230,7 +233,7 @@ void main() {
       await tester.tap(find.text('Hinzufügen'));
       await tester.pumpAndSettle();
       expect(_savedStock().single['location'], 'Gefrierfach');
-      await reveal(tester, find.text('Erbsen'));
+      await reveal(tester, find.text('Erbsen, tiefgekühlt'));
       expect(find.text('500 g'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

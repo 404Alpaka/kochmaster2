@@ -121,6 +121,12 @@ void main() {
       );
       await tester.tap(find.text('Einkauf').last);
       await tester.pumpAndSettle();
+      final marketOptions = find.byKey(
+        const PageStorageKey('shopping-market-options'),
+      );
+      await reveal(tester, marketOptions);
+      await tester.tap(marketOptions);
+      await tester.pumpAndSettle();
       await reveal(tester, find.text('Mit REWE-Katalogpreisen gerechnet'));
       expect(find.textContaining('4,98 € Warenwert'), findsOneWidget);
       expect(jsonEncode(store.rows), saved);

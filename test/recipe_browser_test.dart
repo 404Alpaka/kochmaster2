@@ -205,7 +205,7 @@ void main() {
       expect(lastRecipeCard, findsOneWidget);
 
       final selectedRecipe = find.text('Gericht 24');
-      await tester.ensureVisible(selectedRecipe);
+      await reveal(tester, selectedRecipe, delta: -350);
       await tester.pumpAndSettle();
       final list = tester.widget<ListView>(find.byType(ListView).first);
       final beforeDetails = list.controller!.offset;
@@ -215,7 +215,12 @@ void main() {
       expect(find.text('Zubereitung'), findsOneWidget);
 
       final backButton = find.widgetWithText(TextButton, 'Rezepte');
-      await tester.ensureVisible(backButton);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(backButton.hitTestable(), findsOneWidget);
       await tester.tap(backButton);
       await tester.pumpAndSettle();
       final returnedList = tester.widget<ListView>(find.byType(ListView).first);

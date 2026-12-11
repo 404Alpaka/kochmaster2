@@ -51,11 +51,12 @@ class CookingAssistant {
     }
     if (RegExp(r'\bnicht (?:mehr )?(?:vegan|vegetarisch)\b').hasMatch(text)) {
       request.diet = null;
-    } else if (RegExp(r'\bvegan\b').hasMatch(text))
+    } else if (RegExp(r'\bvegan\b').hasMatch(text)) {
       request.diet = 'Vegan';
-    else if (RegExp(r'\bvegetarisch\b|\bvegetarische[nrs]?\b|\bveggie\b')
-        .hasMatch(text))
+    } else if (RegExp(r'\bvegetarisch\b|\bvegetarische[nrs]?\b|\bveggie\b')
+        .hasMatch(text)) {
       request.diet = 'Vegetarisch';
+    }
     if (text.contains('ernaehrung egal') ||
         text.contains('alle ernaehrungsweisen')) {
       request.diet = null;
@@ -150,8 +151,9 @@ class CookingAssistant {
         negative = true;
       } else if (RegExp(
         r'\bmit\b|\bhabe\b|\bhab\b|\bvorhanden\b|\bwieder\b|\bdoch\b|\blieber\b|stattdessen',
-      ).hasMatch(clause))
+      ).hasMatch(clause)) {
         negative = false;
+      }
       for (final key in found) {
         if (negative) {
           request.wanted.remove(key);

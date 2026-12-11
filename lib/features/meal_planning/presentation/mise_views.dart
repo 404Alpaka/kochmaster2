@@ -349,17 +349,6 @@ extension _MiseViews on _PlanningPageState {
 
   List<Widget> recipeView() => recipeDiscoveryView();
 
-  void toggleRecipePreference(Set<String> values, Recipe recipe) {
-    if (cloudOffline) {
-      offlineEditMessage();
-      return;
-    }
-    update(() {
-      if (!values.add(recipe.id)) values.remove(recipe.id);
-    });
-    savePreferences();
-  }
-
   void showRecipeCollection() => update(() {
     collectionPage = 1;
     openRecipeFolder = null;

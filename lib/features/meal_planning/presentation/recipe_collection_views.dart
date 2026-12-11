@@ -34,14 +34,6 @@ extension _RecipeCollectionViews on _PlanningPageState {
         .toList();
   }
 
-  bool collectionMatches(Recipe r, String filter) => switch (filter) {
-    'Gemerkt' => rememberedRecipes.contains(r.id),
-    'Favoriten' => favoriteRecipes.contains(r.id),
-    'Gekocht' => recipeWasCooked(r.id),
-    'Eigene' => personalRecipeRecord(r.id)?['kind'] == 'own',
-    'Importiert' => personalRecipeRecord(r.id)?['kind'] == 'imported',
-    _ => true,
-  };
   /// Alle Rezepte, die in Ordnern liegen können (Katalog und Plan).
   Map<String, Recipe> get collectionPool => {
     for (final m in plan.values)
