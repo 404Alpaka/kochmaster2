@@ -1,28 +1,28 @@
 part of 'planning_page.dart';
 
 extension _MiseViews on _PlanningPageState {
-  String euro(double value) =>
-      '${value.toStringAsFixed(2).replaceAll('.', ',')} €';
+  String euro(double value) => formatEuro(value);
   TextStyle get muted => TextStyle(
     color: Theme.of(context).colorScheme.onSurfaceVariant,
     fontSize: 13,
     height: 1.5,
   );
   Widget gap([double size = 20]) => SizedBox(height: size);
+
   /// Seitentitel: groß in Serif, überall gleich.
   Widget title(String text) => Text(
     text,
-    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-      fontSize: 32,
-      height: 1.15,
-      letterSpacing: -0.7,
-    ),
+    style: Theme.of(context).textTheme.headlineMedium
+        ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
   );
   Widget section(String text, {Widget? action}) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: LayoutBuilder(
       builder: (context, constraints) {
-        final heading = Text(text, style: Theme.of(context).textTheme.titleLarge);
+        final heading = Text(
+          text,
+          style: Theme.of(context).textTheme.titleLarge,
+        );
         if (action != null &&
             constraints.maxWidth < 360 &&
             MediaQuery.textScalerOf(context).scale(1) > 1.2) {
@@ -35,7 +35,12 @@ extension _MiseViews on _PlanningPageState {
             ],
           );
         }
-        return Row(children: [Expanded(child: heading), ?action]);
+        return Row(
+          children: [
+            Expanded(child: heading),
+            ?action,
+          ],
+        );
       },
     ),
   );
@@ -86,12 +91,12 @@ extension _MiseViews on _PlanningPageState {
       label: Text(text),
     ),
   );
-  void selectTab(int value) {
+  void selectTab(AppSection value) {
     final leavingCooking = cookingSession.page > 0;
-    update(() {
-      if (value == 3 && tab != 3) {
+    updateUi(() {
+      if (value == AppSection.shopping && tab != AppSection.shopping) {
         shoppingExample = false;
-        shoppingPage = 0;
+        shoppingPage = ShoppingScreen.basket;
       }
       tab = value;
       cookingSession.page = 0;
@@ -114,17 +119,18 @@ extension _MiseViews on _PlanningPageState {
           cookingSession.page == 0 &&
           (showPlanningAction ||
               showProposalAction ||
-              (tab == 3 && showShoppingAction) ||
-              (tab == 2 && pantryPage != 0))) ||
+              (tab == AppSection.shopping && showShoppingAction) ||
+              (tab == AppSection.pantry &&
+                  pantryPage != PantryScreen.overview))) ||
       (cookingSession.page == 0 &&
-          tab == 0 &&
-          collectionPage > 0 &&
+          tab == AppSection.recipes &&
+          collectionPage != CollectionScreen.discovery &&
           openedRecipe == null) ||
       (cookingSession.page == 0 &&
-          tab == 4 &&
-          householdPage > 0 &&
-          householdPage < 14 &&
-          (householdDemoJoined || householdPage >= 5));
+          tab == AppSection.profile &&
+          householdPage != HouseholdScreen.profile &&
+          !householdPage.isConnected &&
+          (householdDemoJoined || householdPage.availableWithoutDemo));
 
   Widget miseScaffold() => Scaffold(
     floatingActionButton: recipeDiscoveryActive
@@ -142,25 +148,29 @@ extension _MiseViews on _PlanningPageState {
           child: Column(
             children: [
               if (recipeDiscoveryActive) recipePinnedHeader(),
-              if (tab == 4 && householdPage >= 7 && householdPage < 14)
+              if (tab == AppSection.profile &&
+                  householdPage.isSettings &&
+                  !householdPage.isConnected)
                 AppBar(
                   title: Text(switch (householdPage) {
-                    7 => 'Ausschlüsse & Abneigungen',
-                    8 => 'Fester Ausschluss',
-                    9 => 'Ausgeblendete Rezepte',
-                    10 => 'Abneigung',
-                    11 => 'Wochenrückblick',
-                    12 => 'Woche vervollständigen',
-                    13 => 'Nächste Woche',
+                    HouseholdScreen.rules => 'Ausschlüsse & Abneigungen',
+                    HouseholdScreen.ruleEditor => 'Fester Ausschluss',
+                    HouseholdScreen.hiddenRecipes => 'Ausgeblendete Rezepte',
+                    HouseholdScreen.dislikeEditor => 'Abneigung',
+                    HouseholdScreen.review => 'Wochenrückblick',
+                    HouseholdScreen.reviewEditor => 'Woche vervollständigen',
+                    HouseholdScreen.nextWeek => 'Nächste Woche',
                     _ => 'Einstellungen',
                   }),
                   leading: BackButton(
                     onPressed: () => householdGo(
-                      householdPage == 7 || householdPage == 11
-                          ? 0
-                          : householdPage == 12 || householdPage == 13
-                          ? 11
-                          : 7,
+                      householdPage == HouseholdScreen.rules ||
+                              householdPage == HouseholdScreen.review
+                          ? HouseholdScreen.profile
+                          : householdPage == HouseholdScreen.reviewEditor ||
+                                householdPage == HouseholdScreen.nextWeek
+                          ? HouseholdScreen.review
+                          : HouseholdScreen.rules,
                     ),
                   ),
                 ),
@@ -196,32 +206,32 @@ extension _MiseViews on _PlanningPageState {
                     child: ListView(
                       controller: weekOverviewActive
                           ? weekOverviewScrollController
-                          : tab == 0
+                          : tab == AppSection.recipes
                           ? recipeDiscoveryScrollController
                           : null,
                       key: ValueKey(
-                        'mise-page-$tab-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-$shoppingPage-$shoppingExample-$shoppingOffersVisible-$pantryPage-$householdPage-${cookingSession.page}-${cookingSession.step}-$collectionPage-$openRecipeFolder',
+                        'mise-page-${tab.index}-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-${shoppingPage.index}-$shoppingExample-$shoppingOffersVisible-${pantryPage.index}-${householdPage.index}-${cookingSession.page}-${cookingSession.step}-${collectionPage.index}-$openRecipeFolder',
                       ),
                       padding: EdgeInsets.fromLTRB(
                         weekOverviewActive ||
                                 realShoppingActive ||
                                 pantryOverviewActive ||
-                                tab == 5
+                                tab == AppSection.home
                             ? 16
                             : 22,
                         recipeDiscoveryActive ? 10 : 18,
                         weekOverviewActive ||
                                 realShoppingActive ||
                                 pantryOverviewActive ||
-                                tab == 5
+                                tab == AppSection.home
                             ? 16
                             : 22,
                         28 + MediaQuery.paddingOf(contentContext).bottom,
                       ),
                       children: [
                         if (accountConnected &&
-                            tab != 5 &&
-                            tab != 0 &&
+                            tab != AppSection.home &&
+                            tab != AppSection.recipes &&
                             !weekOverviewActive &&
                             !pantryOverviewActive &&
                             !realShoppingActive)
@@ -229,47 +239,59 @@ extension _MiseViews on _PlanningPageState {
                             alignment: Alignment.centerRight,
                             child: householdNoticesButton(),
                           ),
-                        if (cookingSession.page > 0) ...cookingFlow(),
+                        if (cookingSession.page > 0)
+                          AnimatedBuilder(
+                            animation: cookingSession,
+                            builder: (context, _) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: cookingFlow(),
+                            ),
+                          ),
                         if (cookingSession.page == 0) ...[
-                          if (tab == 5) ...homeView(),
-                          if (tab == 0)
+                          if (tab == AppSection.home) ...homeView(),
+                          if (tab == AppSection.recipes)
                             ...openedRecipe == null
-                                ? collectionPage == 0
+                                ? collectionPage == CollectionScreen.discovery
                                       ? recipeView()
                                       : recipeCollectionFlow()
                                 : recipeDetail(openedRecipe!),
-                          if (readOnlyShared && tab >= 1 && tab <= 3)
+                          if (readOnlyShared && tab.isSharedArea)
                             ...sharedReadOnlyFlow(),
                           if (!readOnlyShared &&
                               cloudOffline &&
                               !offlineEditsAvailable &&
-                              tab >= 1 &&
-                              tab <= 2)
+                              tab.isPlanningOrPantry)
                             ...offlinePlanningFlow(),
-                          if (!readOnlyPlanEdits && tab == 1) ...[
+                          if (!readOnlyPlanEdits && tab == AppSection.plan) ...[
                             if (!weekOverviewActive) ...[weekPicker(), gap(16)],
                             ...planningFlow(),
                           ],
-                          if (tab == 2 &&
+                          if (tab == AppSection.pantry &&
                               (!readOnlyPlanning ||
                                   (offlineEditsAvailable &&
-                                      (pantryPage == 0 || pantryPage == 6))))
+                                      (pantryPage == PantryScreen.overview ||
+                                          pantryPage ==
+                                              PantryScreen.suggestions))))
                             ...pantryFlow(),
-                          if (!readOnlyShared && tab == 3) ...shoppingFlow(),
-                          if (tab == 4) ...householdFlow(),
+                          if (!readOnlyShared && tab == AppSection.shopping)
+                            ...shoppingFlow(),
+                          if (tab == AppSection.profile) ...householdFlow(),
                         ],
                         gap(24),
-                        if (tab != 0 &&
-                            tab != 5 &&
+                        if (tab != AppSection.recipes &&
+                            tab != AppSection.home &&
                             !weekOverviewActive &&
-                            !(tab == 1 &&
+                            !(tab == AppSection.plan &&
                                 plan.isNotEmpty &&
                                 draft == null &&
                                 surveyStep == 0) &&
-                            !(tab == 2 && pantryPage == 0) &&
-                            !(tab == 3 &&
-                                (shoppingPage == 0 || showingShoppingList)) &&
-                            !(tab == 4 && householdPage == 0))
+                            !(tab == AppSection.pantry &&
+                                pantryPage == PantryScreen.overview) &&
+                            !(tab == AppSection.shopping &&
+                                (shoppingPage == ShoppingScreen.basket ||
+                                    showingShoppingList)) &&
+                            !(tab == AppSection.profile &&
+                                householdPage == HouseholdScreen.profile))
                           storageStatus(),
                         if (saving) const LinearProgressIndicator(),
                         if (loadError != null) ...[
@@ -312,7 +334,7 @@ extension _MiseViews on _PlanningPageState {
             ),
             child: Column(
               key: ValueKey(
-                'bottom-action-$tab-$collectionPage-$surveyStep-${draft != null}-$pantryPage-$shoppingPage-$householdPage-${cookingSession.page}-${openedRecipe?.id}',
+                'bottom-action-${tab.index}-${collectionPage.index}-$surveyStep-${draft != null}-${pantryPage.index}-${shoppingPage.index}-${householdPage.index}-${cookingSession.page}-${openedRecipe?.id}',
               ),
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -322,26 +344,36 @@ extension _MiseViews on _PlanningPageState {
                   if (realShoppingActive && !readOnlyPlanning)
                     shoppingListDock(),
                   if (openedRecipe != null) recipeDetailActionBar(),
-                  if (tab == 0 && collectionPage > 0 && openedRecipe == null)
+                  if (tab == AppSection.recipes &&
+                      collectionPage != CollectionScreen.discovery &&
+                      openedRecipe == null)
                     recipeCollectionActionBar(),
                   if (!readOnlyPlanEdits && showPlanningAction)
                     planningActionBar(),
                   if (!readOnlyPlanEdits && showProposalAction)
                     proposalActionBar(),
-                  if (!readOnlyShared && tab == 3 && showShoppingAction)
+                  if (!readOnlyShared &&
+                      tab == AppSection.shopping &&
+                      showShoppingAction)
                     shoppingActionBar(),
-                  if (!readOnlyPlanning && tab == 2 && pantryPage != 0)
+                  if (!readOnlyPlanning &&
+                      tab == AppSection.pantry &&
+                      pantryPage != PantryScreen.overview)
                     pantryActionBar(),
-                  if (tab == 4 &&
-                      householdPage > 0 &&
-                      householdPage < 14 &&
-                      (householdDemoJoined || householdPage >= 5))
+                  if (tab == AppSection.profile &&
+                      householdPage != HouseholdScreen.profile &&
+                      !householdPage.isConnected &&
+                      (householdDemoJoined ||
+                          householdPage.availableWithoutDemo))
                     householdActionBar(),
                 ],
               ],
             ),
           ),
-          AppBottomNavigation(selectedTab: tab, onSelect: selectTab),
+          AppBottomNavigation(
+            selectedTab: tab.index,
+            onSelect: (index) => selectTab(AppSection.values[index]),
+          ),
         ],
       ),
     ),
@@ -349,8 +381,8 @@ extension _MiseViews on _PlanningPageState {
 
   List<Widget> recipeView() => recipeDiscoveryView();
 
-  void showRecipeCollection() => update(() {
-    collectionPage = 1;
+  void showRecipeCollection() => updatePlanning(() {
+    collectionPage = CollectionScreen.folders;
     openRecipeFolder = null;
     openedRecipe = null;
   });
@@ -360,7 +392,7 @@ extension _MiseViews on _PlanningPageState {
       offlineEditMessage();
       return;
     }
-    update(() {
+    updatePlanning(() {
       hiddenRecipes.add(recipe.id);
       if (openedRecipe?.id == recipe.id) openedRecipe = null;
     });
@@ -371,7 +403,7 @@ extension _MiseViews on _PlanningPageState {
         action: SnackBarAction(
           label: 'Rückgängig',
           onPressed: () {
-            update(() => hiddenRecipes.remove(recipe.id));
+            updatePlanning(() => hiddenRecipes.remove(recipe.id));
             savePreferences();
           },
         ),
@@ -463,7 +495,7 @@ extension _MiseViews on _PlanningPageState {
       chooseRecipeFolders(recipe);
       return;
     }
-    update(() => rememberedRecipes.add(recipe.id));
+    updatePlanning(() => rememberedRecipes.add(recipe.id));
     savePreferences();
     // Fällt oben aus der Notch herunter und verschwindet von selbst.
     showTopToast(
@@ -481,9 +513,7 @@ extension _MiseViews on _PlanningPageState {
     final saved = recipeIsSaved(recipe.id);
     return IconButton(
       key: ValueKey('recipe-save-${recipe.id}'),
-      tooltip: saved
-          ? 'Gemerkt: ${recipe.name}'
-          : 'Merken: ${recipe.name}',
+      tooltip: saved ? 'Gemerkt: ${recipe.name}' : 'Merken: ${recipe.name}',
       style: IconButton.styleFrom(
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.primary,
@@ -512,7 +542,6 @@ extension _MiseViews on _PlanningPageState {
   );
 
   Widget recipeCard(Recipe recipe, {bool featured = false}) {
-    final scaler = MediaQuery.textScalerOf(context);
     final titleStyle = featured
         ? TextStyle(
             fontFamily: AppTheme.displayFont,
@@ -522,7 +551,11 @@ extension _MiseViews on _PlanningPageState {
             letterSpacing: -0.3,
             color: Theme.of(context).colorScheme.onSurface,
           )
-        : const TextStyle(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600);
+        : const TextStyle(
+            fontSize: 14,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+          );
     final metadataStyle = muted.copyWith(fontSize: 12, height: 1.4);
     return Card(
       key: ValueKey(
@@ -530,7 +563,9 @@ extension _MiseViews on _PlanningPageState {
       ),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(featured ? AppTheme.cardRadius : 20),
+        borderRadius: BorderRadius.circular(
+          featured ? AppTheme.cardRadius : 20,
+        ),
         side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Column(
@@ -577,56 +612,36 @@ extension _MiseViews on _PlanningPageState {
           recipeLongPressTarget(
             recipe,
             InkWell(
-            onTap: () => details(recipe),
-            onLongPress: () => recipeMenu(recipe),
-            child: Padding(
-              padding: featured
-                  ? const EdgeInsets.fromLTRB(18, 16, 18, 18)
-                  : const EdgeInsets.fromLTRB(12, 12, 12, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (featured)
-                    Text(
-                      recipe.name,
+              onTap: () => details(recipe),
+              onLongPress: () => recipeMenu(recipe),
+              child: Padding(
+                padding: featured
+                    ? const EdgeInsets.fromLTRB(18, 16, 18, 18)
+                    : const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RecipeSummary(
+                      recipe: recipe,
+                      titleStyle: titleStyle,
+                      metadataStyle: metadataStyle,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: titleStyle,
-                    )
-                  else
-                    SizedBox(
-                      height: scaler.scale(14) * 1.3 * 2,
-                      child: Text(
-                        recipe.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: titleStyle,
+                      reserveTwoLines: !featured,
+                    ),
+                    if (featured) ...[
+                      gap(14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: () => details(recipe),
+                          child: const Text('Rezept ansehen'),
+                        ),
                       ),
-                    ),
-                  gap(5),
-                  SizedBox(
-                    height: featured ? null : scaler.scale(12) * 1.4 * 2,
-                    child: Text(
-                      '${recipe.minutes} Min. · ${recipe.servings} ${recipe.servings == 1 ? 'Portion' : 'Portionen'}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: metadataStyle,
-                    ),
-                  ),
-                  if (featured) ...[
-                    gap(14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => details(recipe),
-                        child: const Text('Rezept ansehen'),
-                      ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
           ),
         ],
       ),
@@ -724,19 +739,19 @@ extension _MiseViews on _PlanningPageState {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
-                    onPressed: closeRecipeDetails,
-                    style: TextButton.styleFrom(
-                      backgroundColor: colors.surface.withValues(alpha: .92),
-                      foregroundColor: colors.onSurface,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      onPressed: closeRecipeDetails,
+                      style: TextButton.styleFrom(
+                        backgroundColor: colors.surface.withValues(alpha: .92),
+                        foregroundColor: colors.onSurface,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      icon: const Icon(Icons.arrow_back, size: 18),
+                      label: Text(
+                        recipeReturnLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    icon: const Icon(Icons.arrow_back, size: 18),
-                    label: Text(
-                      recipeReturnLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -763,11 +778,8 @@ extension _MiseViews on _PlanningPageState {
       ],
       Text(
         recipe.name,
-        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-          fontSize: 30,
-          height: 1.15,
-          letterSpacing: -0.6,
-        ),
+        style: Theme.of(context).textTheme.headlineMedium
+            ?.copyWith(fontSize: 30, height: 1.15, letterSpacing: -0.6),
       ),
       if (recipe.mealTypes?.isNotEmpty == true) ...[
         gap(6),
@@ -829,7 +841,7 @@ extension _MiseViews on _PlanningPageState {
             IconButton.outlined(
               tooltip: 'Weniger Portionen',
               onPressed: detailServings > 1
-                  ? () => update(() => detailServings--)
+                  ? () => updatePlanning(() => detailServings--)
                   : null,
               style: IconButton.styleFrom(
                 side: BorderSide(color: colors.outlineVariant),
@@ -853,7 +865,7 @@ extension _MiseViews on _PlanningPageState {
             IconButton.outlined(
               tooltip: 'Mehr Portionen',
               onPressed: detailServings < 30
-                  ? () => update(() => detailServings++)
+                  ? () => updatePlanning(() => detailServings++)
                   : null,
               style: IconButton.styleFrom(
                 side: BorderSide(color: colors.outlineVariant),
@@ -872,7 +884,7 @@ extension _MiseViews on _PlanningPageState {
         ],
         selected: {recipeShowPreparation},
         onSelectionChanged: (value) =>
-            update(() => recipeShowPreparation = value.single),
+            updatePlanning(() => recipeShowPreparation = value.single),
       ),
       gap(14),
       if (!recipeShowPreparation) RecipeNutritionFacts(recipe: recipe),
@@ -896,8 +908,7 @@ extension _MiseViews on _PlanningPageState {
                   .single;
               return Column(
                 children: [
-                  for (final (index, ingredientMatch)
-                      in match.matches.indexed)
+                  for (final (index, ingredientMatch) in match.matches.indexed)
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: 11),
                       decoration: BoxDecoration(
@@ -905,9 +916,9 @@ extension _MiseViews on _PlanningPageState {
                             ? null
                             : Border(
                                 top: BorderSide(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.outlineVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant,
                                 ),
                               ),
                       ),
@@ -1055,7 +1066,9 @@ extension _MiseViews on _PlanningPageState {
                   onPressed: cloudOffline
                       ? null
                       : () {
-                          update(() => recipeRatings[recipe.id] = stars);
+                          updatePlanning(
+                            () => recipeRatings[recipe.id] = stars,
+                          );
                           savePreferences();
                         },
                   icon: Icon(
@@ -1069,7 +1082,7 @@ extension _MiseViews on _PlanningPageState {
                   onPressed: cloudOffline
                       ? null
                       : () {
-                          update(() => recipeRatings.remove(recipe.id));
+                          updatePlanning(() => recipeRatings.remove(recipe.id));
                           savePreferences();
                         },
                   child: const Text('Zurücksetzen'),
@@ -1368,12 +1381,14 @@ extension _MiseViews on _PlanningPageState {
                 child: TextButton(
                   style: compact
                       ? TextButton.styleFrom(
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onSurface,
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onSurface,
                           shape: StadiumBorder(
                             side: BorderSide(
-                              color: Theme.of(context).colorScheme.outlineVariant,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant,
                             ),
                           ),
                           minimumSize: const Size(0, 40),
@@ -1511,21 +1526,21 @@ extension _MiseViews on _PlanningPageState {
             leading: const Icon(Icons.menu_book_outlined),
             title: const Text('Rezepte entdecken'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => selectTab(0),
+            onTap: () => selectTab(AppSection.recipes),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.calendar_month_outlined),
             title: const Text('Die Woche planen'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => selectTab(1),
+            onTap: () => selectTab(AppSection.plan),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.shopping_cart_outlined),
             title: const Text('Einkauf prüfen'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => selectTab(3),
+            onTap: () => selectTab(AppSection.shopping),
           ),
         ],
       ),
@@ -1547,13 +1562,13 @@ extension _MiseViews on _PlanningPageState {
     recipeAction(
       'Mitglieder, Rollen & Einladungen',
       false,
-      () => update(() => householdPage = 1),
+      () => updatePlanning(() => householdPage = HouseholdScreen.members),
     ),
     gap(12),
     recipeAction(
       'Gemeinsame & persönliche Vorlieben',
       false,
-      () => update(() => householdPage = 5),
+      () => updatePlanning(() => householdPage = HouseholdScreen.preferences),
     ),
     gap(12),
     recipeAction('Gerichte & Portionen pro Person', false, openHouseholdMeals),
@@ -1561,13 +1576,13 @@ extension _MiseViews on _PlanningPageState {
     recipeAction(
       'Ausschlüsse & Abneigungen',
       false,
-      () => update(() => householdPage = 7),
+      () => updatePlanning(() => householdPage = HouseholdScreen.rules),
     ),
     gap(24),
     recipeAction(
       'Wochenrückblick · Plan & Ist',
       false,
-      () => update(() => householdPage = 11),
+      () => updatePlanning(() => householdPage = HouseholdScreen.review),
     ),
     gap(24),
     section('Dein Konto'),
@@ -1598,7 +1613,7 @@ extension _MiseViews on _PlanningPageState {
   ];
 
   Widget storageStatus() {
-    if (tab == 1 && draft != null) {
+    if (tab == AppSection.plan && draft != null) {
       return Text(
         'Entwurf auf diesem Gerät gespeichert · noch nicht übernommen',
         style: muted,
@@ -1768,7 +1783,7 @@ extension _MiseViews on _PlanningPageState {
       ),
     );
     if (result == true && mounted) {
-      update(() {
+      updatePlanning(() {
         budget = number(target.text)!;
         expenses = number(spent.text);
       });
@@ -1838,7 +1853,7 @@ extension _MiseViews on _PlanningPageState {
       ),
     );
     if (result == true && mounted) {
-      update(() {
+      updatePlanning(() {
         householdName = name.text.trim();
         servings = int.parse(people.text);
         preferences = notes.text.trim();

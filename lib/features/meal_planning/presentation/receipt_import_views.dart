@@ -73,7 +73,7 @@ extension _ReceiptImportViews on _PlanningPageState {
         'Keine Artikelzeilen mit Preisen erkannt. Bitte einen lesbaren Bon wählen oder den Bontext einfügen.',
       );
     }
-    update(() {
+    updatePlanning(() {
       receiptDraft = parsed.items;
       receiptRecordExpense = true;
       receiptExpenseAmount = parsed.items
@@ -89,8 +89,8 @@ extension _ReceiptImportViews on _PlanningPageState {
       receiptFingerprint = fingerprint;
       receiptResolved = false;
       showAllReceiptItems = false;
-      pantryPage = 1;
-      tab = 2;
+      pantryPage = PantryScreen.receipt;
+      tab = AppSection.pantry;
     });
   }
 

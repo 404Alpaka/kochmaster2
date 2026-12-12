@@ -62,7 +62,7 @@ extension _AccountSync on _PlanningPageState {
         jsonEncode({...handoffToClaim, 'owner': widget.user!.id}),
       );
     }
-    update(() {
+    updatePlanning(() {
       accountLoading = true;
       accountError = null;
       offlineNotice = null;
@@ -133,17 +133,17 @@ extension _AccountSync on _PlanningPageState {
       if (guest != null) {
         pendingGuestPlan = {...guest, 'owner': widget.user!.id};
         writeSession(guestPlanHandoffKey, jsonEncode(pendingGuestPlan));
-        update(() {});
+        updatePlanning(() {});
       }
     } catch (error) {
       if (mounted && isConnectionFailure(error) && restoreOfflineAccount()) {
         if (restoreProgress) await restoreCookingProgress();
         if (mounted) await loadWeek();
       } else if (mounted) {
-        update(() => accountError = accountFailure(error));
+        updatePlanning(() => accountError = accountFailure(error));
       }
     } finally {
-      if (mounted) update(() => accountLoading = false);
+      if (mounted) updatePlanning(() => accountLoading = false);
       if (mounted) ensureRecurringWeek();
       if (mounted) startHouseholdLive();
     }
@@ -203,7 +203,7 @@ extension _AccountSync on _PlanningPageState {
             ? pendingHouseholdWrites.stage(household, sharedBase, shared)
             : null);
     writeSession(preferencesKey, jsonEncode(personal));
-    update(() => accountPending++);
+    updatePlanning(() => accountPending++);
     accountSaveTail = accountSaveTail
         .then((_) async {
           if (!mounted || accountError != null) return;
@@ -249,11 +249,13 @@ extension _AccountSync on _PlanningPageState {
                 sharedPhase &&
                 isConnectionFailure(error) &&
                 error is! TimeoutException;
-            if (mounted) update(() => accountError = accountFailure(error));
+            if (mounted) {
+              updatePlanning(() => accountError = accountFailure(error));
+            }
           }
         })
         .whenComplete(() {
-          if (mounted) update(() => accountPending--);
+          if (mounted) updatePlanning(() => accountPending--);
           if (mounted && accountPending == 0 && liveRefreshPending) {
             scheduleHouseholdRefresh();
           }
@@ -281,12 +283,12 @@ extension _AccountSync on _PlanningPageState {
         shoppingTransferBusy) {
       return;
     }
-    update(() {
+    updatePlanning(() {
       accountLoading = true;
       householdError = null;
     });
     if (!await flushAccountData()) {
-      if (mounted) update(() => accountLoading = false);
+      if (mounted) updatePlanning(() => accountLoading = false);
       return;
     }
     if (!mounted) return;
@@ -327,7 +329,7 @@ extension _AccountSync on _PlanningPageState {
       unawaited(CookingRuntime.disableKeepScreenOn());
       draft = null;
       surveyStep = 0;
-      householdPage = 0;
+      householdPage = HouseholdScreen.profile;
       localWeekCache.clear();
       plan.clear();
       checked.clear();
@@ -342,9 +344,9 @@ extension _AccountSync on _PlanningPageState {
       if (!mounted) return;
       if (weekRepository != null) await loadWeek();
     } catch (error) {
-      if (mounted) update(() => accountError = accountFailure(error));
+      if (mounted) updatePlanning(() => accountError = accountFailure(error));
     } finally {
-      if (mounted) update(() => accountLoading = false);
+      if (mounted) updatePlanning(() => accountLoading = false);
       if (mounted) ensureRecurringWeek();
     }
   }
@@ -439,7 +441,7 @@ extension _AccountSync on _PlanningPageState {
               ),
               if (!cloudOffline)
                 TextButton(
-                  onPressed: () => update(() => offlineNotice = null),
+                  onPressed: () => updatePlanning(() => offlineNotice = null),
                   child: const Text('Schließen'),
                 ),
             ],
@@ -454,7 +456,7 @@ extension _AccountSync on _PlanningPageState {
                 onPressed: () async {
                   await accountSaveTail;
                   if (!mounted) return;
-                  update(() => accountError = null);
+                  updatePlanning(() => accountError = null);
                   queueAccountSave(preferencesData());
                 },
                 child: const Text('Erneut speichern'),
@@ -483,7 +485,7 @@ extension _AccountSync on _PlanningPageState {
       'Du kannst den gemeinsamen Plan, Einkauf und Vorrat lesen. Zum Bearbeiten ist die Rolle Mitglied oder Verwaltung nötig.',
     ),
     gap(16),
-    if (tab == 1) ...[
+    if (tab == AppSection.plan) ...[
       guestMenusEntry(),
       ...guestMenuWeekCards(),
       weekPicker(),
@@ -495,7 +497,7 @@ extension _AccountSync on _PlanningPageState {
         ),
       if (plan.isEmpty) const Text('Diese Woche ist noch frei.'),
     ],
-    if (tab == 2) ...[
+    if (tab == AppSection.pantry) ...[
       for (final item in pantry)
         ListTile(
           title: Text(item['name'] as String? ?? 'Vorrat'),
@@ -503,12 +505,12 @@ extension _AccountSync on _PlanningPageState {
         ),
       for (final item in preparedMeals)
         ListTile(
-          title: Text(item['name'] as String? ?? 'Vorbereitete Mahlzeit'),
+          title: Text(item.name),
         ),
       if (pantry.isEmpty && preparedMeals.isEmpty)
         const Text('Noch kein Vorrat erfasst.'),
     ],
-    if (tab == 3) ...[
+    if (tab == AppSection.shopping) ...[
       for (final item in buildShoppingList(
         plan.values,
         additionalItems: shoppingAdditionalItems,

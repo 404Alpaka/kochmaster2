@@ -1,5 +1,9 @@
 # Zutio.
 
+Flutter-Befehle werden im Repository-Hauptverzeichnis mit pubspec.yaml ausgeführt.
+Ein zusätzlicher Checkout im Unterordner kochmaster ist nicht erforderlich.
+
+
 Der [REWE-Produktkatalog](docs/rewe-catalog.md) ergänzt eine freie Filialauswahl,
 begrenzte Hintergrundimporte, getrennte Normal- und Angebotspreise mit Verlauf,
 bestätigte Zutatenzuordnungen und eine Planung anhand gemeinsamer Packungskosten.
@@ -16,8 +20,15 @@ Server-Aktivierung und ausstehende Geräteprüfungen sind dort beschrieben.
 
 Flutter-Web-App mit Rezepten aus dem Supabase-Katalog.
 
-Die App öffnet mit einer Startseite und einem direkten Einstieg in den ersten
-Wochenplan. Neue Nutzer wählen Personen und einzelne Abendessen ab heute;
+Die Startseite zeigt vorbereitete Portionen, offene Einkaufsartikel und Vorräte
+mit nahem Datum. Eine passende Kochidee berücksichtigt vorhandene Mengen,
+Haltbarkeit und Essenspräferenzen; ein laufender Kochvorgang oder das heutige
+geplante Gericht hat Vorrang. Die Startseite verwendet dieselben Theme-Farben wie
+die übrigen Seiten, auch im Dunkelmodus. Ohne passenden Vorrat zeigt sie eine
+Kochinspiration mit größerem Rezeptbild, „Andere Idee“ und einer Merken-Funktion.
+Beim Ideenwechsel gelten weiterhin die eingestellten Essenspräferenzen.
+Plan und Rezepte bleiben über die untere Navigation erreichbar.
+Neue Nutzer wählen beim Erstellen eines Plans Personen und einzelne Abendessen ab heute;
 Kochzeit und Budget sind optional. Gastpläne, Entwürfe und Einkaufsstatus bleiben
 auf dem Gerät gespeichert. Nach der Anmeldung kann ein lokaler Plan zuerst als
 Entwurf geprüft werden, bevor er einen gespeicherten Kontoplan ersetzt.

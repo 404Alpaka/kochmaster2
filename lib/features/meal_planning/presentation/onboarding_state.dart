@@ -6,50 +6,30 @@ extension _OnboardingState on _PlanningPageState {
   String get planningDraftKey =>
       'mise-draft:${Uri.encodeComponent(widget.client?.rest.url ?? (widget.isDemo ? 'demo' : 'local'))}:${widget.user?.id ?? 'guest'}:$offlineScope:${dateKey(week)}';
 
-  void savePlanningDraft() {
-    if (loadedDraftKey != planningDraftKey) return;
-    final value = draft == null
+  void savePlanningDraft() => planningDraftStore.save(
+    planningDraftKey,
+    draft == null
         ? null
-        : jsonEncode({
-            'version': 1,
-            'plan': WeeklyPlan(meals: draft!).toJson(),
-            'accepted': acceptedDays.toList()..sort(),
-            'editing': editingPlan,
-            'allowRepeats': allowPlanRepeats,
-          });
-    if (lastDraftJson == value) return;
-    lastDraftJson = value;
-    LocalStore.instance.writeLater(planningDraftKey, value);
-  }
+        : PlanningDraft(
+            meals: draft!,
+            acceptedDays: acceptedDays,
+            editing: editingPlan,
+            allowRepeats: allowPlanRepeats,
+          ),
+  );
 
   void restorePlanningDraft() {
-    loadedDraftKey = planningDraftKey;
-    lastDraftJson = LocalStore.instance.read(planningDraftKey);
-    try {
-      if (lastDraftJson != null) {
-        final value = jsonDecode(lastDraftJson!) as Map<String, dynamic>;
-        if (value['version'] == 1) {
-          final restored = WeeklyPlan.fromJson(
-            Map<String, dynamic>.from(value['plan'] as Map),
-            recipes,
-          );
-          draftStorageReady = false;
-          update(() {
-            draft = restored.meals;
-            acceptedDays
-              ..clear()
-              ..addAll((value['accepted'] as List).cast<int>());
-            editingPlan = value['editing'] == true;
-            allowPlanRepeats = value['allowRepeats'] == true;
-            plannerResult = null;
-          });
-        }
-      }
-    } catch (_) {
-      // An unreadable draft must never prevent access to the saved week.
-      lastDraftJson = null;
-    }
-    draftStorageReady = true;
+    final restored = planningDraftStore.restore(planningDraftKey, recipes);
+    if (restored == null) return;
+    updateUi(() {
+      draft = restored.meals;
+      acceptedDays
+        ..clear()
+        ..addAll(restored.acceptedDays);
+      editingPlan = restored.editing;
+      allowPlanRepeats = restored.allowRepeats;
+      plannerResult = null;
+    });
   }
 
   void prepareGuestPlanHandoff() {
@@ -132,7 +112,7 @@ extension _OnboardingState on _PlanningPageState {
       Map<String, dynamic>.from(value['plan'] as Map),
       recipes,
     );
-    update(() {
+    updatePlanning(() {
       draft = Map<int, PlannedMeal>.from(restored.meals);
       editingPlan = true;
       changedProposalDays
@@ -142,7 +122,7 @@ extension _OnboardingState on _PlanningPageState {
       plannerResult = null;
       proposalConfirmed = false;
       proposalExpandedDays.clear();
-      tab = 1;
+      tab = AppSection.plan;
       pendingGuestPlan = null;
     });
     writeSession(guestPlanHandoffKey, null);

@@ -69,7 +69,7 @@ extension _GuestMenuViews on _PlanningPageState {
       ...preferencesData(),
       'menuEvents': next.map((e) => e.toJson()).toList(),
     };
-    update(() => menuBusy = true);
+    updatePlanning(() => menuBusy = true);
     try {
       if (accountConnected) {
         final revision = await accountRepository!.save(
@@ -89,7 +89,7 @@ extension _GuestMenuViews on _PlanningPageState {
         return 'Das Konto wurde gewechselt.';
       }
       final changed = changedMenuIngredients(before, next, week);
-      update(() {
+      updatePlanning(() {
         menuEvents
           ..clear()
           ..addAll(next);
@@ -102,13 +102,13 @@ extension _GuestMenuViews on _PlanningPageState {
       // Keep the editor and its local draft. A timeout may already have saved;
       // use the existing account-conflict workflow before another attempt.
       if (accountConnected && mounted) {
-        update(() => accountError = accountFailure(error));
+        updatePlanning(() => accountError = accountFailure(error));
       }
       return accountConnected
           ? accountFailure(error)
           : 'Das Menü konnte nicht auf diesem Gerät gespeichert werden. Bitte prüfe den Gerätespeicher.';
     } finally {
-      if (mounted) update(() => menuBusy = false);
+      if (mounted) updatePlanning(() => menuBusy = false);
     }
   }
 
@@ -270,7 +270,7 @@ extension _GuestMenuViews on _PlanningPageState {
       await changeWeek(delta);
       if (!mounted || dateKey(week) != dateKey(target)) return;
     }
-    selectTab(3);
+    selectTab(AppSection.shopping);
   }
 
   Widget guestMenusEntry() => Card(

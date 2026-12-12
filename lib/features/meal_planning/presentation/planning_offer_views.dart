@@ -93,8 +93,8 @@ extension _PlanningOfferViews on _PlanningPageState {
                   !mounted) {
                 return;
               }
-              update(() {
-                tab = 1;
+              updatePlanning(() {
+                tab = AppSection.plan;
                 shoppingOffersVisible = false;
               });
               await createProposal();

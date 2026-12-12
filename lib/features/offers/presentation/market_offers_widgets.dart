@@ -1,3 +1,5 @@
+import '../../../core/formatters.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -8,9 +10,8 @@ import '../../recipes/domain/recipe.dart';
 import '../domain/market_offer.dart';
 import 'market_offers_controller.dart';
 
-String offerMoney(int cents) =>
-    '${(cents / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
-String offerDate(DateTime date) => '${date.day}.${date.month}.${date.year}';
+String offerMoney(int cents) => formatEuroCents(cents);
+String offerDate(DateTime date) => formatDisplayDate(date);
 
 Future<void> openOfferLink(
   BuildContext context,

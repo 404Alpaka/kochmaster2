@@ -83,7 +83,10 @@ class _RecipeSpeedDialState extends State<RecipeSpeedDial>
           offset: direction * (_distance * t),
           child: Opacity(
             opacity: t.clamp(0, 1).toDouble(),
-            child: Transform.scale(scale: .6 + .4 * t.clamp(0, 1), child: child),
+            child: Transform.scale(
+              scale: .6 + .4 * t.clamp(0, 1),
+              child: child,
+            ),
           ),
         );
       },

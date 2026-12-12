@@ -133,6 +133,10 @@ class AppBottomNavigation extends StatelessWidget {
                                           ),
                                           curve: Curves.easeOutCubic,
                                           style: TextStyle(
+                                            fontFamily: Theme.of(context)
+                                                .textTheme
+                                                .labelSmall
+                                                ?.fontFamily,
                                             fontSize: 10.5,
                                             height: 1.15,
                                             fontWeight: selectedTab == tab

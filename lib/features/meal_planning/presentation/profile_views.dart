@@ -656,7 +656,9 @@ extension _ProfileViews on _PlanningPageState {
               (
                 Icons.people_outline,
                 'Haushalt verwalten',
-                cloudOffline ? null : () => householdGo(14),
+                cloudOffline
+                    ? null
+                    : () => householdGo(HouseholdScreen.connected),
               ),
               (
                 Icons.tune,
@@ -690,10 +692,7 @@ extension _ProfileViews on _PlanningPageState {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         gap(5),
-        Text(
-          'Auf allen Geräten weiterplanen.',
-          style: muted,
-        ),
+        Text('Auf allen Geräten weiterplanen.', style: muted),
         gap(14),
         FilledButton.icon(
           key: const ValueKey('profile-sign-in'),
@@ -734,12 +733,12 @@ extension _ProfileViews on _PlanningPageState {
           (
             Icons.block_outlined,
             'Ausschlüsse & Abneigungen',
-            readOnlyPlanning ? null : () => householdGo(7),
+            readOnlyPlanning ? null : () => householdGo(HouseholdScreen.rules),
           ),
           (
             Icons.bar_chart_outlined,
             'Wochenrückblick',
-            readOnlyPlanning ? null : () => householdGo(11),
+            readOnlyPlanning ? null : () => householdGo(HouseholdScreen.review),
           ),
           (
             Icons.edit_note_outlined,
@@ -748,7 +747,7 @@ extension _ProfileViews on _PlanningPageState {
               if (admin) {
                 manageRecipes();
               } else {
-                selectTab(0);
+                selectTab(AppSection.recipes);
                 showRecipeCollection();
               }
             },
@@ -818,7 +817,7 @@ extension _ProfileViews on _PlanningPageState {
             (
               Icons.people_outline,
               'Haushalts-Demo ansehen',
-              () => householdGo(15),
+              () => householdGo(HouseholdScreen.household),
             ),
         ]),
         if (widget.user != null && widget.client != null) ...[

@@ -218,7 +218,7 @@ extension _ShoppingViews on _PlanningPageState {
         !mounted) {
       return;
     }
-    update(() {
+    updateUi(() {
       pantryShoppingItems
         ..clear()
         ..addAll(extra);
@@ -259,19 +259,22 @@ extension _ShoppingViews on _PlanningPageState {
   int get demoProductCount => includeOatDrink ? 18 : 17;
 
   bool get showingShoppingList =>
-      !shoppingExample && shoppingBasketItems.isNotEmpty && shoppingPage != 2;
+      !shoppingExample &&
+      shoppingBasketItems.isNotEmpty &&
+      shoppingPage != ShoppingScreen.delivery;
 
   bool get showShoppingAction =>
       shoppingExample &&
       !showingShoppingList &&
-      shoppingPage != 1 &&
-      (shoppingPage != 0 || cartHasItems);
+      shoppingPage != ShoppingScreen.list &&
+      (shoppingPage != ShoppingScreen.basket || cartHasItems);
 
-  List<Widget> shoppingFlow() => !shoppingExample && shoppingPage != 2
+  List<Widget> shoppingFlow() =>
+      !shoppingExample && shoppingPage != ShoppingScreen.delivery
       ? selfShoppingView()
       : switch (shoppingPage) {
-          1 => selfShoppingView(),
-          2 => deliveryView(),
+          ShoppingScreen.list => selfShoppingView(),
+          ShoppingScreen.delivery => deliveryView(),
           _ => basketView(),
         };
 
@@ -282,7 +285,7 @@ extension _ShoppingViews on _PlanningPageState {
   bool get cartIsExample => shoppingExample;
 
   Widget shoppingActionBar() {
-    if (shoppingPage == 2) {
+    if (shoppingPage == ShoppingScreen.delivery) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
         child: FilledButton(
@@ -335,8 +338,11 @@ extension _ShoppingViews on _PlanningPageState {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(176, 52),
                     ),
-                    onPressed: () =>
-                        update(() => shoppingPage = basketDelivery ? 2 : 1),
+                    onPressed: () => updateUi(
+                      () => shoppingPage = basketDelivery
+                          ? ShoppingScreen.delivery
+                          : ShoppingScreen.list,
+                    ),
                     child: Text(
                       basketDelivery ? 'Lieferung prüfen' : 'Selbst einkaufen',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -401,7 +407,7 @@ extension _ShoppingViews on _PlanningPageState {
         SizedBox(
           height: 56,
           child: FilledButton(
-            onPressed: () => selectTab(1),
+            onPressed: () => selectTab(AppSection.plan),
             child: Text(
               'Wochenplan erstellen',
               style: Theme.of(context).textTheme.labelLarge
@@ -411,7 +417,7 @@ extension _ShoppingViews on _PlanningPageState {
         ),
         gap(10),
         TextButton(
-          onPressed: () => update(() {
+          onPressed: () => updateUi(() {
             shoppingExample = true;
             selectedMarket = 0;
           }),
@@ -442,7 +448,7 @@ extension _ShoppingViews on _PlanningPageState {
                     borderRadius: BorderRadius.circular(12),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                      onTap: () => update(() => basketDelivery = delivery),
+                      onTap: () => updateUi(() => basketDelivery = delivery),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: 14,
@@ -499,7 +505,7 @@ extension _ShoppingViews on _PlanningPageState {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () => update(() => selectedMarket = index),
+                        onTap: () => updateUi(() => selectedMarket = index),
                         child: Padding(
                           padding: const EdgeInsets.all(12),
                           child: Column(
@@ -623,7 +629,7 @@ extension _ShoppingViews on _PlanningPageState {
               ),
           TextButton(
             onPressed: () =>
-                update(() => showAllDemoProducts = !showAllDemoProducts),
+                updateUi(() => showAllDemoProducts = !showAllDemoProducts),
             child: Text(
               showAllDemoProducts
                   ? 'Weniger anzeigen'
@@ -631,7 +637,7 @@ extension _ShoppingViews on _PlanningPageState {
             ),
           ),
           TextButton(
-            onPressed: () => update(() => shoppingExample = false),
+            onPressed: () => updateUi(() => shoppingExample = false),
             child: const Text('Beispiel schließen'),
           ),
         ] else ...[
@@ -689,7 +695,10 @@ extension _ShoppingViews on _PlanningPageState {
       );
 
   List<Widget> demoSelfShoppingView() => [
-    proposalBack('Zurück zum Warenkorb', () => update(() => shoppingPage = 0)),
+    proposalBack(
+      'Zurück zum Warenkorb',
+      () => updateUi(() => shoppingPage = ShoppingScreen.basket),
+    ),
     gap(14),
     title('Beispiel-Einkaufsliste'),
     gap(8),
@@ -701,7 +710,7 @@ extension _ShoppingViews on _PlanningPageState {
         title: Text(product.$1),
         subtitle: Text(product.$2),
         value: demoShoppingChecked.contains(product.$1),
-        onChanged: (value) => update(() {
+        onChanged: (value) => updateUi(() {
           if (value == true) {
             demoShoppingChecked.add(product.$1);
           } else {
@@ -735,7 +744,10 @@ extension _ShoppingViews on _PlanningPageState {
   );
 
   List<Widget> deliveryView() => [
-    proposalBack('Zurück zum Warenkorb', () => update(() => shoppingPage = 0)),
+    proposalBack(
+      'Zurück zum Warenkorb',
+      () => updateUi(() => shoppingPage = ShoppingScreen.basket),
+    ),
     gap(14),
     title('Fast am Esstisch.'),
     gap(6),
@@ -906,7 +918,7 @@ extension _ShoppingViews on _PlanningPageState {
       ),
     );
     if (save == true && mounted) {
-      update(() {
+      updateUi(() {
         deliveryAddress = address.trim();
         deliverySlot = slot.trim();
       });
@@ -952,7 +964,7 @@ extension _ShoppingViews on _PlanningPageState {
         ),
       ),
     );
-    if (choice != null && mounted) update(() => includeOatDrink = choice);
+    if (choice != null && mounted) updateUi(() => includeOatDrink = choice);
   }
 
   void demoHandoff() => showDialog<void>(
@@ -970,7 +982,7 @@ extension _ShoppingViews on _PlanningPageState {
         TextButton(
           onPressed: () {
             Navigator.pop(context);
-            update(() => shoppingPage = 1);
+            updateUi(() => shoppingPage = ShoppingScreen.list);
           },
           child: const Text('Selbst einkaufen'),
         ),

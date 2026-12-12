@@ -15,7 +15,7 @@ extension _RecipeAdminActions on _PlanningPageState {
               .toList()
         : await SupabaseRecipeRepository(widget.client!).getAll();
     if (mounted) {
-      update(() {
+      updatePlanning(() {
         refreshedCatalog = updated;
         openedRecipe = null;
       });
@@ -28,7 +28,7 @@ extension _RecipeAdminActions on _PlanningPageState {
         (recipe != null && !canManageRecipe(recipe))) {
       return;
     }
-    update(() => adminActionBusy = true);
+    updatePlanning(() => adminActionBusy = true);
     try {
       AdminRecipe? entry;
       if (recipe != null) {
@@ -109,8 +109,7 @@ extension _RecipeAdminActions on _PlanningPageState {
         );
       }
     } finally {
-      if (mounted) update(() => adminActionBusy = false);
+      if (mounted) updatePlanning(() => adminActionBusy = false);
     }
   }
 }
-

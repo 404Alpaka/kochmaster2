@@ -6,14 +6,7 @@ extension _EverydayShoppingViews on _PlanningPageState {
   List<IngredientAmount> get shoppingAdditionalItems =>
       shoppingAdditionalItemsFor(week);
   List<IngredientAmount> shoppingAdditionalItemsFor(DateTime target) =>
-      mergeIngredientAmounts([
-        ...menuShoppingItemsFor(target),
-        ...pantryShoppingItems,
-        ...recurringAmounts(
-          recurringWeekLists[dateKey(target)] ?? recurringShoppingItems,
-          dateKey(target),
-        ),
-      ]);
+      shoppingState.additionalItemsFor(target, menuShoppingItemsFor(target));
   void ensureRecurringWeek() {
     if (accountConnected && (!accountReady || accountLoading)) return;
     if (recurringShoppingItems.isEmpty ||
@@ -84,7 +77,7 @@ extension _EverydayShoppingViews on _PlanningPageState {
       return;
     }
     final before = shoppingBasketItems;
-    update(() {
+    updateUi(() {
       recurringShoppingItems
         ..clear()
         ..addAll(result);
@@ -179,7 +172,7 @@ extension _EverydayShoppingViews on _PlanningPageState {
         cloudOffline) {
       return;
     }
-    update(() {
+    updateUi(() {
       if (text.isEmpty) {
         shoppingPackageSizes.remove(key);
       } else {
@@ -232,7 +225,7 @@ extension _EverydayShoppingViews on _PlanningPageState {
         shoppingTransferBusy) {
       return;
     }
-    update(() {
+    updateUi(() {
       shoppingTransferBusy = true;
       pantry = addPurchasedShoppingAmountsToPantry(pantry, result);
       for (final purchase in result) {
@@ -251,7 +244,7 @@ extension _EverydayShoppingViews on _PlanningPageState {
     savePreferences();
     final success = await flushAccountData();
     if (!mounted) return;
-    update(() => shoppingTransferBusy = false);
+    updateUi(() => shoppingTransferBusy = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

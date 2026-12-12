@@ -6,7 +6,7 @@ extension _PlanningProposal on _PlanningPageState {
     final target = dateKey(week);
     final scope = activeHouseholdId;
     final previous = DateTime(week.year, week.month, week.day - 7);
-    update(() => loading = true);
+    updatePlanning(() => loading = true);
     WeeklyPlan? source;
     try {
       source = weekRepository != null
@@ -24,7 +24,7 @@ extension _PlanningProposal on _PlanningPageState {
       }
       return;
     } finally {
-      if (mounted) update(() => loading = false);
+      if (mounted) updatePlanning(() => loading = false);
     }
     if (!mounted || dateKey(week) != target || activeHouseholdId != scope) {
       return;
@@ -71,7 +71,7 @@ extension _PlanningProposal on _PlanningPageState {
         readOnlyPlanning) {
       return;
     }
-    update(() {
+    updatePlanning(() {
       draft = meals;
       editingPlan = true;
       proposalConfirmed = false;
@@ -149,7 +149,7 @@ extension _PlanningProposal on _PlanningPageState {
       ),
     );
     if (result != true || !mounted || readOnlyPlanning) return false;
-    update(() {
+    updatePlanning(() {
       usePlanningStock = useStock;
       budgetCostClass = costClass;
     });
@@ -213,7 +213,7 @@ extension _PlanningProposal on _PlanningPageState {
       ),
     );
     if (accepted != true || !mounted || readOnlyPlanning) return;
-    update(() {
+    updatePlanning(() {
       if (value.trim().isEmpty) {
         recipeCostEstimates.remove(recipe.id);
       } else {
@@ -225,7 +225,8 @@ extension _PlanningProposal on _PlanningPageState {
     savePreferences();
   }
 
-  bool get showProposalAction => tab == 1 && surveyStep == 0 && draft != null;
+  bool get showProposalAction =>
+      tab == AppSection.plan && surveyStep == 0 && draft != null;
   String recipeOrigin(Recipe recipe) => favoriteRecipes.contains(recipe.id)
       ? 'Favorit · magst du besonders'
       : rememberedRecipes.contains(recipe.id)
@@ -386,7 +387,7 @@ extension _PlanningProposal on _PlanningPageState {
       if (editingPlan)
         proposalBack(
           'Bearbeiten abbrechen',
-          () => update(() {
+          () => updatePlanning(() {
             draft = null;
             swappingDay = null;
           }),
@@ -499,7 +500,7 @@ extension _PlanningProposal on _PlanningPageState {
               IconButton(
                 key: ValueKey('proposal-options-$day'),
                 tooltip: 'Weitere Optionen für ${_PlanningPageState.days[day]}',
-                onPressed: () => update(() {
+                onPressed: () => updatePlanning(() {
                   if (!proposalExpandedDays.add(day)) {
                     proposalExpandedDays.remove(day);
                   }
@@ -623,7 +624,7 @@ extension _PlanningProposal on _PlanningPageState {
                   ),
               ],
               onChanged: (value) {
-                update(
+                updatePlanning(
                   () => dayTimeLimits[dateKey(week.add(Duration(days: day)))] =
                       value!,
                 );
@@ -638,7 +639,7 @@ extension _PlanningProposal on _PlanningPageState {
                     child: dayAction(
                       'Beibehalten',
                       accepted,
-                      () => update(() {
+                      () => updatePlanning(() {
                         if (!acceptedDays.add(day)) acceptedDays.remove(day);
                       }),
                     ),
@@ -650,7 +651,7 @@ extension _PlanningProposal on _PlanningPageState {
                       child: dayAction(
                         'Tag freilassen',
                         false,
-                        () => update(() {
+                        () => updatePlanning(() {
                           draft!.remove(day);
                           acceptedDays.remove(day);
                           changedProposalDays.add(day);
@@ -767,14 +768,14 @@ extension _PlanningProposal on _PlanningPageState {
 
   void swapProposal(int day) {
     if (saving || draft == null) return;
-    update(() {
+    updatePlanning(() {
       swappingDay = day;
       selectedReplacement = null;
       replacementReason = 'Diese Woche nicht';
     });
     final alternatives = replacementRecipes;
     if (alternatives.isNotEmpty) {
-      update(() => selectedReplacement = alternatives.first);
+      updatePlanning(() => selectedReplacement = alternatives.first);
     }
   }
 
@@ -788,7 +789,7 @@ extension _PlanningProposal on _PlanningPageState {
     return [
       proposalBack(
         'Zurück zum Wochenvorschlag',
-        () => update(() {
+        () => updatePlanning(() {
           swappingDay = null;
           selectedReplacement = null;
         }),
@@ -831,7 +832,7 @@ extension _PlanningProposal on _PlanningPageState {
                   ])
                     DropdownMenuItem(value: reason, child: Text(reason)),
                 ],
-                onChanged: (v) => update(() => replacementReason = v!),
+                onChanged: (v) => updatePlanning(() => replacementReason = v!),
               ),
               gap(8),
               Text(
@@ -865,7 +866,7 @@ extension _PlanningProposal on _PlanningPageState {
             key: const ValueKey('replacement-allow-repeats'),
             onPressed: saving || loading
                 ? null
-                : () => update(() {
+                : () => updatePlanning(() {
                     allowPlanRepeats = true;
                     selectedReplacement = paused.first;
                   }),
@@ -889,7 +890,7 @@ extension _PlanningProposal on _PlanningPageState {
                     return;
                   }
                   final updated = replacementRecipes;
-                  update(
+                  updatePlanning(
                     () => selectedReplacement = updated.isEmpty
                         ? null
                         : updated.first,
@@ -902,7 +903,7 @@ extension _PlanningProposal on _PlanningPageState {
         surveyChoice(
           recipe.name,
           selectedReplacement?.id == recipe.id,
-          () => update(() => selectedReplacement = recipe),
+          () => updatePlanning(() => selectedReplacement = recipe),
           subtitle:
               '${mealDescription(recipe, current?.servings ?? servings)}\n${recipeOrigin(recipe)}',
         ),
@@ -934,7 +935,7 @@ extension _PlanningProposal on _PlanningPageState {
     if (excluded != true || !mounted || swappingDay == null || draft == null) {
       return;
     }
-    update(() {
+    updatePlanning(() {
       hiddenRecipes.add(recipe.id);
       draft!.remove(swappingDay!);
       acceptedDays.remove(swappingDay!);
@@ -960,7 +961,7 @@ extension _PlanningProposal on _PlanningPageState {
       }
     }
     selfChosenRecipes.add(selectedReplacement!.id);
-    update(() {
+    updatePlanning(() {
       draft![day] = PlannedMeal(
         selectedReplacement!,
         draft![day]?.servings ?? servings,
@@ -981,7 +982,7 @@ extension _PlanningProposal on _PlanningPageState {
     final targetWeek = dateKey(week);
     if (accountConnected && !await flushAccountData()) return;
     if (!mounted) return;
-    update(() => loading = true);
+    updatePlanning(() => loading = true);
     try {
       await refreshPlanningHousehold();
     } catch (_) {
@@ -996,7 +997,7 @@ extension _PlanningProposal on _PlanningPageState {
       }
       return;
     } finally {
-      if (mounted) update(() => loading = false);
+      if (mounted) updatePlanning(() => loading = false);
     }
     if (!mounted ||
         !identical(draft, proposedDraft) ||
@@ -1050,7 +1051,7 @@ extension _PlanningProposal on _PlanningPageState {
       return;
     }
     if (!await saveMeals(next) || !mounted) return;
-    update(() {
+    updatePlanning(() {
       draft = null;
       swappingDay = null;
       selectedReplacement = null;

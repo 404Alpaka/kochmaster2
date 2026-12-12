@@ -4,7 +4,7 @@ enum _MealAdjustment { recipe, swap, ingredient, personal, remove }
 
 extension _WeekOverview on _PlanningPageState {
   bool get weekOverviewActive =>
-      tab == 1 &&
+      tab == AppSection.plan &&
       cookingSession.page == 0 &&
       surveyStep == 0 &&
       draft == null &&
@@ -19,7 +19,7 @@ extension _WeekOverview on _PlanningPageState {
 
   void selectWeekDay(int day) {
     if (saving || loading) return;
-    update(() => selectedDay = day);
+    updatePlanning(() => selectedDay = day);
     if (weekOverviewScrollController.hasClients) {
       unawaited(
         weekOverviewScrollController.animateTo(
@@ -55,18 +55,17 @@ extension _WeekOverview on _PlanningPageState {
         Expanded(
           child: Text(
             'Deine Woche',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontSize: 32,
-              height: 1.15,
-              letterSpacing: -0.7,
-            ),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
           ),
         ),
         IconButton.outlined(
           tooltip: 'Wochenplan-Vorlagen',
           onPressed: weekControlsBlocked ? null : manageWeekTemplates,
           style: IconButton.styleFrom(
-            side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
           ),
           icon: const Icon(Icons.bookmarks_outlined, size: 20),
         ),
@@ -132,11 +131,19 @@ extension _WeekOverview on _PlanningPageState {
       ),
       gap(12),
       weekActionCard(),
-      if(plan[selectedDay]!=null && !isDinnerRecipe(plan[selectedDay]!.recipe)) ...[
+      if (plan[selectedDay] != null &&
+          !isDinnerRecipe(plan[selectedDay]!.recipe)) ...[
         gap(10),
-        Text('Dieses gespeicherte Gericht ist nicht als Abendessen vorgesehen. Neue Vorschläge berücksichtigen nur Abendessen / Abendbrot.',style:muted),
-        TextButton(onPressed:weekControlsBlocked ? null : ()=>openMealAdjustments(selectedDay),
-          child:const Text('Abendessen auswählen')),
+        Text(
+          'Dieses gespeicherte Gericht ist nicht als Abendessen vorgesehen. Neue Vorschläge berücksichtigen nur Abendessen / Abendbrot.',
+          style: muted,
+        ),
+        TextButton(
+          onPressed: weekControlsBlocked
+              ? null
+              : () => openMealAdjustments(selectedDay),
+          child: const Text('Abendessen auswählen'),
+        ),
       ],
       gap(26),
       if (plan.keys.any((d) => d != selectedDay)) section('Weitere Tage'),
@@ -314,10 +321,7 @@ extension _WeekOverview on _PlanningPageState {
                 color: Theme.of(context).colorScheme.secondary,
               ),
             ),
-          Text(
-            recipe.name,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text(recipe.name, style: Theme.of(context).textTheme.titleMedium),
         ],
       ),
       subtitle: Text(caption, style: muted),

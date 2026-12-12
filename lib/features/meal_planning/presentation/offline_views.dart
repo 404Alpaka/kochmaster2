@@ -266,7 +266,7 @@ extension _OfflineViews on _PlanningPageState {
         extras: shoppingAdditionalItems,
       );
       if (!mounted) return false;
-      update(() {
+      updatePlanning(() {
         plan
           ..clear()
           ..addAll(meals);
@@ -280,7 +280,7 @@ extension _OfflineViews on _PlanningPageState {
       return true;
     } catch (_) {
       if (mounted) {
-        update(
+        updatePlanning(
           () => saveError = 'Die Einkaufshäkchen konnten nicht lokal gespeichert werden. Bitte prüfe den Gerätespeicher.',
         );
       }
@@ -291,7 +291,7 @@ extension _OfflineViews on _PlanningPageState {
   List<Widget> offlinePlanningFlow() => [
     title(activeHousehold?.name ?? 'Deine gespeicherten Daten'),
     gap(12),
-    if (tab == 1) ...[
+    if (tab == AppSection.plan) ...[
       guestMenusEntry(),
       ...guestMenuWeekCards(),
       weekPicker(),
@@ -308,7 +308,7 @@ extension _OfflineViews on _PlanningPageState {
       if (plan.isEmpty && loadError == null)
         const Text('In der gespeicherten Woche sind keine Gerichte geplant.'),
     ],
-    if (tab == 2) ...[
+    if (tab == AppSection.pantry) ...[
       for (final item in pantry)
         ListTile(
           title: Text(item['name'] as String? ?? 'Vorrat'),
@@ -316,8 +316,8 @@ extension _OfflineViews on _PlanningPageState {
         ),
       for (final item in preparedMeals)
         ListTile(
-          title: Text(item['name'] as String? ?? 'Mahlzeit'),
-          subtitle: Text('${item['portions']} Portionen'),
+          title: Text(item.name),
+          subtitle: Text('${item.portions} Portionen'),
         ),
       if (pantry.isEmpty && preparedMeals.isEmpty)
         const Text('Im gespeicherten Stand ist kein Vorrat erfasst.'),

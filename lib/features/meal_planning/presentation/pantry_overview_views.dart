@@ -9,8 +9,8 @@ extension _PantryOverviewViews on _PlanningPageState {
       ? AppColors.darkWarningText
       : AppColors.warningText;
   bool get pantryOverviewActive =>
-      tab == 2 &&
-      pantryPage == 0 &&
+      tab == AppSection.pantry &&
+      pantryPage == PantryScreen.overview &&
       cookingSession.page == 0 &&
       !readOnlyPlanEdits;
 
@@ -54,8 +54,7 @@ extension _PantryOverviewViews on _PlanningPageState {
   );
 
   String pantryStorage(Map<String, dynamic> item) {
-    final location = item['location'] as String?;
-    return location == null || location.trim().isEmpty ? 'Trocken' : location;
+    return PantryItem.fromJson(item).storage;
   }
 
   IconData pantryStorageIcon(String location) => switch (location) {
@@ -130,7 +129,7 @@ extension _PantryOverviewViews on _PlanningPageState {
         !pantry.contains(item)) {
       return;
     }
-    update(() => item['amount'] = result);
+    updateUi(() => item['amount'] = result);
     savePreferences();
   }
 
@@ -138,7 +137,7 @@ extension _PantryOverviewViews on _PlanningPageState {
     if (pantryActionsBlocked) return;
     final index = pantry.indexOf(item);
     if (index < 0) return;
-    update(() => pantry.removeAt(index));
+    updateUi(() => pantry.removeAt(index));
     savePreferences();
     final scope = activeHouseholdId;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -154,7 +153,7 @@ extension _PantryOverviewViews on _PlanningPageState {
                 pantry.contains(item)) {
               return;
             }
-            update(() => pantry.insert(index.clamp(0, pantry.length), item));
+            updateUi(() => pantry.insert(index.clamp(0, pantry.length), item));
             savePreferences();
           },
         ),
@@ -260,9 +259,9 @@ extension _PantryOverviewViews on _PlanningPageState {
     );
   }
 
-  void openPantryRecipes() => update(() {
+  void openPantryRecipes() => updateUi(() {
     pantrySuggestionPortions = servings;
-    pantryPage = 6;
+    pantryPage = PantryScreen.suggestions;
   });
 
   void showPantryReminderSettings() => showModalBottomSheet<void>(
@@ -342,11 +341,8 @@ extension _PantryOverviewViews on _PlanningPageState {
           Expanded(
             child: Text(
               'Dein Vorrat',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontSize: 32,
-                height: 1.15,
-                letterSpacing: -0.7,
-              ),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
             ),
           ),
           IconButton.outlined(
@@ -400,8 +396,9 @@ extension _PantryOverviewViews on _PlanningPageState {
                 pantryProductTile(item, showLocation: true),
               if (urgent.length > 3)
                 TextButton(
-                  onPressed: () =>
-                      update(() => pantryShowAllUrgent = !pantryShowAllUrgent),
+                  onPressed: () => updateUi(
+                    () => pantryShowAllUrgent = !pantryShowAllUrgent,
+                  ),
                   child: Text(
                     pantryShowAllUrgent
                         ? 'Weniger anzeigen'
@@ -435,10 +432,8 @@ extension _PantryOverviewViews on _PlanningPageState {
           ),
           title: Text(
             'Was kann ich kochen?',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontSize: 19,
-              color: colors.onPrimaryContainer,
-            ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontSize: 19, color: colors.onPrimaryContainer),
           ),
           subtitle: const Text('Passende Rezepte aus deinem Vorrat.'),
           trailing: const Icon(Icons.chevron_right, size: 20),
@@ -503,7 +498,7 @@ extension _PantryOverviewViews on _PlanningPageState {
                       ? colors.surface
                       : colors.onSurface,
                 ),
-                onSelected: (_) => update(() => pantryFilter = label),
+                onSelected: (_) => updateUi(() => pantryFilter = label),
               ),
           ],
         ),
@@ -530,9 +525,9 @@ extension _PantryOverviewViews on _PlanningPageState {
                 ),
                 for (final meal in preparedMeals)
                   ListTile(
-                    title: Text(meal['name'] as String),
+                    title: Text(meal.name),
                     subtitle: Text(
-                      '${meal['portions']} Portionen · ${meal['location']}',
+                      '${meal.portions} Portionen · ${meal.location}',
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: openPreparedMeals,
@@ -562,7 +557,7 @@ extension _PantryOverviewViews on _PlanningPageState {
     void showRecipe() {
       detailServings = pantrySuggestionPortions;
       details(match.recipe);
-      pantryPage = 0;
+      pantryPage = PantryScreen.overview;
     }
 
     return Card(
@@ -636,7 +631,10 @@ extension _PantryOverviewViews on _PlanningPageState {
   List<Widget> pantryRecipeSuggestionsView() {
     final matches = pantryRecipeMatches();
     return [
-      proposalBack('Zurück zum Vorrat', () => update(() => pantryPage = 0)),
+      proposalBack(
+        'Zurück zum Vorrat',
+        () => updateUi(() => pantryPage = PantryScreen.overview),
+      ),
       gap(14),
       title('Damit kannst du kochen'),
       gap(8),
@@ -669,14 +667,14 @@ extension _PantryOverviewViews on _PlanningPageState {
                     IconButton(
                       tooltip: 'Weniger Portionen',
                       onPressed: pantrySuggestionPortions > 1
-                          ? () => update(() => pantrySuggestionPortions--)
+                          ? () => updateUi(() => pantrySuggestionPortions--)
                           : null,
                       icon: const Icon(Icons.remove),
                     ),
                     IconButton(
                       tooltip: 'Mehr Portionen',
                       onPressed: pantrySuggestionPortions < 30
-                          ? () => update(() => pantrySuggestionPortions++)
+                          ? () => updateUi(() => pantrySuggestionPortions++)
                           : null,
                       icon: const Icon(Icons.add),
                     ),
@@ -700,7 +698,7 @@ extension _PantryOverviewViews on _PlanningPageState {
                       ),
                   ],
                   onChanged: (value) =>
-                      update(() => pantrySuggestionMaxMinutes = value ?? 0),
+                      updateUi(() => pantrySuggestionMaxMinutes = value ?? 0),
                 ),
               ],
             ),
@@ -719,7 +717,7 @@ extension _PantryOverviewViews on _PlanningPageState {
                 label: Text(entry.$2),
                 selected: pantrySuggestionFilter == entry.$1,
                 onSelected: (_) =>
-                    update(() => pantrySuggestionFilter = entry.$1),
+                    updateUi(() => pantrySuggestionFilter = entry.$1),
               ),
           ],
         ),

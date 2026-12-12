@@ -86,7 +86,7 @@ extension _PlanningSurvey on _PlanningPageState {
         Expanded(
           child: TextButton(
             style: TextButton.styleFrom(alignment: Alignment.centerLeft),
-            onPressed: () => update(() => surveyStep--),
+            onPressed: () => updatePlanning(() => surveyStep--),
             child: Text(surveyStep == 1 ? '←  Wochenplan' : '←  Zurück'),
           ),
         ),
@@ -117,11 +117,11 @@ extension _PlanningSurvey on _PlanningPageState {
     },
   ];
 
-  bool get showPlanningAction => tab == 1 && surveyStep > 0;
+  bool get showPlanningAction => tab == AppSection.plan && surveyStep > 0;
 
   Future<void> startPlanning() async {
     if (saving || loading) return;
-    selectTab(1);
+    selectTab(AppSection.plan);
     if (!surveyCompleted) {
       final accepted = await editFoodPreferences(creatingPlan: true);
       if (!accepted || !mounted) return;
@@ -180,20 +180,20 @@ extension _PlanningSurvey on _PlanningPageState {
                               planBudget = budget;
                               planBudgetInitialized = true;
                             }
-                            update(() => surveyStep++);
+                            updatePlanning(() => surveyStep++);
                             return;
                           }
                           if (surveyStep == 5 &&
                               planBudget != null &&
                               planBudget! < 62.40) {
-                            update(() {
+                            updatePlanning(() {
                               budgetDemoSelections.addAll([0, 1, 2, 3]);
                               surveyStep = 6;
                             });
                             return;
                           }
                           if (surveyStep == 6) {
-                            update(() => surveyStep = 7);
+                            updatePlanning(() => surveyStep = 7);
                             return;
                           }
                           if (surveyStep == 7) {
@@ -249,7 +249,7 @@ extension _PlanningSurvey on _PlanningPageState {
               child: surveyChoice(
                 pair[i],
                 exclusions.contains(pair[i]),
-                () => update(() {
+                () => updatePlanning(() {
                   if (!exclusions.add(pair[i])) exclusions.remove(pair[i]);
                 }),
               ),
@@ -279,10 +279,10 @@ extension _PlanningSurvey on _PlanningPageState {
           ))
             InputChip(
               label: Text(item),
-              onDeleted: () => update(() => exclusions.remove(item)),
+              onDeleted: () => updatePlanning(() => exclusions.remove(item)),
             ),
           TextButton(
-            onPressed: () => update(exclusions.clear),
+            onPressed: () => updatePlanning(exclusions.clear),
             child: Text(
               '${exclusions.isEmpty ? '✓' : '○'}  Keine festen Ausschlüsse',
             ),
@@ -327,7 +327,7 @@ extension _PlanningSurvey on _PlanningPageState {
       ),
     );
     if (result != null && result.isNotEmpty && mounted) {
-      update(() => exclusions.add(result));
+      updatePlanning(() => exclusions.add(result));
     }
   }
 
@@ -347,7 +347,7 @@ extension _PlanningSurvey on _PlanningPageState {
       surveyChoice(
         label,
         diet == label,
-        () => update(() => diet = label),
+        () => updatePlanning(() => diet = label),
         subtitle: subtitle,
       ),
       gap(12),
@@ -381,7 +381,9 @@ extension _PlanningSurvey on _PlanningPageState {
             children: [
               IconButton(
                 tooltip: 'Weniger Personen',
-                onPressed: servings > 1 ? () => update(() => servings--) : null,
+                onPressed: servings > 1
+                    ? () => updatePlanning(() => servings--)
+                    : null,
                 icon: const Icon(Icons.remove),
               ),
               Expanded(
@@ -404,7 +406,7 @@ extension _PlanningSurvey on _PlanningPageState {
               IconButton(
                 tooltip: 'Mehr Personen',
                 onPressed: servings < 20
-                    ? () => update(() => servings++)
+                    ? () => updatePlanning(() => servings++)
                     : null,
                 icon: const Icon(Icons.add),
               ),
@@ -428,7 +430,7 @@ extension _PlanningSurvey on _PlanningPageState {
                 ChoiceChip(
                   label: Text('$count Tage'),
                   selected: planningDays == count,
-                  onSelected: (_) => update(() {
+                  onSelected: (_) => updatePlanning(() {
                     planningDays = count;
                     if (startDay + count > 7) startDay = 7 - count;
                   }),
@@ -450,7 +452,7 @@ extension _PlanningSurvey on _PlanningPageState {
                   ),
                 ),
             ],
-            onChanged: (value) => update(() => startDay = value!),
+            onChanged: (value) => updatePlanning(() => startDay = value!),
           ),
         ],
       ),
@@ -485,7 +487,7 @@ extension _PlanningSurvey on _PlanningPageState {
       surveyChoice(
         label,
         maxMinutes == minutes,
-        () => update(() => maxMinutes = minutes),
+        () => updatePlanning(() => maxMinutes = minutes),
         subtitle: subtitle,
       ),
       gap(10),
@@ -691,7 +693,7 @@ extension _PlanningSurvey on _PlanningPageState {
     }
     // Load both sides of the target period; an unseen future booking also blocks.
     if (targetRepository != null) {
-      update(() => loading = true);
+      updatePlanning(() => loading = true);
       try {
         await refreshPlanningHousehold();
         final weeks = await Future.wait([
@@ -723,15 +725,22 @@ extension _PlanningSurvey on _PlanningPageState {
         }
         return;
       } finally {
-        if (mounted) update(() => loading = false);
+        if (mounted) updatePlanning(() => loading = false);
       }
     }
     if (!mounted) return;
     if (planningOfferOptions.enabled) {
-      update(() => loading = true);
-      try { await preparePlanningOffers(); }
-      finally { if (mounted) update(() => loading = false); }
-      if (!mounted || activeHouseholdId != targetScope || dateKey(week) != targetWeek) return;
+      updatePlanning(() => loading = true);
+      try {
+        await preparePlanningOffers();
+      } finally {
+        if (mounted) updatePlanning(() => loading = false);
+      }
+      if (!mounted ||
+          activeHouseholdId != targetScope ||
+          dateKey(week) != targetWeek) {
+        return;
+      }
     }
     final result = const WeeklyPlanner().generate(
       catalog: recipes,
@@ -758,7 +767,7 @@ extension _PlanningSurvey on _PlanningPageState {
       },
       allowRepeats: allowRepeats,
     );
-    update(() {
+    updatePlanning(() {
       allowPlanRepeats = allowRepeats;
       plannerResult = result;
       proposalExpandedDays.clear();
@@ -792,7 +801,7 @@ extension _PlanningSurvey on _PlanningPageState {
 
   void editExistingPlan() {
     if (saving || loading || loadError != null) return;
-    update(() {
+    updatePlanning(() {
       surveyStep = 0;
       editingPlan = true;
       allowPlanRepeats = false;
@@ -819,7 +828,7 @@ extension _PlanningSurvey on _PlanningPageState {
           : (meal.eatLeftoversNextDay
                 ? (meal.servings ~/ 2 < 1 ? 1 : meal.servings ~/ 2)
                 : meal.servings);
-      update(() {
+      updatePlanning(() {
         draft![day] = meal.withServings(
           nextServings,
           eatLeftoversNextDay: enabled,

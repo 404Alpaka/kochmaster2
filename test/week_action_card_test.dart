@@ -278,6 +278,10 @@ void main() {
       await tester.tap(find.text('Starten'));
       await tester.pumpAndSettle();
       expect(find.textContaining('TIMER LÄUFT'), findsOneWidget);
+      final dock = find.byKey(const ValueKey('app-bottom-dock'));
+      final dockBeforeTick = tester.widget(dock);
+      await tester.pump(const Duration(seconds: 1));
+      expect(identical(tester.widget(dock), dockBeforeTick), isTrue);
       await tester.tap(find.widgetWithText(FilledButton, 'Weiter: Schritt 2'));
       await tester.pumpAndSettle();
       await tester.pump();
@@ -299,10 +303,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Kochvorgang fortsetzen'), findsOneWidget);
-      expect(
-        find.text('Schritt 2 von ${recipes.first.steps.length}'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('3 Portionen'), findsOneWidget);
       await tester.tap(find.text('Kochvorgang fortsetzen'));
       await tester.pumpAndSettle();
       expect(

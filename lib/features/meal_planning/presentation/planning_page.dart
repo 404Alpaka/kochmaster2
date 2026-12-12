@@ -1,3 +1,12 @@
+import '../../shopping/application/shopping_state.dart';
+import '../application/planning_draft_store.dart';
+import '../application/pantry_state.dart';
+import '../domain/prepared_meal.dart';
+import '../domain/pantry_item.dart';
+import 'app_navigation.dart';
+import '../../recipes/presentation/recipe_summary.dart';
+import '../../../core/formatters.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -88,6 +97,7 @@ import '../../offers/presentation/market_offers_widgets.dart';
 import '../../shopping/presentation/recurring_shopping_page.dart';
 import '../../shopping/presentation/purchase_review_page.dart';
 import '../domain/pantry_recipe_matcher.dart';
+import '../domain/home_recipe_suggestion.dart';
 import '../domain/meal_alternatives.dart';
 import 'meal_swap_page.dart';
 import '../../recipes/presentation/ingredient_replacement_page.dart';
@@ -102,6 +112,7 @@ import '../../guest_menus/presentation/menu_events_page.dart';
 
 part 'mise_views.dart';
 part 'home_views.dart';
+part 'home_overview.dart';
 part 'profile_views.dart';
 part 'data_management_views.dart';
 part 'week_action_card.dart';
@@ -173,6 +184,7 @@ class PlanningPage extends StatefulWidget {
 class _PlanningPageState extends State<PlanningPage>
     with WidgetsBindingObserver {
   List<Recipe>? refreshedCatalog;
+  String? homeInspirationRecipeId;
   bool admin = false;
   bool adminActionBusy = false;
   List<Recipe> get recipes => [
@@ -183,8 +195,8 @@ class _PlanningPageState extends State<PlanningPage>
   ];
   List<Recipe> get dinnerRecipes => recipes.where(isDinnerRecipe).toList();
   final personalRecipes = <Map<String, dynamic>>[];
-  int collectionPage = 0;
-  int collectionImportReturnPage = 0;
+  CollectionScreen collectionPage = CollectionScreen.discovery;
+  CollectionScreen collectionImportReturnPage = CollectionScreen.discovery;
   String? recipeCategory;
   final collectionFilters = <String>{};
   String collectionQuery = '';
@@ -221,9 +233,10 @@ class _PlanningPageState extends State<PlanningPage>
   SharedPreferencesAsync get cookingProgressStore =>
       _cookingProgressStore ??= SharedPreferencesAsync();
   Future<void> cookingProgressWrite = Future<void>.value();
-  final preparedMeals = <Map<String, dynamic>>[];
-  int tab = 5;
-  int shoppingPage = 0;
+  final pantryState = PantryState();
+  List<PreparedMeal> get preparedMeals => pantryState.preparedMeals;
+  AppSection tab = AppSection.home;
+  ShoppingScreen shoppingPage = ShoppingScreen.basket;
   int selectedMarket = 0;
   bool shoppingExample = false;
   bool shoppingOffersVisible = false;
@@ -263,9 +276,7 @@ class _PlanningPageState extends State<PlanningPage>
   bool shoppingUseStock = false;
   bool shoppingShowCompleted = false;
   bool recipeShowPreparation = false;
-  bool draftStorageReady = false;
-  String? lastDraftJson;
-  String? loadedDraftKey;
+  final planningDraftStore = PlanningDraftStore();
   Map<String, dynamic>? pendingGuestPlan;
   Map<int, PlannedMeal>? draft;
   final acceptedDays = <int>{};
@@ -309,8 +320,8 @@ class _PlanningPageState extends State<PlanningPage>
   int selectedDay = DateTime.now().weekday - 1;
   final weekOverviewScrollController = ScrollController();
   final recipeDiscoveryScrollController = ScrollController();
-  int? _recipeReturnTab;
-  int? _recipeReturnCollectionPage;
+  AppSection? _recipeReturnTab;
+  CollectionScreen? _recipeReturnCollectionPage;
   double? _recipeDiscoveryReturnOffset;
   double? _weekOverviewReturnOffset;
   double budget = 75;
@@ -346,7 +357,7 @@ class _PlanningPageState extends State<PlanningPage>
     }
   }
 
-  int householdPage = 0;
+  HouseholdScreen householdPage = HouseholdScreen.profile;
   bool householdDemoJoined = true;
   String demoAlexRole = 'Mitglied';
   String pendingMemberRole = 'Mitglied';
@@ -378,31 +389,44 @@ class _PlanningPageState extends State<PlanningPage>
   final localWeekCache = <String, WeeklyPlan>{};
   bool preparedBusy = false;
   String? selectedPreparedId;
-  Map<String, dynamic> preparedEditor = {};
+  PreparedMeal preparedEditor = PreparedMeal.fromJson({
+    'id': 'new',
+    'name': '',
+    'portions': 1,
+    'location': 'Kühlschrank',
+  });
   DateTime? preparedPlanDate;
   int preparedPlanPortions = 1;
   String? preparedError;
-  int pantryPage = 0;
+  PantryScreen pantryPage = PantryScreen.overview;
   int pantrySuggestionPortions = 2;
   int pantrySuggestionFilter = 0;
   int pantrySuggestionMaxMinutes = 0;
-  final pantryShoppingItems = <IngredientAmount>[];
-  final shoppingCategories = <String, String>{};
-  final shoppingPackageSizes = <String, double>{};
-  final shoppingTransfers = <String>{};
-  final recurringShoppingItems = <RecurringShoppingItem>[];
-  final recurringWeekLists = <String, List<RecurringShoppingItem>>{};
-  final shoppingPurchaseLedger = <String, double>{};
+  final shoppingState = ShoppingState();
+  List<IngredientAmount> get pantryShoppingItems =>
+      shoppingState.pantryShoppingItems;
+  Map<String, String> get shoppingCategories =>
+      shoppingState.shoppingCategories;
+  Map<String, double> get shoppingPackageSizes =>
+      shoppingState.shoppingPackageSizes;
+  Set<String> get shoppingTransfers => shoppingState.shoppingTransfers;
+  List<RecurringShoppingItem> get recurringShoppingItems =>
+      shoppingState.recurringShoppingItems;
+  Map<String, List<RecurringShoppingItem>> get recurringWeekLists =>
+      shoppingState.recurringWeekLists;
+  Map<String, double> get shoppingPurchaseLedger =>
+      shoppingState.shoppingPurchaseLedger;
+  Set<String> get importedReceiptIds => shoppingState.importedReceiptIds;
   bool shoppingTransferBusy = false;
   List<Map<String, dynamic>> receiptDraft = [];
   bool receiptResolved = false;
   bool receiptIsDemo = true;
   String receiptSource = 'Beispiel-Bon';
   String? receiptFingerprint;
-  final importedReceiptIds = <String>{};
   bool showAllReceiptItems = false;
   int leftoverRecipeIndex = 0;
-  List<Map<String, dynamic>> pantry = [];
+  List<Map<String, dynamic>> get pantry => pantryState.items;
+  set pantry(List<Map<String, dynamic>> value) => pantryState.items = value;
   final searchController = TextEditingController();
 
   bool get accountConnected => widget.client != null && widget.user != null;
@@ -449,9 +473,11 @@ class _PlanningPageState extends State<PlanningPage>
   String get cookingProgressKey =>
       'kochmaster-cooking-progress-${widget.user?.id ?? 'guest'}-${activeHouseholdId ?? 'private'}';
 
-  void update(VoidCallback change) {
-    setState(change);
-    if (draftStorageReady) savePlanningDraft();
+  void updateUi(VoidCallback change) => setState(change);
+
+  void updatePlanning(VoidCallback change) {
+    updateUi(change);
+    savePlanningDraft();
   }
 
   void revealMoreDiscoveryRecipes() {
@@ -497,32 +523,10 @@ class _PlanningPageState extends State<PlanningPage>
     'preferences': preferences,
     'personalExclusions': personalExclusions.toList(),
     'personalDislikes': personalDislikes.toList(),
-    'pantry': pantry,
-    'pantryShoppingItems': pantryShoppingItems
-        .map(
-          (item) => {
-            'ingredient_id': item.ingredientId,
-            'name': item.name,
-            'quantity': item.quantity,
-            'unit': item.unit,
-          },
-        )
-        .toList(),
-    'shoppingCategories': shoppingCategories,
-    'shoppingPackageSizes': shoppingPackageSizes,
-    'shoppingTransfers': shoppingTransfers.toList(),
-    'recurringShoppingItems': recurringShoppingItems
-        .map((e) => e.toJson())
-        .toList(),
-    'recurringWeekLists': {
-      for (final e in recurringWeekLists.entries)
-        e.key: e.value.map((i) => i.toJson()).toList(),
-    },
-    'shoppingPurchaseLedger': shoppingPurchaseLedger,
-    'importedReceiptIds': importedReceiptIds.toList(),
+    ...pantryState.toJson(),
+    ...shoppingState.toJson(),
     'personalRecipes': personalRecipes,
     'cookedEntries': cookingSession.cookedEntries.toList(),
-    'preparedMeals': preparedMeals,
     'survey': {
       'completed': surveyCompleted,
       'supermarkets': preferredSupermarkets.toList(),
@@ -639,12 +643,7 @@ class _PlanningPageState extends State<PlanningPage>
     personalDislikes.clear();
     exclusions.clear();
     cookingSession.cookedEntries.clear();
-    preparedMeals.clear();
     personalRecipes.clear();
-    pantryShoppingItems.clear();
-    shoppingCategories.clear();
-    shoppingPackageSizes.clear();
-    shoppingTransfers.clear();
 
     rememberedRecipes.addAll(
       List<String>.from(data['rememberedRecipes'] as List? ?? []),
@@ -724,80 +723,13 @@ class _PlanningPageState extends State<PlanningPage>
     cookingSession.cookedEntries.addAll(
       List<String>.from(data['cookedEntries'] as List? ?? []),
     );
-    preparedMeals.addAll(
-      (data['preparedMeals'] as List? ?? []).map(
-        (p) => Map<String, dynamic>.from(p as Map),
-      ),
-    );
     personalRecipes.addAll(
       (data['personalRecipes'] as List? ?? []).map(
         (r) => Map<String, dynamic>.from(r as Map),
       ),
     );
-    importedReceiptIds
-      ..clear()
-      ..addAll(List<String>.from(data['importedReceiptIds'] as List? ?? []));
-    pantry = (data['pantry'] as List? ?? [])
-        .map((e) => Map<String, dynamic>.from(e as Map))
-        .toList();
-    pantryShoppingItems
-      ..clear()
-      ..addAll(
-        (data['pantryShoppingItems'] as List? ?? []).map((entry) {
-          final item = Map<String, dynamic>.from(entry as Map);
-          return IngredientAmount(
-            item['ingredient_id'] as String,
-            item['name'] as String,
-            (item['quantity'] as num).toDouble(),
-            item['unit'] as String,
-          );
-        }),
-      );
-    shoppingCategories.addAll(
-      (data['shoppingCategories'] as Map? ?? {}).map(
-        (key, value) => MapEntry(key as String, value as String),
-      ),
-    );
-    shoppingPackageSizes.addAll(
-      (data['shoppingPackageSizes'] as Map? ?? {}).map(
-        (key, value) => MapEntry(key as String, (value as num).toDouble()),
-      ),
-    );
-    shoppingTransfers.addAll(
-      List<String>.from(data['shoppingTransfers'] as List? ?? []),
-    );
-    recurringShoppingItems
-      ..clear()
-      ..addAll(
-        (data['recurringShoppingItems'] as List? ?? []).map(
-          (r) => RecurringShoppingItem.fromJson(
-            Map<String, dynamic>.from(r as Map),
-          ),
-        ),
-      );
-    recurringWeekLists
-      ..clear()
-      ..addAll(
-        (data['recurringWeekLists'] as Map? ?? {}).map(
-          (key, rows) => MapEntry(
-            key as String,
-            (rows as List)
-                .map(
-                  (r) => RecurringShoppingItem.fromJson(
-                    Map<String, dynamic>.from(r as Map),
-                  ),
-                )
-                .toList(),
-          ),
-        ),
-      );
-    shoppingPurchaseLedger
-      ..clear()
-      ..addAll(
-        (data['shoppingPurchaseLedger'] as Map? ?? {}).map(
-          (k, v) => MapEntry(k as String, (v as num).toDouble()),
-        ),
-      );
+    pantryState.restore(data);
+    shoppingState.restore(data);
   }
 
   @override
@@ -808,7 +740,7 @@ class _PlanningPageState extends State<PlanningPage>
     liveRefreshTimer?.cancel();
     unawaited(liveSource?.dispose());
     unawaited(PantryReminders.sync(reminderScope, const [], false));
-    cookingSession.ticker?.cancel();
+    cookingSession.dispose();
     unawaited(CookingRuntime.disableKeepScreenOn());
     searchController.dispose();
     weekOverviewScrollController.dispose();
@@ -824,7 +756,7 @@ class _PlanningPageState extends State<PlanningPage>
     if (state == AppLifecycleState.resumed) {
       unawaited(syncPantryReminders());
       scheduleHouseholdRefresh();
-      if (mounted) update(() {});
+      if (mounted) updateUi(() {});
     }
   }
 
@@ -913,7 +845,7 @@ class _PlanningPageState extends State<PlanningPage>
     }
   }
 
-  String displayDate(DateTime date) => '${date.day}.${date.month}.${date.year}';
+  String displayDate(DateTime date) => formatDisplayDate(date);
   Future<void> loadWeek() async {
     setState(() {
       loading = true;
@@ -1174,7 +1106,7 @@ class _PlanningPageState extends State<PlanningPage>
         previousSurveyStep > 0 &&
         previousSurveyStep <= 5 &&
         loadError == null) {
-      update(() => surveyStep = previousSurveyStep);
+      updatePlanning(() => surveyStep = previousSurveyStep);
     }
   }
 
@@ -1291,8 +1223,8 @@ class _PlanningPageState extends State<PlanningPage>
       _recipeReturnTab = tab;
       _recipeReturnCollectionPage = collectionPage;
       _recipeDiscoveryReturnOffset =
-          tab == 0 &&
-              collectionPage == 0 &&
+          tab == AppSection.recipes &&
+              collectionPage == CollectionScreen.discovery &&
               recipeDiscoveryScrollController.hasClients
           ? recipeDiscoveryScrollController.offset
           : null;
@@ -1301,8 +1233,8 @@ class _PlanningPageState extends State<PlanningPage>
           ? weekOverviewScrollController.offset
           : null;
     }
-    update(() {
-      tab = 0;
+    updateUi(() {
+      tab = AppSection.recipes;
       openedRecipe = recipe;
       detailServings = recipe.servings;
       recipeShowPreparation = false;
@@ -1327,7 +1259,7 @@ class _PlanningPageState extends State<PlanningPage>
     _recipeReturnCollectionPage = null;
     _recipeDiscoveryReturnOffset = null;
     _weekOverviewReturnOffset = null;
-    update(() {
+    updateUi(() {
       openedRecipe = null;
       tab = returnTab;
       collectionPage = returnCollectionPage;
@@ -1347,7 +1279,7 @@ class _PlanningPageState extends State<PlanningPage>
   void _restoreRecipeReturnPosition(
     ScrollController controller,
     double? offset,
-    int returnTab,
+    AppSection returnTab,
   ) {
     if (offset == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1368,12 +1300,15 @@ class _PlanningPageState extends State<PlanningPage>
   }
 
   String get recipeReturnLabel => switch (_recipeReturnTab) {
-    1 => 'Plan',
-    2 => 'Vorrat',
-    3 => 'Einkauf',
-    4 => 'Haushalt',
-    5 => 'Start',
-    _ => collectionPage > 0 ? 'Meine Sammlung' : 'Rezepte',
+    AppSection.plan => 'Plan',
+    AppSection.pantry => 'Vorrat',
+    AppSection.shopping => 'Einkauf',
+    AppSection.profile => 'Haushalt',
+    AppSection.home => 'Start',
+    _ =>
+      collectionPage != CollectionScreen.discovery
+          ? 'Meine Sammlung'
+          : 'Rezepte',
   };
 
   @override
@@ -1381,7 +1316,7 @@ class _PlanningPageState extends State<PlanningPage>
     canPop:
         !dataActionBusy &&
         !preparedBusy &&
-        tab == 5 &&
+        tab == AppSection.home &&
         cookingSession.page == 0 &&
         openedRecipe == null,
     onPopInvokedWithResult: (didPop, _) {
@@ -1389,19 +1324,21 @@ class _PlanningPageState extends State<PlanningPage>
       if (dataActionBusy || preparedBusy) return;
       if (cookingSession.page > 0) {
         // Leaving the cooking view keeps its persisted progress available.
-        selectTab(5);
+        selectTab(AppSection.home);
       } else if (openedRecipe != null) {
         closeRecipeDetails();
-      } else if (tab == 2 && pantryPage != 0) {
-        update(() => pantryPage = 0);
-      } else if (tab == 3 && (shoppingExample || shoppingPage != 0)) {
-        update(() {
+      } else if (tab == AppSection.pantry &&
+          pantryPage != PantryScreen.overview) {
+        updatePlanning(() => pantryPage = PantryScreen.overview);
+      } else if (tab == AppSection.shopping &&
+          (shoppingExample || shoppingPage != ShoppingScreen.basket)) {
+        updatePlanning(() {
           shoppingExample = false;
-          shoppingPage = 0;
+          shoppingPage = ShoppingScreen.basket;
         });
       } else {
         // Draft plans stay in state and can be resumed from the Plan tab.
-        selectTab(5);
+        selectTab(AppSection.home);
       }
     },
     child: Stack(

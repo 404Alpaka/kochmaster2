@@ -35,7 +35,7 @@ extension _ReceiptBudgetViews on _PlanningPageState {
               'Betrag und Woche prüfen. Rabatte, Pfand oder nicht erkannte Artikel bei Bedarf im Betrag korrigieren.',
             ),
             value: receiptRecordExpense,
-            onChanged: (value) => update(() {
+            onChanged: (value) => updateUi(() {
               receiptRecordExpense = value;
               receiptResolved = false;
             }),
@@ -53,7 +53,7 @@ extension _ReceiptBudgetViews on _PlanningPageState {
                     ? 'Bitte einen positiven Betrag mit höchstens zwei Nachkommastellen eingeben.'
                     : null,
               ),
-              onChanged: (value) => update(() {
+              onChanged: (value) => updateUi(() {
                 receiptExpenseAmount = value;
                 receiptResolved = false;
               }),
@@ -71,7 +71,7 @@ extension _ReceiptBudgetViews on _PlanningPageState {
                   lastDate: DateTime(2100),
                 );
                 if (picked != null && mounted) {
-                  update(() {
+                  updateUi(() {
                     receiptExpenseWeek = mondayOf(picked);
                     receiptResolved = false;
                   });

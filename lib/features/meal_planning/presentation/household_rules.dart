@@ -17,19 +17,20 @@ extension _HouseholdRules on _PlanningPageState {
         .length;
   }
 
-  void openRuleEditor({String? rule, bool personal = false}) => update(() {
-    originalRule = rule;
-    ruleName = rule ?? '';
-    personalRule = personal;
-    ruleError = null;
-    householdPage = 8;
-  });
-  void openDislikeEditor([String? dislike]) => update(() {
+  void openRuleEditor({String? rule, bool personal = false}) =>
+      updatePlanning(() {
+        originalRule = rule;
+        ruleName = rule ?? '';
+        personalRule = personal;
+        ruleError = null;
+        householdPage = HouseholdScreen.ruleEditor;
+      });
+  void openDislikeEditor([String? dislike]) => updatePlanning(() {
     originalDislike = dislike;
     dislikeName = dislike ?? '';
     dislikeActive = true;
     ruleError = null;
-    householdPage = 10;
+    householdPage = HouseholdScreen.dislikeEditor;
   });
 
   Widget rulesSection(String title, String hint, List<Widget> children) => Card(
@@ -49,7 +50,7 @@ extension _HouseholdRules on _PlanningPageState {
   );
 
   void toggleFixedRule(Set<String> target, String rule) {
-    update(() {
+    updatePlanning(() {
       if (target.contains(rule)) {
         target.remove(rule);
       } else {
@@ -174,7 +175,7 @@ extension _HouseholdRules on _PlanningPageState {
       'Aus „Nicht vorschlagen“. Deine Rezepte werden nicht gelöscht.',
       [
         TextButton.icon(
-          onPressed: () => householdGo(9),
+          onPressed: () => householdGo(HouseholdScreen.hiddenRecipes),
           icon: const Icon(Icons.visibility_outlined),
           label: const Text('Ansehen & wieder freigeben'),
         ),
@@ -277,9 +278,9 @@ extension _HouseholdRules on _PlanningPageState {
       ),
     );
     if (yes == true && mounted) {
-      update(() {
+      updatePlanning(() {
         change();
-        householdPage = 7;
+        householdPage = HouseholdScreen.rules;
       });
       savePreferences();
     }
@@ -288,7 +289,9 @@ extension _HouseholdRules on _PlanningPageState {
   void saveFixedRule() {
     var value = ruleName.trim();
     if (value.isEmpty) {
-      update(() => ruleError = 'Bitte eine Zutat oder ein Allergen eingeben.');
+      updatePlanning(
+        () => ruleError = 'Bitte eine Zutat oder ein Allergen eingeben.',
+      );
       return;
     }
     for (final known in [
@@ -305,7 +308,7 @@ extension _HouseholdRules on _PlanningPageState {
     if (target.any(
       (r) => r != originalRule && r.toLowerCase() == value.toLowerCase(),
     )) {
-      update(() => ruleError = 'Diese Regel ist bereits hinterlegt.');
+      updatePlanning(() => ruleError = 'Diese Regel ist bereits hinterlegt.');
       return;
     }
     void change() {
@@ -316,9 +319,9 @@ extension _HouseholdRules on _PlanningPageState {
     if (originalRule != null && originalRule != value) {
       confirmRuleChange(change);
     } else {
-      update(() {
+      updatePlanning(() {
         change();
-        householdPage = 7;
+        householdPage = HouseholdScreen.rules;
       });
       savePreferences();
     }
@@ -378,7 +381,7 @@ extension _HouseholdRules on _PlanningPageState {
             ),
             gap(14),
             recipeAction('Dieses Rezept wieder vorschlagen', true, () {
-              update(() => hiddenRecipes.remove(id));
+              updatePlanning(() => hiddenRecipes.remove(id));
               savePreferences();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -427,14 +430,14 @@ extension _HouseholdRules on _PlanningPageState {
     surveyChoice(
       'Andere Zutaten bevorzugen',
       dislikeActive,
-      () => update(() => dislikeActive = true),
+      () => updatePlanning(() => dislikeActive = true),
       subtitle: 'Passende Gerichte mit dieser Zutat nachrangig behandeln, aber nicht fest ausschließen.',
     ),
     gap(14),
     surveyChoice(
       'Wieder neutral bewerten',
       !dislikeActive,
-      () => update(() => dislikeActive = false),
+      () => updatePlanning(() => dislikeActive = false),
       subtitle: 'Diese Zutat nicht mehr nachrangig behandeln.',
     ),
     gap(18),
@@ -453,15 +456,15 @@ extension _HouseholdRules on _PlanningPageState {
   void saveDislike() {
     final value = dislikeName.trim();
     if (value.isEmpty) {
-      update(() => ruleError = 'Bitte eine Zutat eingeben.');
+      updatePlanning(() => ruleError = 'Bitte eine Zutat eingeben.');
       return;
     }
-    update(() {
+    updatePlanning(() {
       personalDislikes.removeWhere(
         (d) => d.toLowerCase() == (originalDislike ?? value).toLowerCase(),
       );
       if (dislikeActive) personalDislikes.add(value);
-      householdPage = 7;
+      householdPage = HouseholdScreen.rules;
     });
     savePreferences();
   }
@@ -498,10 +501,12 @@ extension _HouseholdRules on _PlanningPageState {
   }
 
   Widget rulesActionBar() {
-    if (householdPage == 9) return const SizedBox.shrink();
-    final label = householdPage == 7
+    if (householdPage == HouseholdScreen.hiddenRecipes) {
+      return const SizedBox.shrink();
+    }
+    final label = householdPage == HouseholdScreen.rules
         ? 'Regel hinzufügen +'
-        : householdPage == 8
+        : householdPage == HouseholdScreen.ruleEditor
         ? 'Änderung am Ausschluss speichern'
         : 'Persönliche Vorliebe speichern';
     return Center(
@@ -516,9 +521,9 @@ extension _HouseholdRules on _PlanningPageState {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () {
-                    if (householdPage == 7) {
+                    if (householdPage == HouseholdScreen.rules) {
                       addHouseholdRule();
-                    } else if (householdPage == 8) {
+                    } else if (householdPage == HouseholdScreen.ruleEditor) {
                       saveFixedRule();
                     } else {
                       saveDislike();
@@ -530,7 +535,7 @@ extension _HouseholdRules on _PlanningPageState {
               ),
               gap(8),
               Text(
-                householdPage == 10
+                householdPage == HouseholdScreen.dislikeEditor
                     ? 'Ändert keine Allergie und keinen festen Ausschluss.'
                     : 'Persönliche Gesundheitsregeln bleiben bei der jeweiligen Person.',
                 textAlign: TextAlign.center,

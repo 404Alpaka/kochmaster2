@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'dart:async';
 
 import '../domain/cooking_timer.dart';
@@ -11,7 +13,7 @@ class CookingUse {
   final String unit;
 }
 
-class CookingSession {
+class CookingSession extends ChangeNotifier {
   int page = 0;
   Recipe? recipe;
   int portions = 2;
@@ -29,4 +31,12 @@ class CookingSession {
   String cookedStorage = 'Kühlschrank';
   DateTime? cookedOn;
   final cookedEntries = <String>{};
+
+  void refreshTimers() => notifyListeners();
+
+  @override
+  void dispose() {
+    ticker?.cancel();
+    super.dispose();
+  }
 }

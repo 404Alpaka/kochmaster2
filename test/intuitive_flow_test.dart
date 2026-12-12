@@ -123,7 +123,10 @@ void main() {
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       expect(find.text('Kochen starten'), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('home-create-plan')));
+      await tester.tap(find.text('Plan').last);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
+      await tester.tap(find.byKey(const ValueKey('week-primary-action')));
       await tester.pumpAndSettle();
       await finishOnboarding(tester);
       expect(find.text('Dein Wochenvorschlag'), findsOneWidget);

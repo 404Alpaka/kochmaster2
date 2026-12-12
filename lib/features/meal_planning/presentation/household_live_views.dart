@@ -90,7 +90,7 @@ extension _HouseholdLiveViews on _PlanningPageState {
           )
           .toList();
       final wasReady = householdNoticesReady;
-      update(() {
+      updatePlanning(() {
         householdNotices = notices;
         householdNoticesReady = true;
         householdNoticesError = null;
@@ -121,7 +121,7 @@ extension _HouseholdLiveViews on _PlanningPageState {
       final missing =
           error is PostgrestException &&
           ['42P01', 'PGRST205', 'PGRST202', '42883'].contains(error.code);
-      update(
+      updatePlanning(
         () => householdNoticesError = missing
             ? 'Benachrichtigungen benötigen die Migration 202612050002_household_live_notifications.sql.'
             : 'Meldungen konnten nicht aktualisiert werden. Bitte erneut versuchen.',
@@ -229,7 +229,7 @@ extension _HouseholdLiveViews on _PlanningPageState {
         WeeklyPlan(meals: plan, checked: checked).toJson(),
         WeeklyPlan(meals: remote.meals, checked: nextChecked).toJson(),
       )) {
-        update(() {
+        updatePlanning(() {
           plan
             ..clear()
             ..addAll(remote.meals);
@@ -243,18 +243,18 @@ extension _HouseholdLiveViews on _PlanningPageState {
     } catch (error) {
       if (!mounted) return;
       if (isConnectionFailure(error)) {
-        update(() {
+        updatePlanning(() {
           accountOffline = true;
           weekOffline = true;
         });
       } else {
-        update(
+        updatePlanning(
           () => liveSyncError = 'Der Haushaltsabgleich ist unterbrochen. Bitte den Cloudstand aktualisieren.',
         );
       }
     } finally {
       liveRefreshing = false;
-      if (mounted) update(() {});
+      if (mounted) updatePlanning(() {});
       if (mounted &&
           liveRefreshPending &&
           !liveBusy &&
@@ -271,7 +271,10 @@ extension _HouseholdLiveViews on _PlanningPageState {
   Widget householdNoticesButton({bool outlined = false}) {
     final icon = Badge(
       isLabelVisible: householdNotices.any((n) => !n.read),
-      child: Icon(Icons.notifications_none_outlined, size: outlined ? 20 : null),
+      child: Icon(
+        Icons.notifications_none_outlined,
+        size: outlined ? 20 : null,
+      ),
     );
     if (outlined) {
       return IconButton.outlined(
@@ -316,7 +319,7 @@ extension _HouseholdLiveViews on _PlanningPageState {
       try {
         final catalog = await SupabaseRecipeRepository(widget.client!).getAll();
         if (!mounted) return;
-        update(() => refreshedCatalog = catalog);
+        updatePlanning(() => refreshedCatalog = catalog);
         final matches = catalog.where((r) => r.id == selected.recipe);
         if (matches.isNotEmpty) details(matches.first);
       } catch (_) {
@@ -341,8 +344,10 @@ extension _HouseholdLiveViews on _PlanningPageState {
         await changeWeek(delta);
       }
       if (mounted) {
-        selectTab(1);
-        update(() => selectedDay = selected.days.firstOrNull ?? selectedDay);
+        selectTab(AppSection.plan);
+        updatePlanning(
+          () => selectedDay = selected.days.firstOrNull ?? selectedDay,
+        );
       }
     }
     scheduleHouseholdRefresh();
@@ -477,20 +482,20 @@ extension _HouseholdLiveViews on _PlanningPageState {
         checkedMenuAmounts: conflict.proposal.checkedMenuAmounts,
       );
       final merged = mergeHouseholdWeek(conflict.remote, chosen, latest);
-      update(() {
+      updatePlanning(() {
         weekConflict = false;
         sharedWeekConflict = null;
       });
       await persist(merged.meals, merged.checked);
     } on HouseholdWeekConflict catch (error) {
-      update(() {
+      updatePlanning(() {
         sharedWeekConflict = error;
         weekConflict = true;
         saveError = 'Der Plan wurde erneut geändert. Bitte vergleiche die betroffenen Tage noch einmal.';
       });
     } catch (_) {
       if (mounted) {
-        update(
+        updatePlanning(
           () => saveError = 'Der Vergleich konnte nicht gespeichert werden. Bitte erneut versuchen.',
         );
       }

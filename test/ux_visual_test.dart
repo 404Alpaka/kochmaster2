@@ -104,7 +104,10 @@ void main() {
     await capture('01b-plan-empty');
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('home-create-plan')));
+    await tester.tap(find.text('Plan').last);
+    await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
+    await tester.tap(find.byKey(const ValueKey('week-primary-action')));
     await tester.pumpAndSettle();
     await capture('02-preferences');
     await tester.tap(find.byKey(const ValueKey('onboarding-market-REWE')));
@@ -155,7 +158,7 @@ void main() {
         .jumpTo(0);
     await tester.pumpAndSettle();
     await capture('01c-start-planned');
-    await reveal(tester, find.byKey(const ValueKey('home-kitchen-shortcuts')));
+    await reveal(tester, find.byKey(const ValueKey('home-open-shopping')));
     await capture('01d-start-kitchen');
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();

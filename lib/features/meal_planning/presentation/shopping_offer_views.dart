@@ -70,13 +70,13 @@ extension _ShoppingOfferViews on _PlanningPageState {
               key: const ValueKey('shopping-list-tab'),
               label: const Text('Einkaufsliste'),
               selected: !shoppingOffersVisible,
-              onSelected: (_) => update(() => shoppingOffersVisible = false),
+              onSelected: (_) => updateUi(() => shoppingOffersVisible = false),
             ),
           ChoiceChip(
             key: const ValueKey('shopping-offers-tab'),
             label: const Text('Angebote'),
             selected: shoppingOffersVisible,
-            onSelected: (_) => update(() => shoppingOffersVisible = true),
+            onSelected: (_) => updateUi(() => shoppingOffersVisible = true),
           ),
         ],
       ),
@@ -165,7 +165,7 @@ extension _ShoppingOfferViews on _PlanningPageState {
     final pack = offer.packageFor(item);
     if (pack == null) return false;
     offersController.select(scope, item, offer);
-    update(() => shoppingPackageSizes[shoppingItemKey(item)] = pack);
+    updateUi(() => shoppingPackageSizes[shoppingItemKey(item)] = pack);
     savePreferences();
     return true;
   }

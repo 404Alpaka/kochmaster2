@@ -234,7 +234,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
     ];
   }
 
-  void editWeeklyReview() => update(() {
+  void editWeeklyReview() => updatePlanning(() {
     reviewDraft = Map<String, dynamic>.from(
       jsonDecode(jsonEncode(currentReview)) as Map,
     );
@@ -244,20 +244,20 @@ extension _WeeklyReviewViews on _PlanningPageState {
       for (final day in reviewedCookingDays) '$day': actualCookingStatus(day),
     };
     reviewError = null;
-    householdPage = 12;
+    householdPage = HouseholdScreen.reviewEditor;
   });
   List<Map<String, dynamic>> get expenseDraftRows =>
       (reviewDraft['expenses'] as List).cast<Map<String, dynamic>>();
   List<Map<String, dynamic>> get wasteDraftRows =>
       (reviewDraft['waste'] as List).cast<Map<String, dynamic>>();
-  void addReviewExpense() => update(
+  void addReviewExpense() => updatePlanning(
     () => expenseDraftRows.add({
       'key': '${DateTime.now().microsecondsSinceEpoch}',
       'amount': '',
       'date': dateKey(week),
     }),
   );
-  void addReviewWaste() => update(() {
+  void addReviewWaste() => updatePlanning(() {
     reviewDraft['noWaste'] = false;
     wasteDraftRows.add({
       'key': '${DateTime.now().microsecondsSinceEpoch}',
@@ -268,22 +268,23 @@ extension _WeeklyReviewViews on _PlanningPageState {
       'date': dateKey(week),
     });
   });
-  Widget reviewDateField(
-    Map<String, dynamic> row,
-    String label,
-  ) => TextButton.icon(
-    icon: const Icon(Icons.event_outlined, size: 18),
-    label: Text('$label: ${preparedDateLabel(row['date'])}'),
-    onPressed: () async {
-      final date = await showDatePicker(
-        context: context,
-        initialDate: DateTime.tryParse(row['date'] as String? ?? '') ?? week,
-        firstDate: week,
-        lastDate: week.add(const Duration(days: 6)),
+  Widget reviewDateField(Map<String, dynamic> row, String label) =>
+      TextButton.icon(
+        icon: const Icon(Icons.event_outlined, size: 18),
+        label: Text('$label: ${preparedDateLabel(row['date'])}'),
+        onPressed: () async {
+          final date = await showDatePicker(
+            context: context,
+            initialDate:
+                DateTime.tryParse(row['date'] as String? ?? '') ?? week,
+            firstDate: week,
+            lastDate: week.add(const Duration(days: 6)),
+          );
+          if (date != null && mounted) {
+            updatePlanning(() => row['date'] = dateKey(date));
+          }
+        },
       );
-      if (date != null && mounted) update(() => row['date'] = dateKey(date));
-    },
-  );
   List<Widget> weeklyReviewEditor() => [
     gap(14),
     title('Die Woche vervollständigen.'),
@@ -338,7 +339,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
           Expanded(child: reviewDateField(row, 'Einkauf')),
           IconButton(
             tooltip: 'Einkauf entfernen',
-            onPressed: () => update(() => expenseDraftRows.remove(row)),
+            onPressed: () => updatePlanning(() => expenseDraftRows.remove(row)),
             icon: const Icon(Icons.close),
           ),
         ],
@@ -350,7 +351,8 @@ extension _WeeklyReviewViews on _PlanningPageState {
       contentPadding: EdgeInsets.zero,
       title: const Text('Alle zugehörigen Einkaufsbeträge sind vollständig.'),
       value: reviewDraft['expensesComplete'] == true,
-      onChanged: (v) => update(() => reviewDraft['expensesComplete'] = v),
+      onChanged: (v) =>
+          updatePlanning(() => reviewDraft['expensesComplete'] = v),
     ),
     gap(14),
     TextFormField(
@@ -407,7 +409,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
           Expanded(child: reviewDateField(row, 'Tag')),
           IconButton(
             tooltip: 'Abfalleintrag entfernen',
-            onPressed: () => update(() => wasteDraftRows.remove(row)),
+            onPressed: () => updatePlanning(() => wasteDraftRows.remove(row)),
             icon: const Icon(Icons.close),
           ),
         ],
@@ -420,7 +422,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
         contentPadding: EdgeInsets.zero,
         title: const Text('Ausdrücklich keinen Abfall gemeldet'),
         value: reviewDraft['noWaste'] == true,
-        onChanged: (v) => update(() => reviewDraft['noWaste'] = v),
+        onChanged: (v) => updatePlanning(() => reviewDraft['noWaste'] = v),
       ),
     gap(18),
     surveyCard(
@@ -464,7 +466,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
         !completeValid ||
         !wasteValid ||
         (estimate.isNotEmpty && !validNonnegative(estimate))) {
-      update(
+      updatePlanning(
         () => reviewError = 'Bitte gültige Beträge und positive Abfallmengen mit Namen und Einheit eintragen. Vollständige Einkäufe dürfen keine fehlenden Beträge enthalten.',
       );
       return;
@@ -486,16 +488,16 @@ extension _WeeklyReviewViews on _PlanningPageState {
         });
       }
     }
-    update(() {
+    updatePlanning(() {
       weeklyReviews[dateKey(week)] = Map<String, dynamic>.from(
         jsonDecode(jsonEncode(reviewDraft)) as Map,
       );
-      householdPage = 11;
+      householdPage = HouseholdScreen.review;
     });
     savePreferences();
   }
 
-  void openReviewSuggestions() => update(() {
+  void openReviewSuggestions() => updatePlanning(() {
     reviewSuggestions.clear();
     reviewReasonDraft = currentReview['reason'] as String? ?? '';
     if (canSuggestFewerDays) reviewSuggestions.add('days');
@@ -505,14 +507,14 @@ extension _WeeklyReviewViews on _PlanningPageState {
     if (preparedMeals.any((m) => preparedAvailable(m) > 0)) {
       reviewSuggestions.add('leftovers');
     }
-    householdPage = 13;
+    householdPage = HouseholdScreen.nextWeek;
   });
   Widget reviewSuggestion(String key, String heading, String body) => Padding(
     padding: const EdgeInsets.only(bottom: 18),
     child: surveyChoice(
       heading,
       reviewSuggestions.contains(key),
-      () => update(() {
+      () => updatePlanning(() {
         if (!reviewSuggestions.add(key)) reviewSuggestions.remove(key);
       }),
       subtitle: body,
@@ -603,14 +605,14 @@ extension _WeeklyReviewViews on _PlanningPageState {
     savePreferences();
     await changeWeek(1);
     if (!mounted || loadError != null) return;
-    update(() {
+    updatePlanning(() {
       if (fewerDays != null) {
         planningDays = fewerDays;
         startDay = 0;
         selectedPlanningDays = null;
       }
-      tab = 1;
-      householdPage = 0;
+      tab = AppSection.plan;
+      householdPage = HouseholdScreen.profile;
       surveyStep = 3;
       draft = null;
       proposalConfirmed = false;
@@ -619,9 +621,9 @@ extension _WeeklyReviewViews on _PlanningPageState {
   }
 
   Widget weeklyReviewActionBar() {
-    final label = householdPage == 11
+    final label = householdPage == HouseholdScreen.review
         ? 'Ist-Werte ergänzen'
-        : householdPage == 12
+        : householdPage == HouseholdScreen.reviewEditor
         ? 'Einträge für den Rückblick speichern'
         : 'Mit diesen Wünschen weiterplanen';
     return Center(
@@ -639,9 +641,10 @@ extension _WeeklyReviewViews on _PlanningPageState {
                   onPressed: saving || loading
                       ? null
                       : () {
-                          if (householdPage == 11) {
+                          if (householdPage == HouseholdScreen.review) {
                             editWeeklyReview();
-                          } else if (householdPage == 12) {
+                          } else if (householdPage ==
+                              HouseholdScreen.reviewEditor) {
                             saveWeeklyReview();
                           } else {
                             applyReviewSuggestions();
@@ -652,7 +655,7 @@ extension _WeeklyReviewViews on _PlanningPageState {
               ),
               gap(8),
               Text(
-                householdPage == 13
+                householdPage == HouseholdScreen.nextWeek
                     ? 'Nur ausgewählte Wünsche für die nächste Woche verwenden.'
                     : 'Planwerte und tatsächliche Einträge bleiben getrennt.',
                 textAlign: TextAlign.center,

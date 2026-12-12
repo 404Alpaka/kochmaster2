@@ -56,3 +56,6 @@ app.*.map.json
 # Private receipt inspection files
 /tmp/pdfs/
 /tmp/
+
+# Eine Arbeitskopie im Repository-Hauptverzeichnis.
+/kochmaster/

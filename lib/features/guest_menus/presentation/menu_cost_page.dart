@@ -1,9 +1,10 @@
+import '../../../core/formatters.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/menu_event.dart';
 
-String menuEuro(double value) =>
-    '${value.toStringAsFixed(2).replaceAll('.', ',')} €';
+String menuEuro(double value) => formatEuro(value);
 
 class MenuCostPage extends StatefulWidget {
   const MenuCostPage({

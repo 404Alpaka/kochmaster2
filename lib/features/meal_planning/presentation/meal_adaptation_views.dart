@@ -133,9 +133,14 @@ extension _MealAdaptationViews on _PlanningPageState {
     final previous = day == null ? null : plan[day];
     final source = previous?.recipe ?? recipe;
     if (source == null || source.ingredients.isEmpty) return;
-    if(source.householdVariants.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text(
-        'Für Änderungen je Person die Essensprofile anpassen und den Vorschlag neu erstellen.')));
+    if (source.householdVariants.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Für Änderungen je Person die Essensprofile anpassen und den Vorschlag neu erstellen.',
+          ),
+        ),
+      );
       return;
     }
     final targetWeek = week;
@@ -159,7 +164,9 @@ extension _MealAdaptationViews on _PlanningPageState {
       return;
     }
     if (day == null) {
-      if (identical(openedRecipe, source)) update(() => openedRecipe = result);
+      if (identical(openedRecipe, source)) {
+        updatePlanning(() => openedRecipe = result);
+      }
       return;
     }
     if (!identical(plan[day], previous) || !canAdaptMeal(day)) return;

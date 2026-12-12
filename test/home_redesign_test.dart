@@ -1,6 +1,16 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase/supabase.dart';
 import 'package:kochmaster/core/theme/app_theme.dart';
+import 'package:kochmaster/features/auth/data/session_storage.dart';
+import 'package:kochmaster/features/auth/presentation/account_page.dart';
 import 'package:kochmaster/features/meal_planning/data/weekly_plan_repository.dart';
 import 'package:kochmaster/features/meal_planning/domain/meal_plan.dart';
 import 'package:kochmaster/features/meal_planning/presentation/app_bottom_navigation.dart';
@@ -12,33 +22,142 @@ import 'planning_page_test.dart' show MemoryWeekStore;
 import 'scroll_helpers.dart';
 
 void main() {
-  const missingPhoto = Recipe(
-    id: 'long-no-photo',
-    name: 'Warmer Reis-Kichererbsen-Salat mit Tomaten und frischen Kräutern',
-    minutes: 25,
-    servings: 2,
-    ingredients: [IngredientAmount('rice', 'Reis', 150, 'g')],
-    steps: ['Garen und servieren.'],
-  );
-  final recipes = [...DemoRecipeRepository().getAll(), missingPhoto];
-  final today = DateTime.now().weekday - 1;
-  final week = mondayOf(DateTime.now());
+  final recipes = DemoRecipeRepository().getAll();
+  final today = DateTime.now();
+  final week = mondayOf(today);
+  const preview = ValueKey('home-overview-preview');
   Future<MemoryWeekStore> open(
     WidgetTester tester, {
     double width = 390,
     bool dark = false,
     double scale = 1,
     bool planned = false,
+    bool stocked = true,
+    bool liveGuest = false,
+    bool shoppingOnly = false,
+    bool signedIn = false,
+    List<Recipe>? catalog,
+    Map<String, Object?> preferences = const {},
   }) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final user = signedIn
+        ? User.fromJson({
+            'id': 'home-member',
+            'aud': 'authenticated',
+            'app_metadata': <String, dynamic>{},
+            'user_metadata': <String, dynamic>{},
+            'created_at': '2026-12-01T12:00:00Z',
+          })
+        : null;
+    await writeSessionDurable(
+      'mise-preferences-${user?.id ?? 'guest'}',
+      jsonEncode({
+        if (stocked)
+          'pantry': [
+            {
+              'ingredientId': 'spinach',
+              'name': 'Spinat',
+              'amount': '150 g',
+              'expires': dateKey(today),
+            },
+            {'ingredientId': 'pasta', 'name': 'Nudeln', 'amount': '200 g'},
+            {'ingredientId': 'tomato', 'name': 'Tomaten', 'amount': '300 g'},
+            {
+              'ingredientId': 'yogurt',
+              'name': 'Joghurt',
+              'amount': '200 g',
+              'expires': dateKey(today.add(const Duration(days: 2))),
+            },
+            {
+              'ingredientId': 'mushrooms',
+              'name': 'Champignons',
+              'amount': '200 g',
+              'expires': dateKey(today.add(const Duration(days: 3))),
+            },
+          ],
+        if (stocked)
+          'preparedMeals': [
+            {
+              'id': 'lasagne',
+              'name': 'Gemüse-Lasagne',
+              'portions': 2,
+              'location': 'Kühlschrank',
+              'cookedOn': dateKey(today),
+              'storedOn': dateKey(today),
+            },
+          ],
+        if (stocked || shoppingOnly)
+          'pantryShoppingItems': [
+            {
+              'ingredient_id': 'milk',
+              'name': 'Milch',
+              'quantity': 1,
+              'unit': 'l',
+            },
+            {
+              'ingredient_id': 'apple',
+              'name': 'Äpfel',
+              'quantity': 3,
+              'unit': 'Stück',
+            },
+            {
+              'ingredient_id': 'bread',
+              'name': 'Brot',
+              'quantity': 1,
+              'unit': 'Stück',
+            },
+          ],
+        ...preferences,
+      }),
+    );
     final store = MemoryWeekStore();
     if (planned) {
       store.rows[dateKey(week)] = WeeklyPlan(
-        meals: {today: PlannedMeal(recipes.first, 4)},
+        meals: {today.weekday - 1: PlannedMeal(recipes.first, 4)},
       ).toJson();
+    }
+    final client = liveGuest
+        ? await tester.runAsync(
+            () async => SupabaseClient(
+              'https://example.supabase.co',
+              'public-key',
+              httpClient: MockClient(
+                (_) async => http.Response(
+                  '[]',
+                  200,
+                  headers: {'content-type': 'application/json'},
+                ),
+              ),
+            ),
+          )
+        : null;
+    if (client != null) {
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(client.dispose);
+      });
+    }
+    if (const bool.fromEnvironment('CAPTURE_DESIGN')) {
+      await tester.runAsync(() async {
+        for (final (family, path) in [
+          ('Ahem', 'C:/Windows/Fonts/segoeui.ttf'),
+          ('Roboto', 'C:/Windows/Fonts/segoeui.ttf'),
+          ('HankenGrotesk', 'assets/fonts/HankenGrotesk-Regular.ttf'),
+          ('HankenGrotesk', 'assets/fonts/HankenGrotesk-Bold.ttf'),
+          (
+            'MaterialIcons',
+            'C:/Users/klaeh/develop/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+          ),
+        ]) {
+          await ui.loadFontFromList(
+            await File(path).readAsBytes(),
+            fontFamily: family,
+          );
+        }
+      });
     }
     await tester.pumpWidget(
       MaterialApp(
@@ -48,42 +167,69 @@ void main() {
               .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: PlanningPage(recipes: recipes, isDemo: true, store: store),
+        home: RepaintBoundary(
+          key: preview,
+          child: PlanningPage(
+            recipes: catalog ?? recipes,
+            isDemo: true,
+            store: store,
+            client: client,
+            user: user,
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
     return store;
   }
 
+  Future<void> capture(WidgetTester tester, String name) async {
+    if (!const bool.fromEnvironment('CAPTURE_DESIGN')) return;
+    await tester.runAsync(() async {
+      final context = tester.element(find.byKey(preview));
+      for (final source in [
+        'assets/images/pantry-spinach.png',
+        'assets/images/pantry-yogurt.png',
+        'assets/images/pantry-mushrooms.png',
+        ...recipes.map((recipe) => recipe.imageUrl).whereType<String>(),
+      ]) {
+        await precacheImage(AssetImage(source), context);
+      }
+    });
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      final image = await tester
+          .renderObject<RenderRepaintBoundary>(find.byKey(preview))
+          .toImage(pixelRatio: 2);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      await Directory('build/design').create(recursive: true);
+      await File('build/design/home-overview-$name.png')
+          .writeAsBytes(bytes!.buffer.asUint8List());
+      image.dispose();
+    });
+  }
+
   for (final width in [320.0, 390.0, 1280.0]) {
     for (final dark in [false, true]) {
       testWidgets(
-        'Home fits $width with enlarged text, dark=$dark, without floating overlays',
+        'Kitchen overview fits $width, dark=$dark, with enlarged text',
         (tester) async {
           await open(tester, width: width, dark: dark, scale: 1.6);
           expect(find.byType(FloatingActionButton), findsNothing);
-          final assistant = find.byKey(
-            const ValueKey('home-cooking-assistant'),
-          );
+          expect(find.text('2 Portionen'), findsOneWidget);
+          expect(find.text('3 Artikel'), findsOneWidget);
+          expect(find.text('Zuerst verbrauchen'), findsOneWidget);
+          expect(find.byKey(const ValueKey('home-create-plan')), findsNothing);
           expect(
-            tester.getRect(assistant).bottom,
-            lessThan(
-              tester
-                  .getRect(find.byKey(const ValueKey('home-create-plan')))
-                  .top,
-            ),
+            find.byKey(const ValueKey('home-browse-recipes')),
+            findsNothing,
           );
           await reveal(
             tester,
-            find.byKey(const ValueKey('home-browse-recipes')),
+            find.byKey(const ValueKey('home-start-cooking')),
           );
-          expect(find.text('Noch kein Rezeptbild'), findsNothing);
-          final kitchens = find.byKey(const ValueKey('home-kitchen-shortcuts'));
-          await reveal(tester, kitchens);
-          expect(find.text('Deine Küche'), findsOneWidget);
-          expect(find.text('Deine Woche ist noch frei'), findsNothing);
-          await reveal(tester, find.byKey(const ValueKey('home-open-pantry')));
-          await tester.tap(find.byKey(const ValueKey('home-open-pantry')));
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.text('Vorrat').last);
           await tester.pumpAndSettle();
           expect(
             tester
@@ -97,31 +243,155 @@ void main() {
     }
   }
   testWidgets(
-    'Today meal is the primary action and never repeated among recipe ideas',
+    'Stock recommendation starts cooking without changing the saved plan',
     (tester) async {
-      final store = await open(tester, planned: true);
-      expect(find.text('Dein erster Wochenplan'), findsNothing);
-      expect(find.byKey(const ValueKey('home-today-card')), findsOneWidget);
-      expect(
-        find.byKey(ValueKey('home-idea-${recipes.first.id}')),
-        findsNothing,
-      );
+      final store = await open(tester);
+      expect(find.text('Mit deinem Vorrat'), findsOneWidget);
+      await capture(tester, 'light');
+      await reveal(tester, find.byKey(const ValueKey('home-start-cooking')));
       await tester.tap(find.byKey(const ValueKey('home-start-cooking')));
       await tester.pumpAndSettle();
       expect(find.text('Zeit zu kochen.'), findsOneWidget);
-      expect(find.text('4 Portionen'), findsOneWidget);
       expect(store.saveCalls, 0);
       expect(tester.takeException(), isNull);
     },
   );
   testWidgets(
-    'Grouped shopping shortcut opens the existing basket without changing the plan',
+    'Planned meal retains its portions and is not duplicated as a recommendation',
     (tester) async {
       final store = await open(tester, planned: true);
-      final before = store.rows.toString();
+      expect(find.byKey(const ValueKey('home-today-card')), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('home-idea-${recipes.first.id}')),
+        findsNothing,
+      );
+      await reveal(tester, find.byKey(const ValueKey('home-start-cooking')));
+      await tester.tap(find.byKey(const ValueKey('home-start-cooking')));
+      await tester.pumpAndSettle();
+      expect(find.text('4 Portionen'), findsOneWidget);
+      expect(store.saveCalls, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  for (final dark in [false, true]) {
+    testWidgets('Member home leads with the planned meal, dark=$dark', (
+      tester,
+    ) async {
+      final store = await open(
+        tester,
+        signedIn: true,
+        planned: true,
+        stocked: false,
+        shoppingOnly: true,
+        width: 487,
+        dark: dark,
+        preferences: {
+          'pantry': [
+            {'ingredientId': 'rice', 'name': 'Reis', 'amount': '1 kg'},
+          ],
+        },
+      );
+      final meal = find.byKey(const ValueKey('home-today-card'));
       final shopping = find.byKey(const ValueKey('home-open-shopping'));
-      await reveal(tester, shopping);
-      await tester.tap(shopping);
+      final pantry = find.byKey(const ValueKey('home-pantry-empty'));
+      expect(
+        tester.getTopLeft(meal).dy,
+        lessThan(tester.getTopLeft(shopping).dy),
+      );
+      expect(
+        tester.getTopLeft(shopping).dy,
+        lessThan(tester.getTopLeft(pantry).dy),
+      );
+      expect(find.byKey(const ValueKey('home-account-invite')), findsNothing);
+      expect(find.byKey(const ValueKey('home-next-inspiration')), findsNothing);
+      expect(find.byKey(const ValueKey('home-prepared-summary')), findsNothing);
+      expect(find.text('0 Portionen'), findsNothing);
+      expect(
+        find.text('Lebensmittel mit nahem Datum werden hier zuerst angezeigt.'),
+        findsNothing,
+      );
+      await capture(tester, dark ? 'member-dark' : 'member-light');
+      await tester.tap(find.byKey(const ValueKey('recipe-save-pasta')));
+      await tester.pumpAndSettle();
+      final saved =
+          jsonDecode(readSession('mise-preferences-home-member')!) as Map;
+      expect(saved['rememberedRecipes'], contains('pasta'));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.tap(find.byKey(const ValueKey('home-start-cooking')));
+      await tester.pumpAndSettle();
+      expect(find.text('4 Portionen'), findsOneWidget);
+      expect(store.saveCalls, 0);
+      expect(tester.takeException(), isNull);
+    });
+  }
+  for (final width in [320.0, 390.0, 1280.0]) {
+    for (final dark in [false, true]) {
+      testWidgets('Member home fits $width, dark=$dark, with enlarged text', (
+        tester,
+      ) async {
+        final store = await open(
+          tester,
+          signedIn: true,
+          planned: true,
+          width: width,
+          dark: dark,
+          scale: 1.6,
+        );
+        expect(find.byKey(const ValueKey('home-today-card')), findsOneWidget);
+        expect(find.text('Zuerst verbrauchen'), findsOneWidget);
+        expect(find.text('2 Portionen'), findsOneWidget);
+        // Three planned ingredients and three manually added purchases.
+        expect(find.text('6 Artikel'), findsOneWidget);
+        expect(find.byKey(const ValueKey('home-account-invite')), findsNothing);
+        await reveal(tester, find.byKey(const ValueKey('home-open-shopping')));
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byKey(const ValueKey('home-open-shopping')));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
+              .selectedTab,
+          3,
+        );
+        await reveal(tester, find.text('Milch'));
+        expect(find.text('Milch'), findsOneWidget);
+        expect(store.saveCalls, 0);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+  testWidgets(
+    'Member without a planned meal keeps inspiration and stock status',
+    (tester) async {
+      final store = await open(
+        tester,
+        signedIn: true,
+        stocked: false,
+        preferences: {
+          'pantry': [
+            {'ingredientId': 'apple', 'name': 'Apfel', 'amount': '1 Stück'},
+          ],
+        },
+      );
+      expect(find.byKey(const ValueKey('home-account-invite')), findsNothing);
+      expect(find.byKey(const ValueKey('home-today-card')), findsNothing);
+      expect(find.byKey(const ValueKey('home-pantry-empty')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home-next-inspiration')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('home-inspiration-rice')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('recipe-save-rice')), findsOneWidget);
+      expect(store.saveCalls, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'Summary opens the real shopping list without changing the plan',
+    (tester) async {
+      final store = await open(tester);
+      await tester.tap(find.byKey(const ValueKey('home-open-shopping')));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -129,9 +399,247 @@ void main() {
             .selectedTab,
         3,
       );
-      expect(store.rows.toString(), before);
+      expect(find.text('Milch'), findsOneWidget);
       expect(store.saveCalls, 0);
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets(
+    'Prepared summary opens stored meals and pantry tiles open the actual ingredient',
+    (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Vorrat bearbeiten: Spinat'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextFormField), findsWidgets);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('home-prepared-summary')));
+      await tester.pumpAndSettle();
+      expect(find.text('Gemüse-Lasagne'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('Empty home does not fabricate meals or ingredients', (
+    tester,
+  ) async {
+    await open(tester, stocked: false, liveGuest: true);
+    expect(find.text('0 Portionen'), findsNothing);
+    expect(find.text('0 Artikel'), findsNothing);
+    expect(find.byKey(const ValueKey('home-pantry-setup')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-account-invite')), findsOneWidget);
+    expect(find.text('Kochinspiration'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-start-cooking')), findsNothing);
+    await capture(tester, 'empty');
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Other inspiration cycles through distinct eligible recipes', (
+    tester,
+  ) async {
+    final noPhoto = Recipe(
+      id: 'soup',
+      name: 'Tomatensuppe',
+      minutes: 15,
+      servings: 2,
+      ingredients: recipes.first.ingredients,
+      steps: const ['Zubereiten.'],
+    );
+    final store = await open(
+      tester,
+      stocked: false,
+      catalog: [...recipes, recipes.first, noPhoto],
+    );
+    final next = find.byKey(const ValueKey('home-next-inspiration'));
+    for (final id in ['pasta', 'rice', 'soup', 'pasta']) {
+      expect(find.byKey(ValueKey('home-inspiration-$id')), findsOneWidget);
+      await reveal(tester, next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+    expect(store.saveCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Other inspiration keeps dietary, hidden and time restrictions', (
+    tester,
+  ) async {
+    Recipe idea(
+      String id, {
+      int minutes = 20,
+      Set<String> diets = const {'Vegan'},
+      Set<String> allergens = const {},
+      Set<String>? mealTypes,
+    }) => Recipe(
+      id: id,
+      name: id,
+      minutes: minutes,
+      servings: 2,
+      ingredients: recipes.first.ingredients,
+      steps: const ['Zubereiten.'],
+      verifiedDiets: diets,
+      verifiedAllergens: allergens,
+      mealTypes: mealTypes,
+    );
+    await open(
+      tester,
+      stocked: false,
+      catalog: [
+        idea('allowed-a'),
+        idea('hidden'),
+        idea('meat', diets: {}),
+        idea('milk', allergens: {'Milch'}),
+        idea('breakfast', mealTypes: {'breakfast'}),
+        idea('slow', minutes: 45),
+        idea('allowed-b'),
+      ],
+      preferences: {
+        'hiddenRecipes': ['hidden'],
+        'survey': {
+          'diet': 'Vegan',
+          'exclusions': ['Milch'],
+          'minutes': 30,
+        },
+      },
+    );
+    final next = find.byKey(const ValueKey('home-next-inspiration'));
+    for (final id in ['allowed-a', 'allowed-b', 'allowed-a']) {
+      expect(find.byKey(ValueKey('home-inspiration-$id')), findsOneWidget);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('A single eligible inspiration disables Other idea', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      stocked: false,
+      preferences: {
+        'hiddenRecipes': ['rice'],
+      },
+    );
+    expect(
+      find.byKey(const ValueKey('home-inspiration-pasta')),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<TextButton>(
+            find.byKey(const ValueKey('home-next-inspiration')),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Guest can save an inspiration and keep it when returning home', (
+    tester,
+  ) async {
+    final store = await open(tester, stocked: false);
+    await tester.tap(find.byKey(const ValueKey('home-next-inspiration')));
+    await tester.pumpAndSettle();
+    final bookmark = find.byKey(const ValueKey('recipe-save-rice'));
+    await reveal(tester, bookmark);
+    await tester.tap(bookmark);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Gemerkt: Brokkoli-Reis-Pfanne'), findsOneWidget);
+    final saved = jsonDecode(readSession('mise-preferences-guest')!) as Map;
+    expect(saved['rememberedRecipes'], contains('rice'));
+    await tester.pump(const Duration(seconds: 5));
+    await reveal(tester, find.byKey(const ValueKey('home-open-inspiration')));
+    await tester.tap(find.byKey(const ValueKey('home-open-inspiration')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Start'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-inspiration-rice')), findsOneWidget);
+    expect(find.byTooltip('Gemerkt: Brokkoli-Reis-Pfanne'), findsOneWidget);
+    expect(store.saveCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+  for (final width in [320.0, 390.0]) {
+    for (final dark in [false, true]) {
+      testWidgets(
+        'Empty live guest fits $width, dark=$dark, with enlarged text',
+        (tester) async {
+          final store = await open(
+            tester,
+            stocked: false,
+            liveGuest: true,
+            width: width,
+            dark: dark,
+            scale: 1.6,
+          );
+          expect(
+            find.byKey(const ValueKey('home-prepared-summary')),
+            findsNothing,
+          );
+          expect(
+            find.byKey(const ValueKey('home-open-shopping')),
+            findsNothing,
+          );
+          await reveal(
+            tester,
+            find.byKey(const ValueKey('home-add-first-ingredient')),
+          );
+          expect(tester.takeException(), isNull);
+          await reveal(
+            tester,
+            find.byKey(const ValueKey('home-open-inspiration')),
+          );
+          await tester.tap(find.byKey(const ValueKey('home-open-inspiration')));
+          await tester.pumpAndSettle();
+          expect(find.widgetWithText(TextButton, 'Start'), findsOneWidget);
+          expect(store.saveCalls, 0);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+  testWidgets('Guest sign-in hint opens the existing account screen', (
+    tester,
+  ) async {
+    final store = await open(tester, stocked: false, liveGuest: true);
+    await tester.tap(find.byKey(const ValueKey('home-sign-in')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AccountPage), findsOneWidget);
+    expect(store.saveCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Guest can add a first ingredient without signing in', (
+    tester,
+  ) async {
+    final store = await open(tester, stocked: false);
+    await reveal(
+      tester,
+      find.byKey(const ValueKey('home-add-first-ingredient')),
+    );
+    await tester.tap(find.byKey(const ValueKey('home-add-first-ingredient')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsWidgets);
+    expect(find.byType(AccountPage), findsNothing);
+    expect(store.saveCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets(
+    'A single positive shopping count remains visible without a zero tile',
+    (tester) async {
+      await open(
+        tester,
+        stocked: false,
+        shoppingOnly: true,
+        width: 320,
+        scale: 1.6,
+      );
+      expect(find.byKey(const ValueKey('home-prepared-summary')), findsNothing);
+      expect(find.text('3 Artikel'), findsOneWidget);
+      expect(find.text('0 Portionen'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('Dark home keeps actual stock and recommendations readable', (
+    tester,
+  ) async {
+    await open(tester, dark: true);
+    await capture(tester, 'dark');
+    expect(tester.takeException(), isNull);
+  });
 }

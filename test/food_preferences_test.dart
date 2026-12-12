@@ -13,7 +13,7 @@ import 'scroll_helpers.dart';
 
 void main() {
   testWidgets(
-    'Home preferences are retained on reopening and leave existing week intact',
+    'Profile preferences are retained on reopening and leave existing week intact',
     (tester) async {
       tester.view.physicalSize = const Size(390, 1000);
       tester.view.devicePixelRatio = 1;
@@ -44,9 +44,11 @@ void main() {
       );
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      final card = find.byKey(const ValueKey('food-preferences-card'));
-      await reveal(tester, card);
-      await tester.tap(card);
+      await tester.tap(find.byTooltip('Zum Profil'));
+      await tester.pumpAndSettle();
+      final preferencesEntry = find.text('Essenspräferenzen');
+      await reveal(tester, preferencesEntry);
+      await tester.tap(preferencesEntry);
       await tester.pumpAndSettle();
       final rewe = find.widgetWithText(FilterChip, 'REWE');
       await reveal(tester, rewe);
@@ -77,7 +79,8 @@ void main() {
       await tester.tap(find.text('Präferenzen übernehmen'));
       await tester.pumpAndSettle();
       expect(store.rows.toString(), original);
-      expect(card, findsNothing);
+      await tester.tap(find.text('Start').last);
+      await tester.pumpAndSettle();
       final profile = find.byTooltip('Zum Profil');
       await reveal(tester, profile, delta: -200);
       await tester.tap(profile);
@@ -106,49 +109,49 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Completed preferences hide home card and skip repeat budget step',
-    (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: PlanningPage(
-            isDemo: true,
-            recipes: DemoRecipeRepository().getAll(),
-          ),
+  testWidgets('Completed profile preferences skip repeat budget step', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PlanningPage(
+          isDemo: true,
+          recipes: DemoRecipeRepository().getAll(),
         ),
-      );
-      await tester.pumpAndSettle();
-      final card = find.byKey(const ValueKey('food-preferences-card'));
-      await reveal(tester, card);
-      await tester.tap(card);
-      await tester.pumpAndSettle();
-      final enableBudget = find.widgetWithText(
-        SwitchListTile,
-        'Budget festlegen',
-      );
-      await reveal(tester, enableBudget);
-      await tester.tap(enableBudget);
-      await tester.pumpAndSettle();
-      final budget = find.byKey(const ValueKey('food-preferences-budget'));
-      await reveal(tester, budget);
-      await tester.enterText(budget, '40');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Präferenzen übernehmen'));
-      await tester.pumpAndSettle();
-      expect(card, findsNothing);
-      await tester.tap(find.text('Plan'));
-      await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
-      await tester.tap(find.byKey(const ValueKey('week-primary-action')));
-      await tester.pumpAndSettle();
-      expect(find.byType(FoodPreferencesPage), findsNothing);
-      expect(find.text('Dein Wochenvorschlag'), findsOneWidget);
-      expect(find.text('Was darf dein Plan kosten?'), findsNothing);
-      expect(find.textContaining('Budgetkonflikt'), findsNothing);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Zum Profil'));
+    await tester.pumpAndSettle();
+    final preferencesEntry = find.text('Essenspräferenzen');
+    await reveal(tester, preferencesEntry);
+    await tester.tap(preferencesEntry);
+    await tester.pumpAndSettle();
+    final enableBudget = find.widgetWithText(
+      SwitchListTile,
+      'Budget festlegen',
+    );
+    await reveal(tester, enableBudget);
+    await tester.tap(enableBudget);
+    await tester.pumpAndSettle();
+    final budget = find.byKey(const ValueKey('food-preferences-budget'));
+    await reveal(tester, budget);
+    await tester.enterText(budget, '40');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Präferenzen übernehmen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plan'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
+    await tester.tap(find.byKey(const ValueKey('week-primary-action')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FoodPreferencesPage), findsNothing);
+    expect(find.text('Dein Wochenvorschlag'), findsOneWidget);
+    expect(find.text('Was darf dein Plan kosten?'), findsNothing);
+    expect(find.textContaining('Budgetkonflikt'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('Invalid budget prevents accepting preferences', (tester) async {
     FoodPreferences? result;

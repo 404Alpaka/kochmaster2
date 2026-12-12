@@ -2,8 +2,8 @@ part of 'planning_page.dart';
 
 extension _RecipeDiscovery on _PlanningPageState {
   bool get recipeDiscoveryActive =>
-      tab == 0 &&
-      collectionPage == 0 &&
+      tab == AppSection.recipes &&
+      collectionPage == CollectionScreen.discovery &&
       openedRecipe == null &&
       cookingSession.page == 0;
 
@@ -113,7 +113,7 @@ extension _RecipeDiscovery on _PlanningPageState {
                 ? null
                 : IconButton(
                     tooltip: 'Suche löschen',
-                    onPressed: () => update(() {
+                    onPressed: () => updateUi(() {
                       query = '';
                       discoveryVisibleLimit = 12;
                       searchController.clear();
@@ -144,7 +144,7 @@ extension _RecipeDiscovery on _PlanningPageState {
               vertical: 13,
             ),
           ),
-          onChanged: (value) => update(() {
+          onChanged: (value) => updateUi(() {
             query = value;
             discoveryVisibleLimit = 12;
           }),
@@ -162,9 +162,9 @@ extension _RecipeDiscovery on _PlanningPageState {
       onCreate: admin
           ? (adminActionBusy ? null : () => adminRecipeAction('create'))
           : () => editPersonalRecipe(),
-      onImport: () => update(() {
-        collectionImportReturnPage = 0;
-        collectionPage = 3;
+      onImport: () => updateUi(() {
+        collectionImportReturnPage = CollectionScreen.discovery;
+        collectionPage = CollectionScreen.importRecipe;
         personalRecipeError = null;
       }),
     );
@@ -222,7 +222,7 @@ extension _RecipeDiscovery on _PlanningPageState {
         ? recipeFilter == filter && recipeCategory == null
         : recipeFilter == 0 && (recipeCategory ?? 'all') == key;
     final colors = Theme.of(context).colorScheme;
-    void select() => update(() {
+    void select() => updateUi(() {
       recipeFilter = filter == null || selected ? 0 : filter;
       discoveryVisibleLimit = 12;
       recipeCategory = filter != null || key == 'all' || recipeCategory == key
@@ -371,7 +371,7 @@ extension _RecipeDiscovery on _PlanningPageState {
       ),
     );
     if (selection != null && mounted) {
-      update(() {
+      updateUi(() {
         recipeFilter = 0;
         discoveryVisibleLimit = 12;
         recipeCategory = selection == 'all' ? null : selection;
@@ -452,7 +452,7 @@ extension _RecipeDiscovery on _PlanningPageState {
             _ => 'Suchergebnisse',
           },
           action: TextButton(
-            onPressed: () => update(() {
+            onPressed: () => updateUi(() {
               query = '';
               searchController.clear();
               recipeCategory = null;

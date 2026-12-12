@@ -56,8 +56,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await reveal(tester, find.byKey(const ValueKey('home-create-plan')));
-        await tester.tap(find.byKey(const ValueKey('home-create-plan')));
+        await tester.tap(find.text('Plan').last);
+        await tester.pumpAndSettle();
+        await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
+        await tester.tap(find.byKey(const ValueKey('week-primary-action')));
         await tester.pumpAndSettle();
         await tester.ensureVisible(
           find.byKey(const ValueKey('onboarding-market-REWE')),
@@ -109,8 +111,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await reveal(tester, find.byKey(const ValueKey('home-create-plan')));
-      await tester.tap(find.byKey(const ValueKey('home-create-plan')));
+      await tester.tap(find.text('Plan').last);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const ValueKey('week-primary-action')));
+      await tester.tap(find.byKey(const ValueKey('week-primary-action')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('onboarding-market-REWE')));
       await tester.pumpAndSettle();

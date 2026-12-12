@@ -29,22 +29,22 @@ extension _OfflineEditViews on _PlanningPageState {
           ? <String, dynamic>{}
           : sharedAccountData(snapshot),
     };
-    update(() => accountPending++);
+    updatePlanning(() => accountPending++);
     try {
       await offlineCache.saveAccountEdit(scope, edit);
       if (mounted) {
-        update(
+        updatePlanning(
           () => offlineNotice = 'Deine Änderungen sind lokal gespeichert und warten auf den Abgleich.',
         );
       }
     } catch (_) {
       if (mounted) {
-        update(
+        updatePlanning(
           () => accountError = 'Die Offline-Änderung konnte nicht dauerhaft gespeichert werden. Bitte Gerätespeicher prüfen.',
         );
       }
     } finally {
-      if (mounted) update(() => accountPending--);
+      if (mounted) updatePlanning(() => accountPending--);
     }
   }
 

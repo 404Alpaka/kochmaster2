@@ -42,6 +42,21 @@ seinen Sitzungszustand in
 [cooking_session.dart](../lib/features/meal_planning/presentation/cooking_session.dart);
 Planung, Vorrat und Einkauf werden schrittweise weiter entkoppelt.
 
+Die Refaktorierung vom 12.12.2026 ergänzt unabhängige Anwendungsklassen:
+`PantryState` verwaltet Vorrat und Reservierungen, `ShoppingState` bündelt
+Einkaufsdaten und ihre JSON-Konvertierung, `PlanningDraftStore` kapselt das
+bereichs- und wochengebundene Wiederherstellen und Speichern von Entwürfen.
+`PreparedMeal` hält Mahlzeiten typisiert und bewahrt unbekannte JSON-Metadaten.
+`WeeklyPlan` und die Kalenderhilfen liegen im Domain-Bereich; der bisherige
+Repository-Import exportiert sie für bestehende Aufrufer weiterhin.
+
+Die Navigation nutzt benannte Enums für Hauptbereiche und Unterseiten.
+`updateUi` aktualisiert die Oberfläche; `updatePlanning` speichert zusätzlich
+den Planungsentwurf. Koch-Timer benachrichtigen ihren eigenen Ansichtsbereich.
+Gemeinsame Anzeigeformatierungen liegen in `core/formatters.dart`, Titel und
+Metadaten der Rezeptkarten in `RecipeSummary`. Speicherkennungen, JSON-Schlüssel
+und Datenbank-Schnittstellen bleiben kompatibel.
+
 ## Geplanter Ausbau
 
 - Frühstücks- und Mittagsplanung als eigene Mahlzeitenbereiche ergänzen. Aktuell

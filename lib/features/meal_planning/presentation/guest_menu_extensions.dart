@@ -71,13 +71,13 @@ extension _GuestMenuExtensions on _PlanningPageState {
           'Das gemeinsame Menü kann gerade nicht geändert werden.';
     }
     final before = [...sharedMenuEvents];
-    update(() => menuBusy = true);
+    updatePlanning(() => menuBusy = true);
     try {
       await menuRepository!.save(household, event);
       if (!mounted || activeHouseholdId != household) {
         return 'Der Bereich wurde gewechselt.';
       }
-      update(() {
+      updatePlanning(() {
         sharedMenuEvents
           ..removeWhere((e) => e.id == event.id)
           ..add(event);
@@ -93,23 +93,26 @@ extension _GuestMenuExtensions on _PlanningPageState {
       }
       return accountFailure(error);
     } finally {
-      if (mounted) update(() => menuBusy = false);
+      if (mounted) updatePlanning(() => menuBusy = false);
     }
   }
 
   Future<String?> deleteSharedMenu(String id) async {
     final household = activeHouseholdId;
-    if (household == null || readOnlyPlanning || menuBusy || !sharedMenusReady) {
+    if (household == null ||
+        readOnlyPlanning ||
+        menuBusy ||
+        !sharedMenusReady) {
       return 'Du kannst dieses Menü gerade nicht entfernen.';
     }
     final before = [...sharedMenuEvents];
-    update(() => menuBusy = true);
+    updatePlanning(() => menuBusy = true);
     try {
       await menuRepository!.remove(household, id);
       if (!mounted || activeHouseholdId != household) {
         return 'Der Bereich wurde gewechselt.';
       }
-      update(() {
+      updatePlanning(() {
         sharedMenuEvents.removeWhere((e) => e.id == id);
         checked.removeAll(
           changedMenuIngredients(before, sharedMenuEvents, week),
@@ -120,7 +123,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
     } catch (error) {
       return accountFailure(error);
     } finally {
-      if (mounted) update(() => menuBusy = false);
+      if (mounted) updatePlanning(() => menuBusy = false);
     }
   }
 
@@ -141,7 +144,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
       personalCloudData,
       householdActive: activeHouseholdId != null,
     );
-    update(() => menuBusy = true);
+    updatePlanning(() => menuBusy = true);
     try {
       if (accountConnected) {
         personalRevision = await accountRepository!.save(
@@ -153,7 +156,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
         await writeSessionDurable(preferencesKey, jsonEncode(snapshot));
       }
       if (!mounted) return 'Die Ansicht wurde geschlossen.';
-      update(
+      updatePlanning(
         () => menuTemplates
           ..clear()
           ..addAll(next),
@@ -163,11 +166,11 @@ extension _GuestMenuExtensions on _PlanningPageState {
       return null;
     } catch (error) {
       if (mounted && accountConnected) {
-        update(() => accountError = accountFailure(error));
+        updatePlanning(() => accountError = accountFailure(error));
       }
       return accountFailure(error);
     } finally {
-      if (mounted) update(() => menuBusy = false);
+      if (mounted) updatePlanning(() => menuBusy = false);
     }
   }
 
@@ -182,7 +185,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, update) => AlertDialog(
+        builder: (context, updateDialog) => AlertDialog(
           title: const Text('Menü im Haushalt teilen'),
           content: SingleChildScrollView(
             child: Column(
@@ -201,7 +204,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
                     for (final h in choices)
                       DropdownMenuItem(value: h.id, child: Text(h.name)),
                   ],
-                  onChanged: (v) => update(() {
+                  onChanged: (v) => updateDialog(() {
                     target = v!;
                     approved = false;
                   }),
@@ -218,7 +221,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
                     'Menü, Gästenamen und Ernährungsangaben mit diesem Haushalt teilen',
                   ),
                   value: approved,
-                  onChanged: (v) => update(() => approved = v == true),
+                  onChanged: (v) => updateDialog(() => approved = v == true),
                 ),
               ],
             ),
@@ -298,7 +301,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
     final key = batch.ledgerKey(event);
     if (shoppingPurchaseLedger.containsKey(key)) return null;
     final nextMeals = [
-      ...preparedMeals.map((m) => Map<String, dynamic>.from(m)),
+      ...preparedMeals.map((meal) => meal.toJson()),
       batch.preparedMeal(event),
     ];
     final nextLedger = {...shoppingPurchaseLedger, key: batch.originalPortions};
@@ -307,7 +310,7 @@ extension _GuestMenuExtensions on _PlanningPageState {
       'preparedMeals': nextMeals,
       'shoppingPurchaseLedger': nextLedger,
     };
-    update(() => menuBusy = true);
+    updatePlanning(() => menuBusy = true);
     try {
       if (activeHouseholdId != null) {
         final shared = sharedAccountData(snapshot);
@@ -329,10 +332,10 @@ extension _GuestMenuExtensions on _PlanningPageState {
       if (!mounted || scope != offlineScope) {
         return 'Der Bereich wurde gewechselt.';
       }
-      update(() {
+      updatePlanning(() {
         preparedMeals
           ..clear()
-          ..addAll(nextMeals);
+          ..addAll(nextMeals.map(PreparedMeal.fromJson));
         shoppingPurchaseLedger
           ..clear()
           ..addAll(nextLedger);
@@ -345,11 +348,11 @@ extension _GuestMenuExtensions on _PlanningPageState {
       return null;
     } catch (error) {
       if (mounted && accountConnected) {
-        update(() => accountError = accountFailure(error));
+        updatePlanning(() => accountError = accountFailure(error));
       }
       return accountFailure(error);
     } finally {
-      if (mounted) update(() => menuBusy = false);
+      if (mounted) updatePlanning(() => menuBusy = false);
     }
   }
 }

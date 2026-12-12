@@ -99,9 +99,7 @@ class _TopToastState extends State<_TopToast> with TickerProviderStateMixin {
     } else {
       life =
           1 -
-          Curves.easeInCubic.transform(
-            (t - _leaveStart) / (1 - _leaveStart),
-          );
+          Curves.easeInCubic.transform((t - _leaveStart) / (1 - _leaveStart));
     }
     return life * (1 - Curves.easeInCubic.transform(_exit.value));
   }

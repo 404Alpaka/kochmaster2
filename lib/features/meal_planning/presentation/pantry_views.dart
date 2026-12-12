@@ -2,21 +2,21 @@ part of 'planning_page.dart';
 
 extension _PantryViews on _PlanningPageState {
   List<Widget> pantryFlow() => switch (pantryPage) {
-    1 => receiptView(),
-    2 => leftoversView(),
-    3 => preparedMealsView(),
-    4 => preparedStorageView(),
-    5 => preparedReplanView(),
-    6 => pantryRecipeSuggestionsView(),
+    PantryScreen.receipt => receiptView(),
+    PantryScreen.leftovers => leftoversView(),
+    PantryScreen.prepared => preparedMealsView(),
+    PantryScreen.storage => preparedStorageView(),
+    PantryScreen.replan => preparedReplanView(),
+    PantryScreen.suggestions => pantryRecipeSuggestionsView(),
     _ => pantryView(),
   };
 
   (double, String)? pantryAmount(Map<String, dynamic> item) {
-    return parseQuantity(item['amount'] as String?);
+    return PantryItem.fromJson(item).quantity;
   }
 
   String amountLabel(double value, String unit) =>
-      '${value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',')} ${unit == 'Packung' && value != 1 ? 'Packungen' : unit}'
+      '${formatDecimal(value, fractionDigits: 2)} ${unit == 'Packung' && value != 1 ? 'Packungen' : unit}'
           .trim();
   DateTime get pantryToday {
     final now = DateTime.now();
@@ -24,14 +24,7 @@ extension _PantryViews on _PlanningPageState {
   }
 
   int? daysUntilDue(Map<String, dynamic> item) {
-    final date = DateTime.tryParse(item['expires'] as String? ?? '');
-    return date == null
-        ? null
-        : DateTime(
-            date.year,
-            date.month,
-            date.day,
-          ).difference(pantryToday).inDays;
+    return PantryItem.fromJson(item).daysUntilDue(pantryToday);
   }
 
   String dueLabel(Map<String, dynamic> item) {
@@ -235,7 +228,7 @@ extension _PantryViews on _PlanningPageState {
         return;
       }
       if (!mounted) return;
-      update(
+      updateUi(
         () => pantryShoppingItems
           ..clear()
           ..addAll(extra),
@@ -503,7 +496,7 @@ extension _PantryViews on _PlanningPageState {
     final amountText = amountController.text;
     if (!mounted || result == null) return;
     if (!receipt && pantryActionsBlocked) return;
-    update(() {
+    updateUi(() {
       if (result == 'delete') {
         (receipt ? receiptDraft : pantry).remove(item);
         return;
@@ -523,8 +516,8 @@ extension _PantryViews on _PlanningPageState {
     if (!receipt) savePreferences();
   }
 
-  void startReceiptDemo() => update(() {
-    pantryPage = 1;
+  void startReceiptDemo() => updateUi(() {
+    pantryPage = PantryScreen.receipt;
     receiptIsDemo = true;
     receiptRecordExpense = false;
     receiptSource = 'Beispiel-Bon';
@@ -572,7 +565,10 @@ extension _PantryViews on _PlanningPageState {
           : receiptResolved);
 
   List<Widget> receiptView() => [
-    proposalBack('Zurück zum Vorrat', () => update(() => pantryPage = 0)),
+    proposalBack(
+      'Zurück zum Vorrat',
+      () => updateUi(() => pantryPage = PantryScreen.overview),
+    ),
     gap(14),
     title('Einkauf erkannt.'),
     gap(8),
@@ -596,7 +592,7 @@ extension _PantryViews on _PlanningPageState {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               value: item['selected'] != false,
-              onChanged: (value) => update(() {
+              onChanged: (value) => updateUi(() {
                 item['selected'] = value ?? false;
                 receiptResolved = false;
               }),
@@ -619,12 +615,12 @@ extension _PantryViews on _PlanningPageState {
                 TextButton(
                   onPressed: () async {
                     await editPantryProduct(item: item, receipt: true);
-                    if (mounted) update(() => receiptResolved = false);
+                    if (mounted) updateUi(() => receiptResolved = false);
                   },
                   child: const Text('Ändern'),
                 ),
                 TextButton(
-                  onPressed: () => update(() {
+                  onPressed: () => updateUi(() {
                     receiptDraft.remove(item);
                     receiptResolved = false;
                   }),
@@ -641,7 +637,7 @@ extension _PantryViews on _PlanningPageState {
     if (receiptDraft.length > 4)
       TextButton(
         onPressed: () =>
-            update(() => showAllReceiptItems = !showAllReceiptItems),
+            updateUi(() => showAllReceiptItems = !showAllReceiptItems),
         child: Text(
           showAllReceiptItems
               ? 'Weniger anzeigen ↑'
@@ -661,7 +657,7 @@ extension _PantryViews on _PlanningPageState {
         'Erst nach deiner Bestätigung werden die ausgewählten Produkte gespeichert.',
       ),
       value: receiptResolved,
-      onChanged: (value) => update(() => receiptResolved = value ?? false),
+      onChanged: (value) => updateUi(() => receiptResolved = value ?? false),
     ),
     gap(18),
     Text(
@@ -682,7 +678,7 @@ extension _PantryViews on _PlanningPageState {
       return;
     }
     final count = selectedReceiptItems.length;
-    update(() {
+    updateUi(() {
       if (receiptRecordExpense &&
           !receiptIsDemo &&
           receiptFingerprint != null) {
@@ -744,7 +740,7 @@ extension _PantryViews on _PlanningPageState {
         importedReceiptIds.add(receiptFingerprint!);
       }
       receiptDraft = [];
-      pantryPage = 0;
+      pantryPage = PantryScreen.overview;
       pantryFilter = 'Alle';
     });
     savePreferences();
@@ -782,7 +778,10 @@ extension _PantryViews on _PlanningPageState {
   List<Widget> leftoversView() {
     final recipe = selectedLeftover;
     return [
-      proposalBack('Zurück zum Vorrat', () => update(() => pantryPage = 0)),
+      proposalBack(
+        'Zurück zum Vorrat',
+        () => updateUi(() => pantryPage = PantryScreen.overview),
+      ),
       gap(14),
       title('Gutes bleibt nicht übrig.'),
       gap(8),
@@ -858,7 +857,7 @@ extension _PantryViews on _PlanningPageState {
               ],
               TextButton(
                 onPressed: () {
-                  selectTab(0);
+                  selectTab(AppSection.recipes);
                   details(recipe);
                 },
                 child: const Text('Rezept ansehen →'),
@@ -877,9 +876,9 @@ extension _PantryViews on _PlanningPageState {
   }
 
   Widget pantryActionBar() {
-    if (pantryPage == 6) return pantryListDock();
-    if (pantryPage >= 3) return preparedActionBar();
-    final receipt = pantryPage == 1;
+    if (pantryPage == PantryScreen.suggestions) return pantryListDock();
+    if (pantryPage.isPreparedFlow) return preparedActionBar();
+    final receipt = pantryPage == PantryScreen.receipt;
     final recipe = selectedLeftover;
     final enabled = receipt
         ? receiptCanImport
@@ -924,7 +923,7 @@ extension _PantryViews on _PlanningPageState {
               ] else
                 TextButton(
                   onPressed: leftoverRecipes.length > 1
-                      ? () => update(() => leftoverRecipeIndex++)
+                      ? () => updateUi(() => leftoverRecipeIndex++)
                       : null,
                   child: const Text('Andere Resterezepte entdecken →'),
                 ),

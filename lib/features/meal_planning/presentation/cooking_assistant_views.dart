@@ -106,9 +106,9 @@ extension _CookingAssistantViews on _PlanningPageState {
       editPersonalRecipe();
       final recipe = suggestion.recipe;
       final factor = chosenPortions / recipe.servings;
-      update(() {
-        tab = 0;
-        collectionPage = 4;
+      updateUi(() {
+        tab = AppSection.recipes;
+        collectionPage = CollectionScreen.importPreview;
         importedPreview = true;
         personalRecipeDraft.addAll({
           'kind': 'assistant',
@@ -141,7 +141,7 @@ extension _CookingAssistantViews on _PlanningPageState {
       });
     } else if (assistantAllowsCatalog(suggestion.recipe)) {
       details(suggestion.recipe);
-      update(() => detailServings = chosenPortions);
+      updateUi(() => detailServings = chosenPortions);
     }
   }
 

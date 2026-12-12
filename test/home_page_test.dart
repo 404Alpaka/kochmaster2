@@ -1,4 +1,5 @@
 import 'scroll_helpers.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -52,10 +53,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Hallo, Fabian!'), findsOneWidget);
-      expect(find.text('Dein erster Wochenplan'), findsOneWidget);
+      expect(find.text('Hallo, Fabian!'), findsNothing);
+      expect(find.text('Dein erster Wochenplan'), findsNothing);
       expect(find.text('Kochen starten'), findsNothing);
-      expect(find.byKey(const ValueKey('home-browse-recipes')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home-open-inspiration')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       if (width == 390 && const bool.fromEnvironment('CAPTURE_DESIGN')) {
         await tester.runAsync(() async {
@@ -70,10 +74,13 @@ void main() {
         });
       }
       expect(find.text('Haushalt'), findsNothing);
-      expect(find.text('Hallo, Fabian!'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home-open-inspiration')),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Plan'));
       await tester.pumpAndSettle();
-      expect(find.text('Hallo, Fabian!'), findsNothing);
+      expect(find.byKey(const ValueKey('home-open-inspiration')), findsNothing);
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Zum Profil'));
@@ -81,15 +88,15 @@ void main() {
       expect(find.text('Profil'), findsOneWidget);
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Ideen für heute'),
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.tap(find.text('Rezepte'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byTooltip('Rezept ansehen').first);
+      await tester.enterText(find.byType(TextField).first, 'Tomaten-Spinat');
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Rezept ansehen').first);
+      final menu = find.byTooltip('Rezeptaktionen für Tomaten-Spinat-Pasta');
+      await reveal(tester, menu);
+      await tester.longPress(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rezept ansehen').last);
       await tester.pumpAndSettle();
       expect(find.widgetWithText(FilledButton, 'Jetzt kochen'), findsOneWidget);
       expect(find.text('Nicht mehr vorschlagen'), findsNothing);

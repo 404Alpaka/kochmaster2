@@ -1,3 +1,4 @@
+import 'package:kochmaster/features/meal_planning/presentation/app_navigation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kochmaster/core/theme/app_theme.dart';
@@ -74,7 +75,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Plan'));
     await tester.pumpAndSettle();
     final dynamic state = tester.state(find.byType(PlanningPage));
-    expect(state.tab, 1);
+    expect(state.tab, AppSection.plan);
     expect(state.openedRecipe, isNull);
     expect(controller.offset, closeTo(beforeDetails, 1));
     await tester.ensureVisible(mealCard);

@@ -97,7 +97,7 @@ extension _CookingViews on _PlanningPageState {
           if (entry.key >= 0 && entry.key < restoredRecipe.steps.length)
             entry.key: entry.value,
       };
-      update(() {
+      updateUi(() {
         cookingSession.recipe = restoredRecipe;
         cookingSession.portions = progress.portions.clamp(1, 30).toInt();
         cookingSession.step = progress.step
@@ -145,7 +145,7 @@ extension _CookingViews on _PlanningPageState {
     }
     if (cookingSession.timers.values.any((timer) => timer.running) ||
         ended.isNotEmpty) {
-      update(() {});
+      cookingSession.refreshTimers();
     }
     if (ended.isNotEmpty) {
       unawaited(persistCookingProgress());
@@ -163,7 +163,7 @@ extension _CookingViews on _PlanningPageState {
   }
 
   Future<void> cancelCooking() async {
-    final confirmed = await showDialog<bool>(
+    final dialog = DialogRoute<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Kochvorgang abbrechen?'),
@@ -182,9 +182,12 @@ extension _CookingViews on _PlanningPageState {
         ],
       ),
     );
+    final confirmed = await Navigator.of(context).push(dialog);
+    // Let the modal release its semantics nodes before removing the cook view.
+    await dialog.completed;
     if (confirmed != true || !mounted) return;
     cookingSession.ticker?.cancel();
-    update(() {
+    updateUi(() {
       cookingSession.recipe = null;
       cookingSession.page = 0;
       cookingSession.step = 0;
@@ -231,7 +234,7 @@ extension _CookingViews on _PlanningPageState {
     if (cookingSession.recipe != null &&
         cookingSession.key == key &&
         !cookingSession.cookedEntries.contains(key)) {
-      update(() => cookingSession.page = cookingSession.resumePage);
+      updateUi(() => cookingSession.page = cookingSession.resumePage);
       unawaited(CookingRuntime.enableKeepScreenOn());
       return;
     }
@@ -259,7 +262,7 @@ extension _CookingViews on _PlanningPageState {
       if (change != true || !mounted) return;
     }
     cookingSession.ticker?.cancel();
-    update(() {
+    updateUi(() {
       cookingSession.recipe = recipe;
       cookingSession.portions = portions;
       cookingSession.day = day;
@@ -291,7 +294,7 @@ extension _CookingViews on _PlanningPageState {
         onPressed: cookingSession.portions <= 1
             ? null
             : () {
-                update(() => cookingSession.portions--);
+                updateUi(() => cookingSession.portions--);
                 unawaited(persistCookingProgress());
               },
         icon: const Icon(Icons.remove),
@@ -315,7 +318,7 @@ extension _CookingViews on _PlanningPageState {
         onPressed: cookingSession.portions >= 30
             ? null
             : () {
-                update(() => cookingSession.portions++);
+                updateUi(() => cookingSession.portions++);
                 unawaited(persistCookingProgress());
               },
         icon: const Icon(Icons.add),
@@ -324,7 +327,7 @@ extension _CookingViews on _PlanningPageState {
   );
 
   void leaveCooking() {
-    update(() => cookingSession.page = 0);
+    updateUi(() => cookingSession.page = 0);
     unawaited(persistCookingProgress());
     unawaited(CookingRuntime.disableKeepScreenOn());
   }
@@ -415,11 +418,8 @@ extension _CookingViews on _PlanningPageState {
     ],
     Text(
       'Zeit zu kochen.',
-      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-        fontSize: 32,
-        height: 1.15,
-        letterSpacing: -0.7,
-      ),
+      style: Theme.of(context).textTheme.headlineMedium
+          ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
     ),
     gap(8),
     Text(
@@ -431,10 +431,8 @@ extension _CookingViews on _PlanningPageState {
     gap(6),
     Text(
       cookingSession.recipe!.name,
-      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-        fontSize: 24,
-        height: 1.2,
-      ),
+      style: Theme.of(context).textTheme.headlineSmall
+          ?.copyWith(fontSize: 24, height: 1.2),
     ),
     gap(6),
     Text(
@@ -495,7 +493,7 @@ extension _CookingViews on _PlanningPageState {
         onPressed: cookingSession.cookedEntries.contains(cookingSession.key)
             ? null
             : () {
-                update(() {
+                updateUi(() {
                   cookingSession.step = i;
                   cookingSession.page = 2;
                   cookingSession.started = true;
@@ -636,7 +634,7 @@ extension _CookingViews on _PlanningPageState {
                       : 'Starten',
                   false,
                   () {
-                    update(timer.toggle);
+                    updateUi(timer.toggle);
                     unawaited(persistCookingProgress());
                   },
                 ),
@@ -644,7 +642,7 @@ extension _CookingViews on _PlanningPageState {
               const SizedBox(width: 10),
               Expanded(
                 child: recipeAction('+ 1 Min.', false, () {
-                  update(timer.addMinute);
+                  updateUi(timer.addMinute);
                   unawaited(persistCookingProgress());
                 }),
               ),
@@ -652,7 +650,7 @@ extension _CookingViews on _PlanningPageState {
           ),
           TextButton(
             onPressed: () {
-              update(timer.reset);
+              updateUi(timer.reset);
               unawaited(persistCookingProgress());
             },
             child: Text('Zurücksetzen', style: TextStyle(color: color)),
@@ -681,7 +679,7 @@ extension _CookingViews on _PlanningPageState {
         suggestedCookingSeconds(steps[cookingSession.step]) != null;
     return [
       cookingHeader('Kochübersicht', () {
-        update(() => cookingSession.page = 1);
+        updateUi(() => cookingSession.page = 1);
         unawaited(persistCookingProgress());
       }),
       gap(16),
@@ -746,7 +744,7 @@ extension _CookingViews on _PlanningPageState {
         OutlinedButton.icon(
           key: const ValueKey('cooking-add-timer'),
           onPressed: () {
-            update(() => stepTimer(cookingSession.step));
+            updateUi(() => stepTimer(cookingSession.step));
             unawaited(persistCookingProgress());
           },
           icon: const Icon(Icons.timer_outlined),
@@ -772,7 +770,7 @@ extension _CookingViews on _PlanningPageState {
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
-              update(() => cookingSession.step = e.key);
+              updateUi(() => cookingSession.step = e.key);
               unawaited(persistCookingProgress());
             },
           ),
@@ -831,7 +829,7 @@ extension _CookingViews on _PlanningPageState {
         }
       }
     }
-    update(() {
+    updateUi(() {
       cookingSession.deductStock = true;
       cookingSession.remainingCookedPortions =
           (cookingSession.portions - servings)
@@ -885,12 +883,12 @@ extension _CookingViews on _PlanningPageState {
         ],
       ),
     );
-    if (result != null && mounted) update(() => use.used = result);
+    if (result != null && mounted) updateUi(() => use.used = result);
   }
 
   List<Widget> cookingFinishedView() => [
     cookingHeader('Zurück zur Kochübersicht', () {
-      update(() => cookingSession.page = 1);
+      updateUi(() => cookingSession.page = 1);
       unawaited(persistCookingProgress());
     }),
     gap(14),
@@ -902,11 +900,8 @@ extension _CookingViews on _PlanningPageState {
     gap(12),
     Text(
       'Gekocht. Gut genutzt.',
-      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-        fontSize: 32,
-        height: 1.15,
-        letterSpacing: -0.7,
-      ),
+      style: Theme.of(context).textTheme.headlineMedium
+          ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
     ),
     gap(8),
     Text(cookingSession.recipe!.name, style: muted.copyWith(fontSize: 15)),
@@ -920,10 +915,7 @@ extension _CookingViews on _PlanningPageState {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           gap(14),
-          Text(
-            '${cookingSession.portions} Portionen gekocht',
-            style: muted,
-          ),
+          Text('${cookingSession.portions} Portionen gekocht', style: muted),
           gap(12),
           Row(
             children: [
@@ -931,8 +923,9 @@ extension _CookingViews on _PlanningPageState {
                 key: const ValueKey('cooking-leftovers-decrease'),
                 tooltip: 'Weniger Portionen aufheben',
                 onPressed: cookingSession.remainingCookedPortions > 0
-                    ? () =>
-                          update(() => cookingSession.remainingCookedPortions--)
+                    ? () => updateUi(
+                        () => cookingSession.remainingCookedPortions--,
+                      )
                     : null,
                 icon: const Icon(Icons.remove),
               ),
@@ -953,8 +946,9 @@ extension _CookingViews on _PlanningPageState {
                 onPressed:
                     cookingSession.remainingCookedPortions <
                         cookingSession.portions
-                    ? () =>
-                          update(() => cookingSession.remainingCookedPortions++)
+                    ? () => updateUi(
+                        () => cookingSession.remainingCookedPortions++,
+                      )
                     : null,
                 icon: const Icon(Icons.add),
               ),
@@ -980,7 +974,7 @@ extension _CookingViews on _PlanningPageState {
               ],
               onChanged: (value) {
                 if (value != null) {
-                  update(() => cookingSession.cookedStorage = value);
+                  updateUi(() => cookingSession.cookedStorage = value);
                 }
               },
             ),
@@ -999,7 +993,7 @@ extension _CookingViews on _PlanningPageState {
                 lastDate: pantryToday,
               );
               if (date != null && mounted) {
-                update(() => cookingSession.cookedOn = date);
+                updateUi(() => cookingSession.cookedOn = date);
               }
             },
           ),
@@ -1024,7 +1018,7 @@ extension _CookingViews on _PlanningPageState {
             value: cookingSession.deductStock,
             onChanged: cookingSession.uses.isEmpty
                 ? null
-                : (value) => update(() => cookingSession.deductStock = value),
+                : (value) => updateUi(() => cookingSession.deductStock = value),
           ),
           if (cookingSession.deductStock)
             for (final use in cookingSession.uses) ...[
@@ -1121,7 +1115,7 @@ extension _CookingViews on _PlanningPageState {
       );
       return;
     }
-    update(() {
+    updateUi(() {
       if (cookingSession.deductStock) {
         for (final use in cookingSession.uses) {
           final remaining = pantryAmount(use.item)!.$1 - use.used;
@@ -1133,21 +1127,23 @@ extension _CookingViews on _PlanningPageState {
         }
       }
       if (cookingSession.remainingCookedPortions > 0) {
-        preparedMeals.add({
-          'id': 'cooked-${DateTime.now().microsecondsSinceEpoch}',
-          'name': cookingSession.recipe!.name,
-          'portions': cookingSession.remainingCookedPortions,
-          'location': cookingSession.cookedStorage,
-          'storedOn': dateKey(pantryToday),
-          'cookedOn': dateKey(cookingSession.cookedOn ?? pantryToday),
-          'recipe': recipeSnapshot(cookingSession.recipe!),
-        });
+        preparedMeals.add(
+          PreparedMeal.fromJson({
+            'id': 'cooked-${DateTime.now().microsecondsSinceEpoch}',
+            'name': cookingSession.recipe!.name,
+            'portions': cookingSession.remainingCookedPortions,
+            'location': cookingSession.cookedStorage,
+            'storedOn': dateKey(pantryToday),
+            'cookedOn': dateKey(cookingSession.cookedOn ?? pantryToday),
+            'recipe': recipeSnapshot(cookingSession.recipe!),
+          }),
+        );
       }
       cookingHistory.add({
         'key': cookingSession.key,
         'date': dateKey(cookingSession.cookedOn ?? pantryToday),
         'recipeId': cookingSession.recipe!.id,
-        'sourceRecipeIds':cookingSession.recipe!.originIds.toList(),
+        'sourceRecipeIds': cookingSession.recipe!.originIds.toList(),
         'name': cookingSession.recipe!.name,
         'portions': cookingSession.portions,
         'savedLeftovers': cookingSession.remainingCookedPortions,
@@ -1193,7 +1189,7 @@ extension _CookingViews on _PlanningPageState {
           ? null
           : () {
               if (cookingSession.page == 1) {
-                update(() {
+                updateUi(() {
                   cookingSession.step = 0;
                   cookingSession.page = 2;
                   cookingSession.started = true;
@@ -1203,7 +1199,7 @@ extension _CookingViews on _PlanningPageState {
                 saveCookingResult();
               } else if (cookingSession.step + 1 <
                   cookingSession.recipe!.steps.length) {
-                update(() => cookingSession.step++);
+                updateUi(() => cookingSession.step++);
                 unawaited(persistCookingProgress());
               } else {
                 prepareCookingReview();
@@ -1225,7 +1221,7 @@ extension _CookingViews on _PlanningPageState {
     final previous = OutlinedButton(
       key: const ValueKey('cooking-previous'),
       onPressed: () {
-        update(() => cookingSession.step--);
+        updateUi(() => cookingSession.step--);
         unawaited(persistCookingProgress());
       },
       style: OutlinedButton.styleFrom(
@@ -1263,7 +1259,7 @@ extension _CookingViews on _PlanningPageState {
                               'Schritt ${entry.key + 1}: ${entry.value.remaining == 0 ? 'Fertig' : timerLabel(entry.value.remaining)}${entry.value.remaining > 0 && !entry.value.running ? ' · pausiert' : ''}',
                             ),
                             onPressed: () {
-                              update(() {
+                              updateUi(() {
                                 cookingSession.step = entry.key;
                                 cookingSession.page = 2;
                                 cookingSession.started = true;

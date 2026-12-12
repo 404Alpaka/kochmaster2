@@ -1,28 +1,15 @@
 part of 'planning_page.dart';
 
 extension _PreparedMealViews on _PlanningPageState {
-  Map<String, dynamic>? findPreparedMeal(String id) {
-    for (final meal in preparedMeals) {
-      if (meal['id'] == id) return meal;
-    }
-    return null;
-  }
-
-  Map<String, dynamic> reservationsFor(Map<String, dynamic> meal) =>
-      Map<String, dynamic>.from(meal['reservations'] as Map? ?? {});
-  int preparedReserved(Map<String, dynamic> meal, {String? exceptDate}) =>
-      reservationsFor(meal).entries
-          .where((e) => e.key != exceptDate)
-          .fold<int>(0, (n, e) => n + (e.value as num).toInt());
-  int preparedAvailable(Map<String, dynamic> meal, {String? exceptDate}) =>
-      ((meal['portions'] as num).toInt() -
-              preparedReserved(meal, exceptDate: exceptDate))
-          .clamp(0, 9999)
-          .toInt();
-  Map<String, dynamic>? get selectedPreparedMeal =>
+  PreparedMeal? findPreparedMeal(String id) => pantryState.findPrepared(id);
+  int preparedReserved(PreparedMeal meal, {String? exceptDate}) =>
+      meal.reserved(exceptDate: exceptDate);
+  int preparedAvailable(PreparedMeal meal, {String? exceptDate}) =>
+      meal.available(exceptDate: exceptDate);
+  PreparedMeal? get selectedPreparedMeal =>
       selectedPreparedId == null ? null : findPreparedMeal(selectedPreparedId!);
-  String preparedDateLabel(dynamic value) {
-    final date = DateTime.tryParse(value as String? ?? '');
+  String preparedDateLabel(String? value) {
+    final date = DateTime.tryParse(value ?? '');
     return date == null ? 'Nicht angegeben' : displayDate(date);
   }
 
@@ -30,20 +17,7 @@ extension _PreparedMealViews on _PlanningPageState {
     DateTime targetWeek,
     Map<int, PlannedMeal> meals,
   ) {
-    for (final stored in preparedMeals) {
-      final reservations = reservationsFor(stored);
-      for (var day = 0; day < 7; day++) {
-        reservations.remove(dateKey(targetWeek.add(Duration(days: day))));
-      }
-      for (final entry in meals.entries) {
-        if (entry.value.preparedMealId == stored['id'] &&
-            !entry.value.preparedConsumed) {
-          reservations[dateKey(targetWeek.add(Duration(days: entry.key)))] =
-              entry.value.servings;
-        }
-      }
-      stored['reservations'] = reservations;
-    }
+    pantryState.syncReservations(targetWeek, meals);
     localWeekCache[dateKey(targetWeek)] = WeeklyPlan(
       meals: Map<int, PlannedMeal>.from(meals),
       checked: dateKey(targetWeek) == dateKey(week)
@@ -57,38 +31,38 @@ extension _PreparedMealViews on _PlanningPageState {
 
   void openPreparedMeals() {
     syncPreparedReservations(week, plan);
-    update(() {
-      tab = 2;
-      pantryPage = 3;
+    updatePlanning(() {
+      tab = AppSection.pantry;
+      pantryPage = PantryScreen.prepared;
       preparedError = null;
     });
     savePreferences();
   }
 
-  void editPreparedMeal([Map<String, dynamic>? meal]) => update(() {
-    selectedPreparedId = meal?['id'] as String?;
+  void editPreparedMeal([PreparedMeal? meal]) => updatePlanning(() {
+    selectedPreparedId = meal?.id;
     preparedEditor = meal == null
-        ? {
+        ? PreparedMeal.fromJson({
             'id': 'prepared-${DateTime.now().microsecondsSinceEpoch}',
             'name': '',
             'portions': 1,
             'location': 'Kühlschrank',
             'cookedOn': dateKey(pantryToday),
             'storedOn': dateKey(pantryToday),
-          }
-        : Map<String, dynamic>.from(meal);
+          })
+        : meal.copy();
     preparedError = null;
-    pantryPage = 4;
+    pantryPage = PantryScreen.storage;
   });
-  void replanPreparedMeal(Map<String, dynamic> meal) => update(() {
-    selectedPreparedId = meal['id'] as String;
+  void replanPreparedMeal(PreparedMeal meal) => updatePlanning(() {
+    selectedPreparedId = meal.id;
     preparedPlanDate = week.add(Duration(days: selectedDay));
     preparedPlanPortions = preparedAvailable(
       meal,
       exceptDate: dateKey(preparedPlanDate!),
     ).clamp(1, servings).toInt();
     preparedError = null;
-    pantryPage = 5;
+    pantryPage = PantryScreen.replan;
   });
 
   List<Widget> preparedMealsView() => [
@@ -102,7 +76,7 @@ extension _PreparedMealViews on _PlanningPageState {
           child: recipeAction(
             'Zutaten',
             false,
-            () => update(() => pantryPage = 0),
+            () => updatePlanning(() => pantryPage = PantryScreen.overview),
           ),
         ),
         const SizedBox(width: 8),
@@ -124,25 +98,22 @@ extension _PreparedMealViews on _PlanningPageState {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${meal['portions']} ${(meal['portions'] as num) == 1 ? 'Portion' : 'Portionen'} übrig',
+              '${meal.portions} ${meal.portions == 1 ? 'Portion' : 'Portionen'} übrig',
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
             ),
             gap(10),
             Text(
-              meal['name'] as String,
+              meal.name,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
-            if (meal['menuPortionNote'] is String)
+            if (meal.menuPortionNote != null)
               Text(
-                (meal['menuPortionNote'] as String).replaceAll(
-                  '.0 Menü',
-                  ' Menü',
-                ),
+                meal.menuPortionNote!.replaceAll('.0 Menü', ' Menü'),
                 style: muted,
               ),
             gap(10),
             Text(
-              '${meal['location']}\nGekocht am ${preparedDateLabel(meal['cookedOn'])}\n${meal['location'] == 'Gefrierfach' ? 'Eingefroren' : 'Gekühlt'} seit ${preparedDateLabel(meal['storedOn'] ?? meal['cookedOn'])}',
+              '${meal.location}\nGekocht am ${preparedDateLabel(meal.cookedOn)}\n${meal.location == 'Gefrierfach' ? 'Eingefroren' : 'Gekühlt'} seit ${preparedDateLabel(meal.storedOn ?? meal.cookedOn)}',
               style: muted,
             ),
             if (preparedReserved(meal) > 0) ...[
@@ -186,12 +157,17 @@ extension _PreparedMealViews on _PlanningPageState {
     ),
   ];
 
-  Widget preparedDateButton(String key, String label) => TextButton.icon(
+  Widget preparedDateButton(
+    PreparedMealDate field,
+    String label,
+  ) => TextButton.icon(
     icon: const Icon(Icons.event_outlined),
-    label: Text('$label: ${preparedDateLabel(preparedEditor[key])}'),
+    label: Text(
+      '$label: ${preparedDateLabel(preparedEditor.dateValue(field))}',
+    ),
     onPressed: () async {
       final initial =
-          DateTime.tryParse(preparedEditor[key] as String? ?? '') ??
+          DateTime.tryParse(preparedEditor.dateValue(field) ?? '') ??
           pantryToday;
       final picked = await showDatePicker(
         context: context,
@@ -200,12 +176,15 @@ extension _PreparedMealViews on _PlanningPageState {
         lastDate: pantryToday,
       );
       if (picked != null && mounted) {
-        update(() => preparedEditor[key] = dateKey(picked));
+        updatePlanning(() => preparedEditor.setDate(field, dateKey(picked)));
       }
     },
   );
   List<Widget> preparedStorageView() => [
-    proposalBack('Fertige Mahlzeiten', () => update(() => pantryPage = 3)),
+    proposalBack(
+      'Fertige Mahlzeiten',
+      () => updatePlanning(() => pantryPage = PantryScreen.prepared),
+    ),
     gap(14),
     title(
       selectedPreparedId == null
@@ -216,10 +195,10 @@ extension _PreparedMealViews on _PlanningPageState {
     Text('Portionen für später – mit Datum und Lagerort.', style: muted),
     gap(18),
     TextFormField(
-      key: ValueKey('prepared-editor-${preparedEditor['id']}'),
-      initialValue: preparedEditor['name'] as String? ?? '',
+      key: ValueKey('prepared-editor-${preparedEditor.id}'),
+      initialValue: preparedEditor.name,
       decoration: const InputDecoration(labelText: 'Mahlzeit'),
-      onChanged: (v) => preparedEditor['name'] = v,
+      onChanged: (v) => preparedEditor.name = v,
     ),
     gap(18),
     panel(
@@ -230,17 +209,17 @@ extension _PreparedMealViews on _PlanningPageState {
           Row(
             children: [
               IconButton(
-                onPressed: (preparedEditor['portions'] as int) > 1
-                    ? () => update(
-                        () => preparedEditor['portions'] =
-                            (preparedEditor['portions'] as int) - 1,
+                onPressed: preparedEditor.portions > 1
+                    ? () => updatePlanning(
+                        () => preparedEditor.portions =
+                            preparedEditor.portions - 1,
                       )
                     : null,
                 icon: const Icon(Icons.remove),
               ),
               Expanded(
                 child: Text(
-                  '${preparedEditor['portions']} Portionen',
+                  '${preparedEditor.portions} Portionen',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 18,
@@ -249,10 +228,10 @@ extension _PreparedMealViews on _PlanningPageState {
                 ),
               ),
               IconButton(
-                onPressed: (preparedEditor['portions'] as int) < 99
-                    ? () => update(
-                        () => preparedEditor['portions'] =
-                            (preparedEditor['portions'] as int) + 1,
+                onPressed: preparedEditor.portions < 99
+                    ? () => updatePlanning(
+                        () => preparedEditor.portions =
+                            preparedEditor.portions + 1,
                       )
                     : null,
                 icon: const Icon(Icons.add),
@@ -272,12 +251,12 @@ extension _PreparedMealViews on _PlanningPageState {
           Expanded(
             child: recipeAction(
               location,
-              preparedEditor['location'] == location,
-              () => update(() {
-                if (preparedEditor['location'] != location) {
-                  preparedEditor['storedOn'] = dateKey(pantryToday);
+              preparedEditor.location == location,
+              () => updatePlanning(() {
+                if (preparedEditor.location != location) {
+                  preparedEditor.storedOn = dateKey(pantryToday);
                 }
-                preparedEditor['location'] = location;
+                preparedEditor.location = location;
               }),
             ),
           ),
@@ -285,11 +264,11 @@ extension _PreparedMealViews on _PlanningPageState {
       ],
     ),
     gap(18),
-    preparedDateButton('cookedOn', 'Gekocht am'),
+    preparedDateButton(PreparedMealDate.cooked, 'Gekocht am'),
     gap(12),
     preparedDateButton(
-      'storedOn',
-      preparedEditor['location'] == 'Gefrierfach'
+      PreparedMealDate.stored,
+      preparedEditor.location == 'Gefrierfach'
           ? 'Eingefroren am'
           : 'Gekühlt seit',
     ),
@@ -316,14 +295,10 @@ extension _PreparedMealViews on _PlanningPageState {
   ];
 
   void savePreparedStorage() {
-    final name = (preparedEditor['name'] as String? ?? '').trim();
-    final cooked = DateTime.tryParse(
-      preparedEditor['cookedOn'] as String? ?? '',
-    );
+    final name = preparedEditor.name.trim();
+    final cooked = DateTime.tryParse(preparedEditor.cookedOn ?? '');
     final stored = DateTime.tryParse(
-      preparedEditor['storedOn'] as String? ??
-          preparedEditor['cookedOn'] as String? ??
-          '',
+      preparedEditor.storedOn ?? preparedEditor.cookedOn ?? '',
     );
     final existing = selectedPreparedMeal;
     if (name.isEmpty ||
@@ -332,27 +307,27 @@ extension _PreparedMealViews on _PlanningPageState {
         stored.isBefore(cooked) ||
         cooked.isAfter(pantryToday) ||
         stored.isAfter(pantryToday)) {
-      update(
+      updatePlanning(
         () => preparedError = 'Bitte Name und gültige Daten eingeben. Das Lagerdatum darf nicht vor dem Kochdatum liegen.',
       );
       return;
     }
     if (existing != null &&
-        (preparedEditor['portions'] as int) < preparedReserved(existing)) {
-      update(
+        preparedEditor.portions < preparedReserved(existing)) {
+      updatePlanning(
         () => preparedError =
             'Es sind ${preparedReserved(existing)} Portionen reserviert. Ändere zuerst die zugehörigen Planplätze.',
       );
       return;
     }
-    update(() {
-      preparedEditor['name'] = name;
+    updatePlanning(() {
+      preparedEditor.name = name;
       if (existing == null) {
-        preparedMeals.add(Map<String, dynamic>.from(preparedEditor));
+        preparedMeals.add(preparedEditor.copy());
       } else {
-        existing.addAll(preparedEditor);
+        existing.updateFrom(preparedEditor);
       }
-      pantryPage = 3;
+      pantryPage = PantryScreen.prepared;
     });
     savePreferences();
   }
@@ -361,7 +336,7 @@ extension _PreparedMealViews on _PlanningPageState {
     final meal = selectedPreparedMeal;
     if (meal == null) return;
     if (preparedReserved(meal) > 0) {
-      update(
+      updatePlanning(
         () => preparedError =
             'Entferne zuerst die Reservierungen aus deinem Wochenplan.',
       );
@@ -371,7 +346,7 @@ extension _PreparedMealViews on _PlanningPageState {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Mahlzeit entfernen?'),
-        content: Text('${meal['name']} aus dem Vorrat entfernen?'),
+        content: Text('${meal.name} aus dem Vorrat entfernen?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -385,9 +360,9 @@ extension _PreparedMealViews on _PlanningPageState {
       ),
     );
     if (yes == true && mounted) {
-      update(() {
+      updatePlanning(() {
         preparedMeals.remove(meal);
-        pantryPage = 3;
+        pantryPage = PantryScreen.prepared;
       });
       savePreferences();
     }
@@ -403,13 +378,16 @@ extension _PreparedMealViews on _PlanningPageState {
     }
     final date = preparedPlanDate ?? pantryToday;
     return [
-      proposalBack('Fertige Mahlzeiten', () => update(() => pantryPage = 3)),
+      proposalBack(
+        'Fertige Mahlzeiten',
+        () => updatePlanning(() => pantryPage = PantryScreen.prepared),
+      ),
       gap(14),
       title('Mahlzeit wieder einplanen.'),
       gap(18),
       surveyCard(
-        '${meal['portions']} Portionen ${meal['name']}',
-        '${meal['location']} · gekocht am ${preparedDateLabel(meal['cookedOn'])}\n${preparedAvailable(meal, exceptDate: dateKey(date))} Portionen für diesen Tag verfügbar',
+        '${meal.portions} Portionen ${meal.name}',
+        '${meal.location} · gekocht am ${preparedDateLabel(meal.cookedOn)}\n${preparedAvailable(meal, exceptDate: dateKey(date))} Portionen für diesen Tag verfügbar',
       ),
       gap(18),
       section('Welcher Tag passt?'),
@@ -417,7 +395,7 @@ extension _PreparedMealViews on _PlanningPageState {
         surveyChoice(
           '${_PlanningPageState.days[i % 7]}, ${displayDate(week.add(Duration(days: i)))}',
           dateKey(date) == dateKey(week.add(Duration(days: i))),
-          () => update(() {
+          () => updatePlanning(() {
             preparedPlanDate = week.add(Duration(days: i));
             preparedError = null;
           }),
@@ -433,7 +411,7 @@ extension _PreparedMealViews on _PlanningPageState {
         children: [
           IconButton(
             onPressed: preparedPlanPortions > 1
-                ? () => update(() => preparedPlanPortions--)
+                ? () => updatePlanning(() => preparedPlanPortions--)
                 : null,
             icon: const Icon(Icons.remove),
           ),
@@ -447,7 +425,7 @@ extension _PreparedMealViews on _PlanningPageState {
             onPressed:
                 preparedPlanPortions <
                     preparedAvailable(meal, exceptDate: dateKey(date))
-                ? () => update(() => preparedPlanPortions++)
+                ? () => updatePlanning(() => preparedPlanPortions++)
                 : null,
             icon: const Icon(Icons.add),
           ),
@@ -475,28 +453,15 @@ extension _PreparedMealViews on _PlanningPageState {
     ];
   }
 
-  Recipe preparedRecipe(Map<String, dynamic> meal) {
-    final snapshot = meal['recipe'];
-    if (snapshot is Map) {
-      return recipeFromSnapshot(Map<String, dynamic>.from(snapshot));
-    }
-    return Recipe(
-      id: 'prepared-${meal['id']}',
-      name: meal['name'] as String,
-      minutes: 0,
-      servings: 1,
-      ingredients: const [],
-      steps: const [],
-    );
-  }
+  Recipe preparedRecipe(PreparedMeal meal) => meal.toRecipe();
 
   Future<void> savePreparedReservation() async {
     if (preparedBusy) return;
-    update(() => preparedBusy = true);
+    updatePlanning(() => preparedBusy = true);
     try {
       await performPreparedReservation();
     } finally {
-      if (mounted) update(() => preparedBusy = false);
+      if (mounted) updatePlanning(() => preparedBusy = false);
     }
   }
 
@@ -533,15 +498,15 @@ extension _PreparedMealViews on _PlanningPageState {
         dateKey(week) == dateKey(sourceWeek);
     bool enoughPortions() =>
         portions > 0 &&
-        identical(findPreparedMeal(meal['id'] as String), meal) &&
+        identical(findPreparedMeal(meal.id), meal) &&
         portions <= preparedAvailable(meal, exceptDate: dateKey(date));
     if (!enoughPortions()) {
-      update(
+      updatePlanning(
         () => preparedError = 'Nicht genug freie Portionen für diesen Tag.',
       );
       return;
     }
-    update(() => preparedError = null);
+    updatePlanning(() => preparedError = null);
     final WeeklyPlan target;
     try {
       final loaded = currentWeek
@@ -561,7 +526,7 @@ extension _PreparedMealViews on _PlanningPageState {
       );
     } catch (_) {
       if (sameScope()) {
-        update(
+        updatePlanning(
           () => preparedError =
               'Zielwoche konnte nicht geladen werden. Bitte erneut versuchen.',
         );
@@ -575,7 +540,7 @@ extension _PreparedMealViews on _PlanningPageState {
         builder: (context) => AlertDialog(
           title: const Text('Geplantes Gericht ersetzen?'),
           content: Text(
-            '${target.meals[day]!.recipe.name} wird durch ${meal['name']} ersetzt.',
+            '${target.meals[day]!.recipe.name} wird durch ${meal.name} ersetzt.',
           ),
           actions: [
             TextButton(
@@ -592,7 +557,7 @@ extension _PreparedMealViews on _PlanningPageState {
       if (yes != true || !sameScope()) return;
     }
     if (!enoughPortions()) {
-      update(
+      updatePlanning(
         () => preparedError = 'Dein Mahlzeitenvorrat hat sich geändert. Bitte prüfe die verfügbaren Portionen erneut.',
       );
       return;
@@ -601,7 +566,7 @@ extension _PreparedMealViews on _PlanningPageState {
     target.meals[day] = PlannedMeal(
       preparedRecipe(meal),
       portions,
-      preparedMealId: meal['id'] as String,
+      preparedMealId: meal.id,
     );
     final kept = retainCheckedItems(
       original,
@@ -612,7 +577,7 @@ extension _PreparedMealViews on _PlanningPageState {
     if (currentWeek) {
       if (!await persist(target.meals, kept) || !mounted) return;
     } else {
-      update(() => saving = true);
+      updatePlanning(() => saving = true);
       try {
         await repository?.save(
           targetWeek,
@@ -640,7 +605,7 @@ extension _PreparedMealViews on _PlanningPageState {
           checked: Set<(String, String)>.from(checked),
           checkedMenuAmounts: menuCheckedAmounts,
         );
-        update(() {
+        updatePlanning(() {
           week = targetWeek;
           plan
             ..clear()
@@ -658,7 +623,7 @@ extension _PreparedMealViews on _PlanningPageState {
         savePreferences();
       } catch (error) {
         if (sameScope()) {
-          update(
+          updatePlanning(
             () => preparedError = error is TimeoutException
                 ? 'Ob die Reservierung gespeichert wurde, ist noch unklar. Bei einem erneuten Versuch wird die Zielwoche zuerst neu geladen.'
                 : error is PostgrestException && error.code == '40001'
@@ -668,12 +633,12 @@ extension _PreparedMealViews on _PlanningPageState {
         }
         return;
       } finally {
-        if (mounted) update(() => saving = false);
+        if (mounted) updatePlanning(() => saving = false);
       }
     }
-    update(() {
-      tab = 1;
-      pantryPage = 3;
+    updatePlanning(() {
+      tab = AppSection.plan;
+      pantryPage = PantryScreen.prepared;
       selectedDay = day;
       draft = null;
       surveyStep = 0;
@@ -691,7 +656,7 @@ extension _PreparedMealViews on _PlanningPageState {
       return;
     }
     final meal = findPreparedMeal(planned.preparedMealId!);
-    if (meal == null || (meal['portions'] as num) < planned.servings) {
+    if (meal == null || meal.portions < planned.servings) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -738,18 +703,18 @@ extension _PreparedMealViews on _PlanningPageState {
         !mounted) {
       return;
     }
-    update(() {
-      meal['portions'] = (meal['portions'] as num).toInt() - planned.servings;
-      if ((meal['portions'] as int) == 0) preparedMeals.remove(meal);
+    updatePlanning(() {
+      meal.portions = meal.portions - planned.servings;
+      if (meal.portions == 0) preparedMeals.remove(meal);
     });
     savePreferences();
   }
 
   Widget preparedActionBar() {
-    final label = pantryPage == 3
+    final label = pantryPage == PantryScreen.prepared
         ? 'Mahlzeit erfassen +'
-        : pantryPage == 4
-        ? 'Im ${preparedEditor['location']} speichern'
+        : pantryPage == PantryScreen.storage
+        ? 'Im ${preparedEditor.location} speichern'
         : 'Für ${_PlanningPageState.days[(preparedPlanDate ?? pantryToday).weekday - 1]} einplanen';
     return Center(
       child: ConstrainedBox(
@@ -766,9 +731,9 @@ extension _PreparedMealViews on _PlanningPageState {
                   onPressed: saving || loading || preparedBusy
                       ? null
                       : () {
-                          if (pantryPage == 3) {
+                          if (pantryPage == PantryScreen.prepared) {
                             editPreparedMeal();
-                          } else if (pantryPage == 4) {
+                          } else if (pantryPage == PantryScreen.storage) {
                             savePreparedStorage();
                           } else {
                             savePreparedReservation();
@@ -779,7 +744,7 @@ extension _PreparedMealViews on _PlanningPageState {
               ),
               gap(8),
               Text(
-                pantryPage == 5
+                pantryPage == PantryScreen.replan
                     ? '$preparedPlanPortions Portionen · erst reservieren, beim Verzehr abziehen.'
                     : 'Kochdatum und Lagerort bleiben nachvollziehbar.',
                 textAlign: TextAlign.center,

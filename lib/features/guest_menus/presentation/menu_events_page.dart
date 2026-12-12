@@ -1,3 +1,5 @@
+import '../../../core/formatters.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -18,15 +20,9 @@ import 'menu_leftovers_page.dart';
 
 typedef SaveMenu = Future<String?> Function(MenuEvent event);
 
-String menuDateLabel(DateTime date) => '${date.day}.${date.month}.${date.year}';
-String menuPortions(double value) => value
-    .toStringAsFixed(3)
-    .replaceFirst(RegExp(r'\.?0+$'), '')
-    .replaceAll('.', ',');
-String menuAmount(double value) => value
-    .toStringAsFixed(3)
-    .replaceFirst(RegExp(r'\.?0+$'), '')
-    .replaceAll('.', ',');
+String menuDateLabel(DateTime date) => formatDisplayDate(date);
+String menuPortions(double value) => formatDecimal(value);
+String menuAmount(double value) => formatDecimal(value);
 
 class MenuEventsPage extends StatefulWidget {
   const MenuEventsPage({

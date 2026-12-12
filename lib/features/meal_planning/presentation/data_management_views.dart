@@ -113,14 +113,14 @@ extension _DataManagementViews on _PlanningPageState {
 
   Future<void> performDataAction(Future<void> Function() action) async {
     if (profileBusy) return;
-    update(() => dataActionBusy = true);
+    updatePlanning(() => dataActionBusy = true);
     try {
       await action();
     } catch (error) {
       dataMessage(dataActionFailure(error));
       if (mounted && cookingSession.recipe != null) startCookingTicker();
     } finally {
-      if (mounted) update(() => dataActionBusy = false);
+      if (mounted) updatePlanning(() => dataActionBusy = false);
     }
   }
 
@@ -151,7 +151,7 @@ extension _DataManagementViews on _PlanningPageState {
     ]);
     await LocalStore.instance.write(marketOffersStorageKey, null);
     _marketOffers?.clearLocal();
-    draftStorageReady = false;
+    planningDraftStore.pause();
     await LocalStore.instance.removePrefix(
       'mise-draft:${Uri.encodeComponent(widget.client?.rest.url ?? (widget.isDemo ? 'demo' : 'local'))}:${widget.user?.id ?? 'guest'}:',
     );
@@ -183,7 +183,7 @@ extension _DataManagementViews on _PlanningPageState {
   }
 
   void resetVisiblePersonalData() {
-    update(() {
+    updatePlanning(() {
       applyPreferences(copyAccountData(defaultAccountData));
       sharedMenuEvents.clear();
       sharedMenusReady = false;
@@ -199,10 +199,10 @@ extension _DataManagementViews on _PlanningPageState {
       draft = null;
       activeHouseholdId = null;
       sharedWeekRepository = null;
-      pantryPage = 0;
-      shoppingPage = 0;
+      pantryPage = PantryScreen.overview;
+      shoppingPage = ShoppingScreen.basket;
       shoppingExample = false;
-      householdPage = 0;
+      householdPage = HouseholdScreen.profile;
       saved = false;
       weekConflict = false;
       weekSaveUncertain = false;

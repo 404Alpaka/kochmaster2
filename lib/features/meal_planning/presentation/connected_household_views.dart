@@ -58,7 +58,7 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
           sharedRevision,
         );
         await refreshPlanningHousehold();
-        if (mounted) update(() {});
+        if (mounted) updatePlanning(() {});
       } catch (error) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -74,7 +74,7 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
       }
       return;
     }
-    update(() {
+    updatePlanning(() {
       householdDinerRules
         ..clear()
         ..addAll({for (final d in result) d.id: d.toJson()});
@@ -120,7 +120,7 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
         activeHouseholdId != scope) {
       return;
     }
-    update(() => householdMealSettings = result);
+    updatePlanning(() => householdMealSettings = result);
     acceptedDays.clear();
     savePreferences();
   }
@@ -177,17 +177,17 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
         !mounted) {
       return;
     }
-    update(() {
+    updatePlanning(() {
       householdBusy = true;
       householdError = null;
     });
     try {
       await operation();
       final rows = await householdRepository!.list();
-      if (mounted) update(() => connectedHouseholds = rows);
+      if (mounted) updatePlanning(() => connectedHouseholds = rows);
     } catch (error) {
       if (mounted) {
-        update(
+        updatePlanning(
           () => householdError =
               error is PostgrestException &&
                   (error.message.contains('Last admin') ||
@@ -197,7 +197,7 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
         );
       }
     } finally {
-      if (mounted) update(() => householdBusy = false);
+      if (mounted) updatePlanning(() => householdBusy = false);
     }
   }
 
@@ -545,16 +545,24 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
         gap(12),
         recipeAction('Gemeinsames Budget bearbeiten', false, editBudget),
         gap(12),
-        recipeAction('Ausschlüsse & Abneigungen', false, () => householdGo(7)),
+        recipeAction(
+          'Ausschlüsse & Abneigungen',
+          false,
+          () => householdGo(HouseholdScreen.rules),
+        ),
         gap(12),
         recipeAction(
           'Gemeinsamer Wochenrückblick',
           false,
-          () => householdGo(11),
+          () => householdGo(HouseholdScreen.review),
         ),
         gap(18),
       ],
-      recipeAction('Gemeinsamen Wochenplan öffnen', false, () => selectTab(1)),
+      recipeAction(
+        'Gemeinsamen Wochenplan öffnen',
+        false,
+        () => selectTab(AppSection.plan),
+      ),
       gap(12),
       recipeAction('Haushalt verlassen', false, leaveConnectedHousehold),
       gap(20),
@@ -566,9 +574,17 @@ extension _ConnectedHouseholdViews on _PlanningPageState {
     ] else ...[
       recipeAction('Essenspräferenzen & Planung', false, editFoodPreferences),
       gap(12),
-      recipeAction('Ausschlüsse & Abneigungen', false, () => householdGo(7)),
+      recipeAction(
+        'Ausschlüsse & Abneigungen',
+        false,
+        () => householdGo(HouseholdScreen.rules),
+      ),
       gap(12),
-      recipeAction('Wochenrückblick', false, () => householdGo(11)),
+      recipeAction(
+        'Wochenrückblick',
+        false,
+        () => householdGo(HouseholdScreen.review),
+      ),
       gap(20),
     ],
     section('Dein Konto'),

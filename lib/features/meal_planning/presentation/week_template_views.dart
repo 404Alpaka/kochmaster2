@@ -38,7 +38,7 @@ extension _WeekTemplateViews on _PlanningPageState {
       ),
     );
     if (saved != true || !mounted || weekControlsBlocked) return;
-    update(
+    updatePlanning(
       () => weekTemplates.add({
         'id': '${DateTime.now().microsecondsSinceEpoch}',
         'name': name,
@@ -85,7 +85,7 @@ extension _WeekTemplateViews on _PlanningPageState {
                         tooltip: 'Vorlage entfernen: ${template['name']}',
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () {
-                          update(() => weekTemplates.remove(template));
+                          updatePlanning(() => weekTemplates.remove(template));
                           savePreferences();
                           refresh(() {});
                         },
@@ -189,7 +189,7 @@ extension _WeekTemplateViews on _PlanningPageState {
       if (day >= 0 && day < 7) meals[day] = PlannedMeal(recipe, count);
     }
     if (meals.isNotEmpty) {
-      update(() {
+      updatePlanning(() {
         draft = meals;
         editingPlan = plan.isNotEmpty;
         proposalConfirmed = false;

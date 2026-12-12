@@ -2,10 +2,10 @@ part of 'planning_page.dart';
 
 extension _ShoppingListViews on _PlanningPageState {
   bool get realShoppingActive =>
-      tab == 3 &&
+      tab == AppSection.shopping &&
       !shoppingExample &&
       !shoppingOffersVisible &&
-      shoppingPage != 2 &&
+      shoppingPage != ShoppingScreen.delivery &&
       cookingSession.page == 0 &&
       !readOnlyShared;
 
@@ -336,7 +336,7 @@ extension _ShoppingListViews on _PlanningPageState {
                 ),
                 gap(18),
                 FilledButton(
-                  onPressed: () => selectTab(1),
+                  onPressed: () => selectTab(AppSection.plan),
                   child: const Text('Wochenplan erstellen'),
                 ),
               ],
@@ -345,7 +345,7 @@ extension _ShoppingListViews on _PlanningPageState {
         ),
         gap(10),
         TextButton(
-          onPressed: () => update(() {
+          onPressed: () => updateUi(() {
             shoppingExample = true;
             selectedMarket = 0;
           }),
@@ -420,7 +420,7 @@ extension _ShoppingListViews on _PlanningPageState {
               style: muted.copyWith(fontSize: 12),
             ),
             value: shoppingUseStock,
-            onChanged: (value) => update(() => shoppingUseStock = value),
+            onChanged: (value) => updateUi(() => shoppingUseStock = value),
           ),
         ),
         if (plan.values.any((meal) => meal.shoppingSnapshot != null))
@@ -507,9 +507,9 @@ extension _ShoppingListViews on _PlanningPageState {
             ),
           if (entries.isNotEmpty)
             TextButton(
-              onPressed: () => update(() {
+              onPressed: () => updateUi(() {
                 shoppingExample = true;
-                shoppingPage = 0;
+                shoppingPage = ShoppingScreen.basket;
               }),
               child: const Text('Händlervergleich ansehen · Demo'),
             ),

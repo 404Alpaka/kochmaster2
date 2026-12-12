@@ -1,3 +1,5 @@
+import '../../../core/formatters.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -13,7 +15,7 @@ import 'menu_timing_editor.dart';
 
 String _clock(DateTime date) =>
     '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-String _day(DateTime date) => '${date.day}.${date.month}.${date.year}';
+String _day(DateTime date) => formatDisplayDate(date);
 String _duration(int seconds) =>
     '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
