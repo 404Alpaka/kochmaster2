@@ -7,6 +7,58 @@ import 'scroll_helpers.dart';
 import 'account_household_test.dart' as account;
 
 void main() {
+  testWidgets('Retail catalog links receipt and offers undo for pack size', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final backend = account.AccountBackend();
+    backend.retailProducts.add({
+      'retailer': 'LIDL',
+      'label': 'MINI ROT',
+      'ingredient_id': 'tomato',
+      'approved': true,
+      'pack_quantity': 250,
+      'pack_unit': 'g',
+    });
+    backend.documents[account.accountA] = {
+      'revision': 1,
+      'data': {'pantry': <dynamic>[]},
+    };
+    final client = (await tester.runAsync(
+      () async => backend.client(account.accountA),
+    ))!;
+    await tester.runAsync(() => account.login(client));
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(client.dispose);
+    });
+    await tester.pumpWidget(account.planning(client));
+    await account.settleAccount(tester);
+    await tester.tap(find.text('Vorrat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Bontext einfügen'));
+    await tester.tap(find.text('Bontext einfügen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField),
+      'LIDL\nMINI ROT 1,29 B\nSUMME 1,29',
+    );
+    await tester.tap(find.text('Artikel erkennen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Geprüfte Zutat · Tomaten'), findsOneWidget);
+    final undo = find.textContaining('Katalogmenge · zurück');
+    await reveal(tester, undo);
+    await tester.tap(undo);
+    await tester.pumpAndSettle();
+    expect(undo, findsNothing);
+    expect(find.text('Geprüfte Zutat · Tomaten'), findsOneWidget);
+  });
   for (final shared in [false, true]) {
     testWidgets(
       'Confirmed receipt saves to ${shared ? 'household' : 'customer account'}',

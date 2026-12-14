@@ -2,6 +2,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_navigation.dart';
+
 class AppBottomNavigation extends StatelessWidget {
   const AppBottomNavigation({
     super.key,
@@ -22,6 +24,16 @@ class AppBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final visibleDestinations = [
+      ...destinations,
+      if (selectedTab == AppSection.profile.index)
+        (
+          AppSection.profile.index,
+          'Profil',
+          Icons.person_outline,
+          Icons.person_outline,
+        ),
+    ];
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return SafeArea(
@@ -65,7 +77,7 @@ class AppBottomNavigation extends StatelessWidget {
                     child: Row(
                       children: [
                         for (final (tab, label, icon, activeIcon)
-                            in destinations)
+                            in visibleDestinations)
                           Expanded(
                             child: Semantics(
                               selected: selectedTab == tab,

@@ -537,21 +537,13 @@ extension _PlanningSurvey on _PlanningPageState {
   PlanningResources get planningResources {
     final stock = <PlanningStock>[];
     if (usePlanningStock) {
-      final options = planningIngredientOptions;
+      final dictionary = IngredientDictionary(planningIngredientOptions);
       for (final item in pantry) {
         final amount = pantryAmount(item);
-        if (amount == null) continue;
-        var id = item['ingredientId'] as String?;
-        if (id == null) {
-          final matches = options.entries
-              .where(
-                (i) =>
-                    i.value.trim().toLowerCase() ==
-                    (item['name'] as String? ?? '').trim().toLowerCase(),
-              )
-              .toList();
-          if (matches.length == 1) id = matches.single.key;
-        }
+        if (amount == null || item['unlinked'] == true) continue;
+        final id =
+            item['ingredientId'] as String? ??
+            dictionary.resolve(item['name'] as String? ?? '');
         if (id == null) continue;
         final rawExpiry = item['expires'] as String?;
         final expires = rawExpiry == null ? null : DateTime.tryParse(rawExpiry);

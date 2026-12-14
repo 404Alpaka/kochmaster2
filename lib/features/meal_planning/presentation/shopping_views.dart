@@ -191,15 +191,11 @@ extension _ShoppingViews on _PlanningPageState {
       allowUnknown: true,
     )!;
     final before = shoppingBasketItems;
-    final matches = recipes
-        .expand((r) => r.ingredients)
-        .where((i) => i.name.trim().toLowerCase() == name.toLowerCase())
-        .map((i) => i.ingredientId)
-        .toSet();
+    final linked = matchingIngredientId(name, ingredientOptions);
     final extra = mergeIngredientAmounts([
       ...pantryShoppingItems,
       IngredientAmount(
-        matches.length == 1 ? matches.single : 'manual:${name.toLowerCase()}',
+        linked ?? 'manual:${name.toLowerCase()}',
         name,
         normalized.$1,
         normalized.$2,

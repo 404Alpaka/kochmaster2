@@ -37,6 +37,7 @@ Future<void> _open(
   double scale = 1,
   bool dark = false,
   bool details = false,
+  List<Map<String, dynamic>>? stock,
 }) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
@@ -45,20 +46,22 @@ Future<void> _open(
   writeSession(
     'mise-preferences-guest',
     jsonEncode({
-      'pantry': [
-        {
-          'ingredientId': 'rice',
-          'name': 'Reis',
-          'amount': '1 kg',
-          'location': 'Trocken',
-        },
-        {
-          'ingredientId': 'tomato',
-          'name': 'Tomaten',
-          'amount': '1 kg',
-          'location': 'Kühlschrank',
-        },
-      ],
+      'pantry':
+          stock ??
+          [
+            {
+              'ingredientId': 'rice',
+              'name': 'Reis',
+              'amount': '1 kg',
+              'location': 'Trocken',
+            },
+            {
+              'ingredientId': 'tomato',
+              'name': 'Tomaten',
+              'amount': '1 kg',
+              'location': 'Kühlschrank',
+            },
+          ],
     }),
   );
   final store = MemoryWeekStore();
@@ -197,6 +200,45 @@ void main() {
   );
 
   testWidgets(
+    'Cooking uses earliest lots across packs and can undo just the deduction',
+    (tester) async {
+      final now = DateTime.now();
+      Map<String, dynamic> lot(String amount, int? days) => {
+        'ingredientId': 'rice',
+        'name': 'Reis',
+        'amount': amount,
+        'location': 'Trocken',
+        if (days != null)
+          'expires': dateKey(DateTime(now.year, now.month, now.day + days)),
+      };
+      final stock = [
+        lot('1 kg', null),
+        lot('200 g', 4),
+        lot('1 kg', -1),
+        lot('150 g', 0),
+      ];
+      await _open(tester, stock: stock);
+      await _finish(tester);
+      await reveal(tester, find.text('Vorher: 150 g · Danach: 0 g'));
+      await reveal(tester, find.text('Vorher: 200 g · Danach: 50 g'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Gekocht speichern'));
+      await tester.pumpAndSettle();
+      Map saved() => jsonDecode(readSession('mise-preferences-guest')!) as Map;
+      expect((saved()['pantry'] as List).map((e) => e['amount']), [
+        '1 kg',
+        '50 g',
+        '1 kg',
+      ]);
+      await tester.tap(find.text('Verbrauch rückgängig'));
+      await tester.pumpAndSettle();
+      expect(saved()['pantry'], stock);
+      expect(saved()['cookingHistory'], hasLength(1));
+      expect((saved()['preparedMeals'] as List).single['portions'], 2);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'Review confirms exact stock and leftovers and prevents duplicate booking',
     (tester) async {
       await _open(tester);
@@ -251,6 +293,7 @@ void main() {
       '1 kg',
     ]);
     expect(saved['preparedMeals'], isEmpty);
+    expect(find.text('Verbrauch rückgängig'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

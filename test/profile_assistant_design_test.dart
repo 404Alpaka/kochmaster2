@@ -29,12 +29,22 @@ void main() {
     if (capture) {
       await tester.runAsync(() async {
         await ui.loadFontFromList(
-          await File('C:/Windows/Fonts/segoeui.ttf').readAsBytes(),
+          await File('assets/fonts/HankenGrotesk-Regular.ttf').readAsBytes(),
           fontFamily: 'Roboto',
+        );
+        for (final weight in ['Regular', 'Bold']) {
+          await ui.loadFontFromList(
+            await File('assets/fonts/HankenGrotesk-$weight.ttf').readAsBytes(),
+            fontFamily: 'HankenGrotesk',
+          );
+        }
+        await ui.loadFontFromList(
+          await File('assets/fonts/HankenGrotesk-Regular.ttf').readAsBytes(),
+          fontFamily: 'Ahem',
         );
         await ui.loadFontFromList(
           await File(
-            'C:/Users/klaeh/develop/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+            '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts/MaterialIcons-Regular.otf',
           ).readAsBytes(),
           fontFamily: 'MaterialIcons',
         );
@@ -68,6 +78,14 @@ void main() {
 
   Future<void> snapshot(WidgetTester tester, String name) async {
     if (!capture) return;
+    if (name == '07-profile-sign-in') {
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('assets/images/profile-tomatoes.png'),
+          tester.element(find.byKey(boundary)),
+        ),
+      );
+    }
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
       final bitmap = await tester

@@ -1,3 +1,4 @@
+import '../../shopping/domain/ingredient_dictionary.dart';
 import '../../../core/quantities.dart';
 import '../../recipes/domain/recipe.dart';
 
@@ -284,6 +285,11 @@ String offerWords(String value) => value
 /// Suggestions only: narrow product identities prevent soup, ketchup and milk
 /// alternatives from becoming an automatic match for fresh vegetables or milk.
 bool offerMatches(MarketOffer offer, IngredientAmount item) {
+  if (IngredientDictionary({item.ingredientId: item.name})
+          .resolve(offer.title) !=
+      null) {
+    return offer.packageFor(item) != null;
+  }
   final name = offerWords(item.name);
   final product = offerWords(offer.title);
   final tokens = product.split(' ').toSet();

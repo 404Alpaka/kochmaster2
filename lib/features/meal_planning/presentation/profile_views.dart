@@ -348,74 +348,68 @@ extension _ProfileViews on _PlanningPageState {
   }
 
   Widget profileSectionLabel(String label) => Padding(
-    padding: const EdgeInsets.only(top: 24, bottom: 10),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 1,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-    ),
+    padding: const EdgeInsets.fromLTRB(8, 12, 8, 5),
+    child: Text(label, style: homeText(16, weight: FontWeight.w700)),
   );
 
-  Widget profileMenuGroup(
-    List<(IconData, String, VoidCallback?)> entries,
-  ) => Material(
-    color: Theme.of(context).colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      children: [
-        for (var i = 0; i < entries.length; i++) ...[
-          if (i > 0)
-            Divider(
-              height: 1,
-              thickness: 1,
-              color:
-                  Theme.of(context).dividerTheme.color ??
-                  Theme.of(context).colorScheme.outlineVariant,
-            ),
-          InkWell(
-            onTap: entries[i].$3,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              child: Row(
-                children: [
-                  Icon(
-                    entries[i].$1,
-                    color: entries[i].$3 == null
-                        ? AppColors.muted
-                        : Theme.of(context).colorScheme.primary,
-                    size: 24,
+  Widget profileMenuGroup(List<(IconData, String, VoidCallback?)> entries) =>
+      homeSurface(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Column(
+            children: [
+              for (final (index, entry) in entries.indexed) ...[
+                if (index > 0)
+                  Divider(
+                    height: 1,
+                    indent: 50,
+                    endIndent: 14,
+                    color: homeColors.outlineVariant,
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      entries[i].$2,
-                      style: TextStyle(
-                        fontSize: 16,
-                        height: 1.25,
-                        fontWeight: FontWeight.w500,
-                        color: entries[i].$3 == null ? AppColors.muted : null,
+                InkWell(
+                  onTap: entry.$3,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 34),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(17, 6, 14, 6),
+                      child: Row(
+                        children: [
+                          Icon(
+                            entry.$1,
+                            size: 20,
+                            color: entry.$3 == null
+                                ? homeColors.onSurfaceVariant
+                                : homeGreen,
+                          ),
+                          const SizedBox(width: 18),
+                          Expanded(
+                            child: Text(
+                              entry.$2,
+                              style: homeText(
+                                13,
+                                weight: FontWeight.w600,
+                                color: entry.$3 == null
+                                    ? homeColors.onSurfaceVariant
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: homeColors.onSurfaceVariant,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.chevron_right,
-                    color: AppColors.muted,
-                    size: 22,
-                  ),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ],
           ),
-        ],
-      ],
-    ),
-  );
+        ),
+      );
 
   Widget profileSummary() {
     final status = !accountConnected
@@ -432,17 +426,19 @@ extension _ProfileViews on _PlanningPageState {
         : profileBusy
         ? Icons.sync
         : Icons.check;
-    final statusColor = accountError != null
-        ? AppColors.terracotta
-        : Theme.of(context).colorScheme.primary;
+    final statusColor = accountError != null ? AppColors.terracotta : homeGreen;
     Widget saved() => Tooltip(
       message: accountConnected
           ? 'Kontodaten aktualisieren'
           : 'Auf diesem Gerät gespeichert',
       child: InkWell(
         onTap: accountConnected && !profileBusy ? reloadAccountData : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Container(
+          decoration: BoxDecoration(
+            color: statusColor.withValues(alpha: .06),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 9),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -452,7 +448,7 @@ extension _ProfileViews on _PlanningPageState {
                 child: Text(
                   status,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: statusColor,
                   ),
@@ -463,23 +459,21 @@ extension _ProfileViews on _PlanningPageState {
         ),
       ),
     );
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+    return homeSurface(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 8, 9, 8),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final compact =
-                constraints.maxWidth < 300 ||
+                constraints.maxWidth < 320 ||
                 MediaQuery.textScalerOf(context).scale(14) > 18;
             return Row(
               children: [
                 CircleAvatar(
-                  radius: 24,
-                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  radius: 22,
+                  backgroundColor: homeGreen,
                   child: Text(
-                    String.fromCharCode(profileName.runes.first).toUpperCase(),
+                    (profileName.characters.firstOrNull ?? 'G').toUpperCase(),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 22,
@@ -487,7 +481,7 @@ extension _ProfileViews on _PlanningPageState {
                     ),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,7 +491,7 @@ extension _ProfileViews on _PlanningPageState {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -506,7 +500,7 @@ extension _ProfileViews on _PlanningPageState {
                         widget.user?.email ?? 'Nur auf diesem Gerät',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: muted.copyWith(fontSize: 13),
+                        style: homeText(12),
                       ),
                       if (widget.user != null) ...[
                         gap(3),
@@ -530,180 +524,222 @@ extension _ProfileViews on _PlanningPageState {
     );
   }
 
-  Widget profilePlanningArea() => Material(
-    color: Theme.of(context).colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                for (final shared in [false, true])
-                  Expanded(
-                    child: Material(
-                      color: (activeHousehold != null) == shared
-                          ? Theme.of(context).colorScheme.surface
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: profileBusy || cloudOffline
-                            ? null
-                            : shared
-                            ? selectSharedProfile
-                            : () async {
-                                if (activeHousehold != null) {
-                                  await chooseAccountScope(null);
-                                }
-                              },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 14,
-                            horizontal: 8,
-                          ),
-                          child: Text(
-                            shared ? 'Gemeinsam' : 'Privat',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: (activeHousehold != null) == shared
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                            ),
-                          ),
+  Widget profilePlanningArea() {
+    final blocked = profileBusy || cloudOffline;
+    Widget option(bool shared) {
+      final selected = (activeHousehold != null) == shared;
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          child: Material(
+            shape: const StadiumBorder(),
+            color: selected ? homeColors.surface : Colors.transparent,
+            elevation: selected ? 2 : 0,
+            shadowColor: Colors.black26,
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: blocked
+                  ? null
+                  : shared
+                  ? selectSharedProfile
+                  : () async {
+                      if (activeHousehold != null) {
+                        await chooseAccountScope(null);
+                      }
+                    },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      shared ? Icons.people_outline : Icons.person_outline,
+                      color: homeGreen,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        shared ? 'Gemeinsam' : 'Privat',
+                        textAlign: TextAlign.center,
+                        style: homeText(
+                          13,
+                          color: homeGreen,
+                          weight: FontWeight.w700,
                         ),
                       ),
                     ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
-          gap(14),
-          Text(
-            activeHousehold == null
-                ? 'Wochenplan und Vorrat sind privat. Favoriten, eigene Rezepte und Ausschlüsse werden nie automatisch geteilt.'
-                : 'Wochenplan und Vorrat gehören zu „${activeHousehold!.name}“. Favoriten, eigene Rezepte und persönliche Ausschlüsse bleiben privat.',
-            style: muted.copyWith(fontSize: 14),
+        ),
+      );
+    }
+
+    Widget action(IconData icon, String label, VoidCallback onTap) =>
+        TextButton.icon(
+          onPressed: blocked
+              ? null
+              : accountConnected
+              ? onTap
+              : profileRequiresAccount,
+          style: TextButton.styleFrom(
+            backgroundColor: homeGreen.withValues(alpha: .06),
+            foregroundColor: homeGreen,
+            shape: const StadiumBorder(),
+            minimumSize: const Size(0, 34),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            textStyle: homeText(12, weight: FontWeight.w700),
           ),
-          gap(8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: profileBusy || cloudOffline
-                      ? null
-                      : accountConnected
-                      ? createConnectedHousehold
-                      : profileRequiresAccount,
-                  style: TextButton.styleFrom(
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 10,
-                    ),
-                  ),
-                  icon: const Icon(Icons.add_home_outlined, size: 21),
-                  label: const Text(
-                    'Haushalt erstellen',
-                    textAlign: TextAlign.left,
-                  ),
-                ),
+          icon: Icon(icon, size: 19),
+          label: Text(label, textAlign: TextAlign.center),
+        );
+    return homeSurface(
+      child: Padding(
+        padding: const EdgeInsets.all(9),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: homeColors.primaryContainer,
+                borderRadius: BorderRadius.circular(24),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: profileBusy || cloudOffline
-                      ? null
-                      : accountConnected
-                      ? acceptConnectedInvitation
-                      : profileRequiresAccount,
-                  style: TextButton.styleFrom(
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 10,
-                    ),
-                  ),
-                  icon: const Icon(Icons.link, size: 21),
-                  label: const Text(
-                    'Einladung annehmen',
-                    textAlign: TextAlign.left,
-                  ),
-                ),
+              child: Row(children: [option(false), option(true)]),
+            ),
+            gap(7),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Text(
+                activeHousehold == null
+                    ? 'Wochenplan und Vorrat sind privat. Favoriten, eigene Rezepte und Ausschlüsse werden nie automatisch geteilt.'
+                    : 'Wochenplan und Vorrat gehören zu „${activeHousehold!.name}“. Favoriten, eigene Rezepte und persönliche Ausschlüsse bleiben privat.',
+                style: homeText(12, color: homeColors.onSurfaceVariant),
               ),
-            ],
-          ),
-          if (activeHousehold != null) ...[
-            gap(6),
-            Text(
-              'Deine Rolle: ${householdRoleLabel(activeHousehold!.role)}',
-              style: muted,
             ),
             gap(8),
-            profileMenuGroup([
-              (
-                Icons.people_outline,
-                'Haushalt verwalten',
-                cloudOffline
-                    ? null
-                    : () => householdGo(HouseholdScreen.connected),
-              ),
-              (
-                Icons.tune,
-                'Mitessende & feste Regeln',
-                readOnlyPlanning ? null : editPlanningDiners,
-              ),
-            ]),
-          ],
-          if (householdError != null)
-            Text(
-              householdError!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            LayoutBuilder(
+              builder: (context, box) {
+                final create = action(
+                  Icons.add_home_outlined,
+                  'Haushalt erstellen',
+                  createConnectedHousehold,
+                );
+                final join = action(
+                  Icons.link,
+                  'Einladung annehmen',
+                  acceptConnectedInvitation,
+                );
+                if (box.maxWidth <
+                    320 * MediaQuery.textScalerOf(context).scale(1)) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [create, gap(6), join],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: create),
+                    const SizedBox(width: 6),
+                    Expanded(child: join),
+                  ],
+                );
+              },
             ),
-        ],
+            if (activeHousehold != null) ...[
+              gap(6),
+              Text(
+                'Deine Rolle: ${householdRoleLabel(activeHousehold!.role)}',
+                style: muted,
+              ),
+              gap(8),
+              profileMenuGroup([
+                (
+                  Icons.people_outline,
+                  'Haushalt verwalten',
+                  cloudOffline
+                      ? null
+                      : () => householdGo(HouseholdScreen.connected),
+                ),
+                (
+                  Icons.tune,
+                  'Mitessende & feste Regeln',
+                  readOnlyPlanning ? null : editPlanningDiners,
+                ),
+              ]),
+            ],
+            if (householdError != null)
+              Text(
+                householdError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget profileSignIn() => Container(
     key: const ValueKey('profile-sign-in-card'),
-    padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.primaryContainer,
-      borderRadius: BorderRadius.circular(24),
+      color: const Color(0xff393425),
+      borderRadius: BorderRadius.circular(20),
+      image: const DecorationImage(
+        image: AssetImage('assets/images/profile-tomatoes.png'),
+        fit: BoxFit.cover,
+        alignment: Alignment.centerRight,
+      ),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Deine Küche auf allen Geräten',
-          style: Theme.of(context).textTheme.titleMedium,
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(21, 12, 21, 11),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          colors: [Color(0xe620220f), Color(0x88301d0d), Color(0x11000000)],
+          stops: [0, .48, 1],
         ),
-        gap(5),
-        Text('Auf allen Geräten weiterplanen.', style: muted),
-        gap(14),
-        FilledButton.icon(
-          key: const ValueKey('profile-sign-in'),
-          onPressed: profileBusy ? null : account,
-          icon: const Icon(Icons.login, size: 20),
-          label: const Text(
-            'Anmelden oder registrieren',
-            textAlign: TextAlign.center,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Deine Küche\nauf allen Geräten',
+            style: homeText(
+              20,
+              weight: FontWeight.w700,
+              color: Colors.white,
+            ).copyWith(height: 1.08),
           ),
-        ),
-      ],
+          gap(6),
+          Text(
+            'Auf allen Geräten weiterplanen.',
+            style: homeText(12, color: Colors.white),
+          ),
+          gap(10),
+          FilledButton.icon(
+            key: const ValueKey('profile-sign-in'),
+            onPressed: profileBusy ? null : account,
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xff17592e),
+              shape: const StadiumBorder(),
+              textStyle: homeText(13, weight: FontWeight.w700),
+              minimumSize: const Size(0, 34),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            ),
+            icon: const Icon(Icons.login, size: 19),
+            label: const Text(
+              'Anmelden oder registrieren',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -721,9 +757,9 @@ extension _ProfileViews on _PlanningPageState {
     final planning = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        profileSectionLabel('PLANUNGSBEREICH'),
+        profileSectionLabel('Planungsbereich'),
         profilePlanningArea(),
-        profileSectionLabel('MEINE EINSTELLUNGEN'),
+        profileSectionLabel('Meine Einstellungen'),
         profileMenuGroup([
           (
             Icons.restaurant_outlined,
@@ -752,6 +788,25 @@ extension _ProfileViews on _PlanningPageState {
               }
             },
           ),
+          if (admin && widget.client != null)
+            (
+              Icons.inventory_2_outlined,
+              'Produktkatalog verwalten',
+              cloudOffline
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RetailAdminPage(
+                          repository: RetailProductRepository(widget.client!),
+                          ingredients: {
+                            for (final recipe in widget.recipes)
+                              for (final i in recipe.ingredients)
+                                i.ingredientId: i.name,
+                          },
+                        ),
+                      ),
+                    ),
+            ),
           (
             Icons.palette_outlined,
             appThemeMode.value == ThemeMode.dark
@@ -770,7 +825,7 @@ extension _ProfileViews on _PlanningPageState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.user != null) ...[
-          profileSectionLabel('MEIN KONTO'),
+          profileSectionLabel('Mein Konto'),
           profileMenuGroup([
             (
               Icons.person_outline,
@@ -789,7 +844,7 @@ extension _ProfileViews on _PlanningPageState {
             ),
           ]),
         ],
-        profileSectionLabel('DATEN & DATENSCHUTZ'),
+        profileSectionLabel('Daten & Datenschutz'),
         profileMenuGroup([
           (
             Icons.download_outlined,
@@ -797,7 +852,7 @@ extension _ProfileViews on _PlanningPageState {
             profileBusy || cloudOffline ? null : exportAccountData,
           ),
           (
-            Icons.delete_sweep_outlined,
+            Icons.delete_outline,
             'Lokale App-Daten entfernen',
             profileBusy ? null : clearLocalData,
           ),
@@ -834,13 +889,26 @@ extension _ProfileViews on _PlanningPageState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              title('Profil'),
-              gap(5),
-              Text('Deine Planung, Vorlieben und dein Konto.', style: muted),
-              gap(18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Profil',
+                      style: homeText(26, weight: FontWeight.w700),
+                    ),
+                    Text(
+                      'Deine Planung, Vorlieben und dein Konto.',
+                      style: homeText(12, color: homeColors.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              gap(13),
               if (widget.user == null && widget.client != null) ...[
                 profileSignIn(),
-                gap(12),
+                gap(8),
               ],
               profileSummary(),
               LayoutBuilder(

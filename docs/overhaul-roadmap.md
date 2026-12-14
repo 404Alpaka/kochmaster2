@@ -57,3 +57,17 @@ Aktivierung und Prüfungen: [Alltagserweiterungen](everyday-features.md).
 Frühstück und Mittagessen sind ausdrücklich zurückgestellt.
 Als nächster eigener Modus folgt [Gäste & Menüs](guest-menus.md): Anlass und Gäste
 erfassen, mehrere Gänge auswählen und den gesamten Menübedarf einmalig einkaufen.
+
+## Vorrat und Einkauf ab 14.12.2026
+
+| Punkt | Funktion | Priorität | Stand |
+| --- | --- | --- | --- |
+| 3 | Haltbarkeitsverwaltung | Sehr hoch | Kalenderansicht im Vorrat |
+| 4 | Automatische Verbrauchsbuchung erweitern | Hoch | Entnahme nach Datum und Rückgängig-Funktion |
+| 5 | Einkaufsassistent | Hoch | Ausbau offen |
+| 6 | Persönliche KI-Rezeptempfehlungen | Hoch | Offen |
+| 7 | Preisvergleich zwischen Supermärkten | Hoch | Offen |
+
+Über das Kalendersymbol im Vorrat lassen sich Artikel nach Datum gruppiert ansehen und einzelne Daten ergänzen, ändern oder entfernen. Die Schnellwahl übernimmt die vom Nutzer gewählte Anzahl an Kalendertagen. Die App schätzt keine Haltbarkeit aus dem Produktnamen. Für heute und die nächsten drei Tage gibt es einen direkten Einstieg in die Resteverwertung. Die Benachrichtigungseinstellungen bleiben über die Glocke erreichbar.
+
+Beim Kochabschluss berücksichtigt Zutio zuerst die Packungen mit dem frühesten noch gültigen Datum. Bei gleichem Datum gilt die Reihenfolge im Vorrat. Undatierte Packungen folgen zuletzt. Die Verbrauchsmengen sind vor dem Speichern anpassbar. Die Aktion „Verbrauch rückgängig“ stellt nur die Vorratsmengen wieder her, sofern sich der Bestand und der Planungsbereich seitdem nicht geändert haben. Kochverlauf und aufgehobene Portionen bleiben erhalten.

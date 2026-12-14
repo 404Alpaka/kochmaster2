@@ -7,6 +7,8 @@ import 'package:kochmaster/features/auth/data/session_storage.dart';
 import 'package:kochmaster/features/meal_planning/presentation/planning_page.dart';
 import 'package:kochmaster/features/recipes/domain/recipe.dart';
 
+import 'package:kochmaster/features/meal_planning/domain/pantry_item.dart';
+
 import 'scroll_helpers.dart';
 import 'account_household_test.dart' as account;
 
@@ -103,6 +105,125 @@ List<dynamic> _savedStock() =>
         as List;
 
 void main() {
+  test('Expiry groups use calendar days across time changes', () {
+    expect(
+      PantryItem.fromJson({'expires': '2026-03-30'})
+          .daysUntilDue(DateTime(2026, 3, 29, 23)),
+      1,
+    );
+    expect([null, -1, 0, 1, 3, 4, 7, 8].map(ExpiryGroup.fromDays), [
+      ExpiryGroup.missing,
+      ExpiryGroup.past,
+      ExpiryGroup.today,
+      ExpiryGroup.soon,
+      ExpiryGroup.soon,
+      ExpiryGroup.week,
+      ExpiryGroup.week,
+      ExpiryGroup.later,
+    ]);
+  });
+  testWidgets(
+    'Expiry management saves and clears a date without changing stock',
+    (tester) async {
+      await _open(tester, width: 320, scale: 1.6, dark: true);
+      Future<void> tap(Finder f) async {
+        await reveal(tester, f);
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.byTooltip('Haltbarkeit verwalten'));
+      await tap(find.text('Reis'));
+      await tester.tap(find.text('Heute').last);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Heute · 1'), delta: -150);
+      expect(find.text('Heute · 1'), findsOneWidget);
+      expect(_savedStock()[1]['expires'], isNotNull);
+      await tap(find.text('Reis'));
+      await tester.tap(find.text('Datum entfernen'));
+      await tester.pumpAndSettle();
+      expect(_savedStock()[1]['expires'], isNull);
+      expect(_savedStock()[1]['amount'], '0,4 kg');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('Home opens urgent leftovers with dates', (tester) async {
+    await _open(tester);
+    await tester.tap(find.text('Start').last);
+    await tester.pumpAndSettle();
+    final shortcut = find.byKey(const ValueKey('home-use-leftovers'));
+    await reveal(tester, shortcut);
+    await tester.tap(shortcut);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SwitchListTile>(find.byKey(const ValueKey('use-leftovers')))
+          .value,
+      isTrue,
+    );
+    final urgent = find.byKey(const ValueKey('cook-filter-urgent'));
+    await reveal(tester, urgent);
+    expect(tester.widget<FilterChip>(urgent).selected, isTrue);
+    await reveal(tester, find.text('Spinat · morgen'));
+    expect(tester.takeException(), isNull);
+  });
+  for (final width in [320.0, 390.0, 1280.0]) {
+    testWidgets('Cooking results and filters adapt at $width', (tester) async {
+      await _open(
+        tester,
+        width: width,
+        scale: width == 390 ? 1 : 1.6,
+        dark: width == 320,
+      );
+      await tester.tap(find.byKey(const ValueKey('pantry-cook')));
+      await tester.pumpAndSettle();
+      final leftovers = find.byKey(const ValueKey('use-leftovers'));
+      await reveal(tester, leftovers);
+      await tester.tap(leftovers);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(leftovers).value, isTrue);
+      await tester.tap(leftovers);
+      await tester.pumpAndSettle();
+      final ready = find.byKey(const ValueKey('cook-filter-ready'));
+      await reveal(tester, ready);
+      expect(find.text('Sofort kochbar · 1'), findsOneWidget);
+      await tester.tap(ready);
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Jetzt kochen'));
+      expect(find.text('Paprikareis'), findsNothing);
+      expect(find.text('Bald verbrauchen · Spinat'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+  testWidgets(
+    'Home opens pantry cooking and preserves filtered results on return',
+    (tester) async {
+      await _open(tester);
+      await tester.tap(find.text('Start').last);
+      await tester.pumpAndSettle();
+      final shortcut = find.byKey(const ValueKey('home-pantry-cooking'));
+      await reveal(tester, shortcut);
+      await tester.tap(shortcut);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Zutaten bevorzugen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Spinat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Mehr Portionen'));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Rezept ansehen'));
+      await tester.tap(find.text('Rezept ansehen'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.text('3')).semanticsLabel, '3 Portionen');
+      await tester.tap(find.widgetWithText(TextButton, 'Vorrat'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 Personen'), findsOneWidget);
+      expect(find.text('Bevorzugt · 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Consumed stock and undo persist in the active household', (
     tester,
   ) async {

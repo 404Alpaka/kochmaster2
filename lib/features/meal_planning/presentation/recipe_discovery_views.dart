@@ -22,19 +22,40 @@ extension _RecipeDiscovery on _PlanningPageState {
 
   List<Recipe> get discoveryFilteredRecipes {
     final search = query.trim().toLowerCase();
+    final dictionary = search.isNotEmpty || recipeFilter == 3
+        ? IngredientDictionary(planningIngredientOptions)
+        : null;
+    final searchId = search.isEmpty ? null : dictionary?.resolve(search);
+    final stock = <String>{};
+    var hasMince = false;
+    if (recipeFilter == 3) {
+      for (final item in pantry) {
+        if (item['unlinked'] == true ||
+            (item['expires'] != null && (daysUntilDue(item) ?? -1) < 0)) {
+          continue;
+        }
+        final name = item['name'] as String? ?? '';
+        final id = item['ingredientId'] as String? ?? dictionary!.resolve(name);
+        if (id != null) stock.add(id);
+        hasMince =
+            hasMince || isSpecificMince(dictionary!.ingredients[id] ?? name);
+      }
+    }
     return discoveryCatalog.where((recipe) {
-      final inStock = recipe.ingredients.any(
-        (ingredient) => pantry.any(
-          (item) =>
-              (item['name'] as String).toLowerCase() ==
-              ingredient.name.toLowerCase(),
-        ),
-      );
+      final inStock =
+          recipeFilter == 3 &&
+          recipe.ingredients.any(
+            (i) =>
+                stock.contains(i.ingredientId) ||
+                (hasMince && isGenericMince(i.name)),
+          );
       return !hiddenRecipes.contains(recipe.id) &&
           (search.isEmpty ||
               recipe.name.toLowerCase().contains(search) ||
               recipe.ingredients.any(
-                (ingredient) => ingredient.name.toLowerCase().contains(search),
+                (ingredient) =>
+                    ingredient.ingredientId == searchId ||
+                    ingredient.name.toLowerCase().contains(search),
               )) &&
           (recipeCategory == null ||
               recipe.categories.contains(recipeCategory) ||
@@ -104,6 +125,7 @@ extension _RecipeDiscovery on _PlanningPageState {
         gap(14),
         TextField(
           controller: searchController,
+          focusNode: discoveryFocus,
           decoration: InputDecoration(
             hintText: 'Rezept oder Zutat suchen',
             filled: true,

@@ -143,13 +143,13 @@ void main() {
     if (const bool.fromEnvironment('CAPTURE_DESIGN')) {
       await tester.runAsync(() async {
         for (final (family, path) in [
-          ('Ahem', 'C:/Windows/Fonts/segoeui.ttf'),
-          ('Roboto', 'C:/Windows/Fonts/segoeui.ttf'),
+          ('Ahem', 'assets/fonts/HankenGrotesk-Regular.ttf'),
+          ('Roboto', 'assets/fonts/HankenGrotesk-Regular.ttf'),
           ('HankenGrotesk', 'assets/fonts/HankenGrotesk-Regular.ttf'),
           ('HankenGrotesk', 'assets/fonts/HankenGrotesk-Bold.ttf'),
           (
             'MaterialIcons',
-            'C:/Users/klaeh/develop/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+            '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts/MaterialIcons-Regular.otf',
           ),
         ]) {
           await ui.loadFontFromList(
@@ -246,7 +246,7 @@ void main() {
     'Stock recommendation starts cooking without changing the saved plan',
     (tester) async {
       final store = await open(tester);
-      expect(find.text('Mit deinem Vorrat'), findsOneWidget);
+      expect(find.text('Heute für dich'), findsOneWidget);
       await capture(tester, 'light');
       await reveal(tester, find.byKey(const ValueKey('home-start-cooking')));
       await tester.tap(find.byKey(const ValueKey('home-start-cooking')));
@@ -391,6 +391,7 @@ void main() {
     'Summary opens the real shopping list without changing the plan',
     (tester) async {
       final store = await open(tester);
+      await reveal(tester, find.byKey(const ValueKey('home-open-shopping')));
       await tester.tap(find.byKey(const ValueKey('home-open-shopping')));
       await tester.pumpAndSettle();
       expect(
@@ -408,11 +409,13 @@ void main() {
     'Prepared summary opens stored meals and pantry tiles open the actual ingredient',
     (tester) async {
       await open(tester);
+      await reveal(tester, find.byTooltip('Vorrat bearbeiten: Spinat'));
       await tester.tap(find.byTooltip('Vorrat bearbeiten: Spinat'));
       await tester.pumpAndSettle();
       expect(find.byType(TextFormField), findsWidgets);
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.byKey(const ValueKey('home-prepared-summary')));
       await tester.tap(find.byKey(const ValueKey('home-prepared-summary')));
       await tester.pumpAndSettle();
       expect(find.text('Gemüse-Lasagne'), findsOneWidget);
@@ -427,8 +430,8 @@ void main() {
     expect(find.text('0 Artikel'), findsNothing);
     expect(find.byKey(const ValueKey('home-pantry-setup')), findsOneWidget);
     expect(find.byKey(const ValueKey('home-account-invite')), findsOneWidget);
-    expect(find.text('Kochinspiration'), findsOneWidget);
-    expect(find.byKey(const ValueKey('home-start-cooking')), findsNothing);
+    expect(find.text('Heute für dich'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-start-cooking')), findsOneWidget);
     await capture(tester, 'empty');
     expect(tester.takeException(), isNull);
   });
@@ -598,6 +601,7 @@ void main() {
     tester,
   ) async {
     final store = await open(tester, stocked: false, liveGuest: true);
+    await reveal(tester, find.byKey(const ValueKey('home-sign-in')));
     await tester.tap(find.byKey(const ValueKey('home-sign-in')));
     await tester.pumpAndSettle();
     expect(find.byType(AccountPage), findsOneWidget);
@@ -641,5 +645,53 @@ void main() {
     await open(tester, dark: true);
     await capture(tester, 'dark');
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Home search focuses discovery and filters by ingredient', (
+    tester,
+  ) async {
+    await open(tester);
+    for (final label in [
+      'Beliebt',
+      'Saisonal',
+      'Für Gäste',
+      'Menüs',
+      'Gesund',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey('home-search')));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.enterText(find.byType(TextField).first, 'Brokkoli');
+    await tester.pumpAndSettle();
+    expect(find.text('Brokkoli-Reis-Pfanne'), findsWidgets);
+  });
+
+  testWidgets('Home offers opens the market browser', (tester) async {
+    await open(tester);
+    final offers = find.byKey(const ValueKey('home-offers'));
+    await reveal(tester, offers);
+    await tester.tap(offers);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('shopping-choose-markets')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Pantry results omit the featured meal and open recipe details', (
+    tester,
+  ) async {
+    await open(tester);
+    final all = find.text('Alle anzeigen ›');
+    await reveal(tester, all);
+    await tester.tap(all);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, recipes.first.name), findsNothing);
+    final other = find.widgetWithText(ListTile, recipes.last.name);
+    await tester.tap(other);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Jetzt kochen'), findsOneWidget);
   });
 }

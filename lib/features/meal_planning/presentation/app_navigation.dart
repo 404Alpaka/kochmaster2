@@ -12,6 +12,7 @@ enum AppSection {
 
 enum PantryScreen {
   overview,
+  expiry,
   receipt,
   leftovers,
   prepared,

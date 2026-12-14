@@ -22,6 +22,7 @@ const accountB = '22222222-2222-4222-8222-222222222222';
 const householdId = '33333333-3333-4333-8333-333333333333';
 
 class AccountBackend {
+  final retailProducts = <Map<String, dynamic>>[];
   final documents = <String, Map<String, dynamic>>{};
   final writes = <Map<String, dynamic>>[];
   String role = 'editor';
@@ -79,6 +80,7 @@ class AccountBackend {
         });
       }
       if (path == 'logout') return http.Response('', 204, request: request);
+      if (path == 'retail_products') return response(retailProducts);
       if (path == 'is_recipe_admin') return response(false);
       if (offline) throw http.ClientException('offline');
       if (missing) {
@@ -345,7 +347,7 @@ void main() {
       expect(find.text('Zusammen isst’s besser.'), findsOneWidget);
       await tester.tap(find.text('Zurück zum Profil'));
       await tester.pumpAndSettle();
-      expect(find.text('Profil'), findsOneWidget);
+      expect(find.text('Profil'), findsNWidgets(2));
       expect(backend.documents[accountA]!['data']['pantry'], [
         {'name': 'Private stock'},
       ]);

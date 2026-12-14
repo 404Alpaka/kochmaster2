@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 
 import 'dart:async';
+import 'dart:convert';
 
 import '../domain/cooking_timer.dart';
 import '../../recipes/domain/recipe.dart';
 
 class CookingUse {
-  CookingUse(this.item, this.used, this.unit);
+  CookingUse(this.item, this.used, this.unit) : original = jsonEncode(item);
+  final String original;
+  bool get unchanged => original == jsonEncode(item);
 
   final Map<String, dynamic> item;
   double used;

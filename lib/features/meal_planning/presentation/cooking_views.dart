@@ -789,14 +789,38 @@ extension _CookingViews on _PlanningPageState {
     ];
   }
 
-  void prepareCookingReview() {
+  void calculateCookingUses() {
     cookingSession.uses.clear();
     final ingredients = cookingIngredients;
-    for (final ingredient in ingredients) {
+    final catalog = planningIngredientOptions;
+    final dictionary = IngredientDictionary(catalog);
+    final ordered = [...ingredients]
+      ..sort(
+        (a, b) => (isGenericMince(a.name) ? 1 : 0).compareTo(
+          isGenericMince(b.name) ? 1 : 0,
+        ),
+      );
+    // Consume dated lots first. Keep stock order for ties and undated packs.
+    final today = pantryToday;
+    final lots = <(int, int, Map<String, dynamic>)>[];
+    for (final (index, item) in pantry.indexed) {
+      if (item['unlinked'] == true) continue;
+      final days = PantryItem.fromJson(item).daysUntilDue(today);
+      if (item['expires'] != null && (days == null || days < 0)) continue;
+      lots.add((days ?? 0x7fffffff, index, item));
+    }
+    lots.sort(
+      (a, b) => a.$1 == b.$1 ? a.$2.compareTo(b.$2) : a.$1.compareTo(b.$1),
+    );
+    for (final ingredient in ordered) {
       var needed = ingredient.quantity;
-      for (final item in pantry) {
+      for (final (_, _, item) in lots) {
+        if (needed <= 0) break;
         final parsed = pantryAmount(item);
-        final id = item['ingredientId'] as String?;
+        final id =
+            item['ingredientId'] as String? ??
+            dictionary.resolve(item['name'] as String);
+
         final name = pantryName(item['name'] as String);
         final matchesIngredient = id != null
             ? id == ingredient.ingredientId
@@ -807,10 +831,12 @@ extension _CookingViews on _PlanningPageState {
                           .toSet()
                           .length ==
                       1;
+        final subtype =
+            isGenericMince(ingredient.name) &&
+            isSpecificMince(catalog[id] ?? name);
         if (parsed == null ||
-            !matchesIngredient ||
-            parsed.$2.toLowerCase() != ingredient.unit.toLowerCase() ||
-            needed <= 0) {
+            (!matchesIngredient && !subtype) ||
+            parsed.$2.toLowerCase() != ingredient.unit.toLowerCase()) {
           continue;
         }
         CookingUse? previous;
@@ -829,6 +855,10 @@ extension _CookingViews on _PlanningPageState {
         }
       }
     }
+  }
+
+  void prepareCookingReview() {
+    calculateCookingUses();
     updateUi(() {
       cookingSession.deductStock = true;
       cookingSession.remainingCookedPortions =
@@ -1013,7 +1043,7 @@ extension _CookingViews on _PlanningPageState {
             subtitle: Text(
               cookingSession.uses.isEmpty
                   ? 'Keine passenden Mengen im Vorrat gefunden.'
-                  : 'Verbrauch prüfen und bei Bedarf anpassen.',
+                  : 'Früheres Datum zuerst, danach Packungen ohne Datum. Du kannst jede Menge ändern.',
             ),
             value: cookingSession.deductStock,
             onChanged: cookingSession.uses.isEmpty
@@ -1029,6 +1059,10 @@ extension _CookingViews on _PlanningPageState {
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
+              ),
+              Text(
+                '${pantryStorage(use.item)} · ${use.item['expires'] == null ? "Ohne Datum" : displayDate(DateTime.parse(use.item['expires'] as String))}',
+                style: muted,
               ),
               gap(6),
               Text(
@@ -1097,15 +1131,22 @@ extension _CookingViews on _PlanningPageState {
       offlineEditMessage();
       return;
     }
-    if (cookingSession.cookedEntries.contains(cookingSession.key)) return;
+    if (pantryActionsBlocked ||
+        cookingSession.cookedEntries.contains(cookingSession.key)) {
+      return;
+    }
     if (cookingSession.deductStock &&
         cookingSession.uses.any(
           (use) =>
+              !use.unchanged ||
+              (use.item['expires'] != null &&
+                  (daysUntilDue(use.item) ?? -1) < 0) ||
               !pantry.contains(use.item) ||
               pantryAmount(use.item)?.$2.toLowerCase() !=
                   use.unit.toLowerCase() ||
               use.used > (pantryAmount(use.item)?.$1 ?? 0),
         )) {
+      updateUi(calculateCookingUses);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -1115,9 +1156,15 @@ extension _CookingViews on _PlanningPageState {
       );
       return;
     }
+    final scope = reminderScope;
+    final before =
+        cookingSession.deductStock && cookingSession.uses.any((u) => u.used > 0)
+        ? jsonEncode(pantry)
+        : null;
     updateUi(() {
       if (cookingSession.deductStock) {
         for (final use in cookingSession.uses) {
+          if (use.used <= 0) continue;
           final remaining = pantryAmount(use.item)!.$1 - use.used;
           if (remaining <= 0) {
             pantry.remove(use.item);
@@ -1151,6 +1198,7 @@ extension _CookingViews on _PlanningPageState {
       cookingSession.cookedEntries.add(cookingSession.key);
       cookingSession.page = 0;
     });
+    final after = before == null ? null : jsonEncode(pantry);
     cookingSession.ticker?.cancel();
     cookingSession.timers.clear();
     savePreferences();
@@ -1158,6 +1206,42 @@ extension _CookingViews on _PlanningPageState {
     unawaited(CookingRuntime.disableKeepScreenOn());
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        duration: const Duration(seconds: 8),
+        action: before == null
+            ? null
+            : SnackBarAction(
+                label: 'Verbrauch rückgängig',
+                onPressed: () {
+                  if (!mounted) return;
+                  final messenger = ScaffoldMessenger.of(context);
+                  if (scope != reminderScope ||
+                      pantryActionsBlocked ||
+                      cloudOffline ||
+                      jsonEncode(pantry) != after) {
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Vorrat nicht zurückgesetzt. Bitte prüfe den aktuellen Bestand.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  updateUi(
+                    () => pantryState.items = (jsonDecode(before) as List)
+                        .cast<Map<String, dynamic>>()
+                        .toList(),
+                  );
+                  savePreferences();
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Vorratsmengen wiederhergestellt. Kochverlauf und Restportionen bleiben erhalten.',
+                      ),
+                    ),
+                  );
+                },
+              ),
         content: Text(
           'Als gekocht gespeichert · ${cookingSession.remainingCookedPortions} Portionen aufgehoben.',
         ),
@@ -1184,7 +1268,8 @@ extension _CookingViews on _PlanningPageState {
       key: const ValueKey('cooking-next'),
       onPressed:
           alreadyCooked ||
-              (cloudOffline && cookingSession.page == 3) ||
+              ((cloudOffline || pantryActionsBlocked) &&
+                  cookingSession.page == 3) ||
               (cookingSession.page == 1 && cookingSession.recipe!.steps.isEmpty)
           ? null
           : () {

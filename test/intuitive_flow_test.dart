@@ -122,7 +122,7 @@ void main() {
       );
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      expect(find.text('Kochen starten'), findsNothing);
+      expect(find.text('Kochen starten'), findsOneWidget);
       await tester.tap(find.text('Plan').last);
       await tester.pumpAndSettle();
       await reveal(tester, find.byKey(const ValueKey('week-primary-action')));

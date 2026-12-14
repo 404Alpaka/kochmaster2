@@ -132,7 +132,17 @@ extension _MiseViews on _PlanningPageState {
           !householdPage.isConnected &&
           (householdDemoJoined || householdPage.availableWithoutDemo));
 
+  bool get profileOverviewActive =>
+      tab == AppSection.profile && householdPage == HouseholdScreen.profile;
+
   Widget miseScaffold() => Scaffold(
+    backgroundColor:
+        (tab == AppSection.home || profileOverviewActive) &&
+            openedRecipe == null &&
+            cookingSession.page == 0 &&
+            homeColors.brightness == Brightness.light
+        ? const Color(0xfff8f7f5)
+        : null,
     floatingActionButton: recipeDiscoveryActive
         ? recipeDiscoveryControls()
         : null,
@@ -216,14 +226,20 @@ extension _MiseViews on _PlanningPageState {
                         weekOverviewActive ||
                                 realShoppingActive ||
                                 pantryOverviewActive ||
-                                tab == AppSection.home
+                                tab == AppSection.home ||
+                                profileOverviewActive
                             ? 16
                             : 22,
-                        recipeDiscoveryActive ? 10 : 18,
+                        recipeDiscoveryActive ||
+                                tab == AppSection.home ||
+                                profileOverviewActive
+                            ? 10
+                            : 18,
                         weekOverviewActive ||
                                 realShoppingActive ||
                                 pantryOverviewActive ||
-                                tab == AppSection.home
+                                tab == AppSection.home ||
+                                profileOverviewActive
                             ? 16
                             : 22,
                         28 + MediaQuery.paddingOf(contentContext).bottom,
@@ -248,7 +264,11 @@ extension _MiseViews on _PlanningPageState {
                             ),
                           ),
                         if (cookingSession.page == 0) ...[
-                          if (tab == AppSection.home) ...homeView(),
+                          if (tab == AppSection.home)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: homeView(),
+                            ),
                           if (tab == AppSection.recipes)
                             ...openedRecipe == null
                                 ? collectionPage == CollectionScreen.discovery
@@ -372,7 +392,9 @@ extension _MiseViews on _PlanningPageState {
           ),
           AppBottomNavigation(
             selectedTab: tab.index,
-            onSelect: (index) => selectTab(AppSection.values[index]),
+            onSelect: (index) => index == AppSection.profile.index
+                ? openHomeHousehold()
+                : selectTab(AppSection.values[index]),
           ),
         ],
       ),

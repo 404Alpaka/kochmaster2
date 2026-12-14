@@ -81,7 +81,7 @@ void main() {
         await account.settleAccount(tester);
         await tester.tap(find.byTooltip('Zum Profil'));
         await tester.pumpAndSettle();
-        expect(find.text('Profil'), findsOneWidget);
+        expect(find.text('Profil'), findsNWidgets(2));
         expect(find.text('Fabian'), findsOneWidget);
         expect(find.text('fabian@beispiel.de'), findsOneWidget);
         expect(
@@ -89,7 +89,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Gespeichert'), findsOneWidget);
-        expect(find.text('PLANUNGSBEREICH'), findsOneWidget);
+        expect(find.text('Planungsbereich'), findsOneWidget);
         expect(find.text('Privat'), findsOneWidget);
         expect(find.text('Gemeinsam'), findsOneWidget);
         expect(tester.takeException(), isNull);

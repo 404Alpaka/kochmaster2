@@ -20,6 +20,31 @@ class PantryItem {
     final date = DateTime.tryParse(expires ?? '');
     return date == null
         ? null
-        : DateTime(date.year, date.month, date.day).difference(today).inDays;
+        : DateTime.utc(
+            date.year,
+            date.month,
+            date.day,
+          ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
   }
+}
+
+enum ExpiryGroup {
+  past('Datum überschritten'),
+  today('Heute'),
+  soon('In 1 bis 3 Tagen'),
+  week('In 4 bis 7 Tagen'),
+  later('Später'),
+  missing('Datum fehlt');
+
+  const ExpiryGroup(this.label);
+  final String label;
+
+  static ExpiryGroup fromDays(int? days) => switch (days) {
+    null => missing,
+    < 0 => past,
+    0 => today,
+    <= 3 => soon,
+    <= 7 => week,
+    _ => later,
+  };
 }

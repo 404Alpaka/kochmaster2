@@ -28,11 +28,18 @@ extension _PlanningOfferViews on _PlanningPageState {
   PlanningOffers? get planningOffers {
     final options = planningOfferOptions;
     if (!options.enabled) return null;
+    return pricingSnapshot(options, stock: planningResources.stock);
+  }
+
+  PlanningOffers pricingSnapshot(
+    OfferPlanningOptions options, {
+    List<PlanningStock> stock = const [],
+  }) {
     return PlanningOffers(
       options: options,
       asOf: offersController.clock(),
       batch: offersController.batches[options.marketKey],
-      stock: planningResources.stock,
+      stock: stock,
       catalog: offersController
           .catalogs['${options.marketKey}:${options.service.name}']
           ?.catalog,

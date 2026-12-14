@@ -36,7 +36,7 @@ void main() {
     await tester.tap(find.byTooltip('Zum Profil'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Profil'), findsNWidgets(2));
     await reveal(tester, find.text('Essenspräferenzen'));
     await tester.tap(find.text('Essenspräferenzen'));
     await tester.pumpAndSettle();

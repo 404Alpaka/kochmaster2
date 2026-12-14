@@ -250,6 +250,7 @@ extension _EverydayShoppingViews on _PlanningPageState {
         content: Text(
           success ? 'Einkauf in den Vorrat übernommen.' : 'Noch nicht synchronisiert. Bitte über „Erneut speichern“ wiederholen.',
         ),
+        action: success ? pantryCookingAction() : null,
       ),
     );
   }

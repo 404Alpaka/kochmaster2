@@ -229,3 +229,11 @@ stehen `REWE_CATALOG_IMPORT_ENABLED` und die Zeitpläne auf deaktiviert. Es wurd
 kein Produktimport beim Anbieter gestartet. Nach Hinterlegen dieses einen
 Betreiberschlüssels müssen Importfreigabe und Zeitpläne eingeschaltet werden.
 Der Reef-Liveabgleich und die erste tatsächliche Katalogbefüllung sind noch offen.
+
+## Automatischer Import in den Bonkatalog
+
+Nach der Produktmigration führt `supabase/migrations/202612140002_rewe_retail_import.sql` einen Erstimport aus. Die letzte Abfrage zählt Quellprodukte, Entwürfe und freigegebene REWE-Einträge. Bei null Quellprodukten stehen nur passende Bonkürzel aus dem Wörterbuch und manuell gepflegte Einträge zur Verfügung. Ein Marktimport unter „Einkauf“ liefert weitere Produkte.
+
+Jeder neue oder aktualisierte REWE-Marktkatalog stößt den Abgleich für die betroffenen Namen an. Nur Zuordnungen mit aktuellem Fingerabdruck zählen. Eine eindeutige Freigabe hat Vorrang vor offenen Vorschlägen. Widersprechen sich die Zutaten für denselben Namen, entfällt der Eintrag. Uneinheitliche Mengen oder Barcodes bleiben leer. Bestehende Einträge werden weder überschrieben noch automatisch zurückgezogen. Änderungen der Quelle müssen daher bei bereits erfassten Produkten manuell geprüft werden.
+
+Rezeptadmins prüfen unter **Profil → Produktkatalog verwalten → Nur Entwürfe** die Zutat, die Schreibweise auf dem Bon und die Packungsgröße vor der Freigabe. Bei einer Warnung im Datenbankprotokoll kann der Betreiber nach Fehlerbehebung mit `select public.import_rewe_retail();` fehlende Produkte nachziehen. Diese Funktion ist für App-Benutzer gesperrt.

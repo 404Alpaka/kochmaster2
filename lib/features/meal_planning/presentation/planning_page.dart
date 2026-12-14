@@ -46,6 +46,7 @@ import '../../auth/presentation/auth_messages.dart';
 import '../data/weekly_plan_repository.dart';
 import '../data/receipt_reader.dart';
 import '../domain/receipt_parser.dart';
+import '../domain/pantry_cooking.dart';
 import '../domain/meal_plan.dart';
 import '../domain/weekly_planner.dart';
 import '../domain/planning_resources.dart';
@@ -82,6 +83,10 @@ import 'package:flutter/services.dart'
 
 import '../../shopping/domain/build_shopping_list.dart';
 import '../../shopping/domain/grocery_catalog.dart';
+import '../../shopping/domain/ingredient_dictionary.dart';
+import '../../shopping/domain/retail_products.dart';
+import '../../shopping/data/retail_product_repository.dart';
+import '../../shopping/presentation/retail_admin_page.dart';
 import 'quantity_inputs.dart';
 import 'edit_sheet.dart';
 import 'recipe_speed_dial.dart';
@@ -113,6 +118,7 @@ import '../../guest_menus/presentation/menu_events_page.dart';
 part 'mise_views.dart';
 part 'home_views.dart';
 part 'home_overview.dart';
+part 'home_discovery.dart';
 part 'profile_views.dart';
 part 'data_management_views.dart';
 part 'week_action_card.dart';
@@ -131,6 +137,7 @@ part 'shopping_offer_views.dart';
 part 'planning_offer_views.dart';
 part 'pantry_views.dart';
 part 'pantry_overview_views.dart';
+part 'pantry_expiry_views.dart';
 part 'receipt_import_views.dart';
 part 'receipt_budget_views.dart';
 part 'week_template_views.dart';
@@ -336,6 +343,7 @@ class _PlanningPageState extends State<PlanningPage>
   String? reviewError;
   String reviewReasonDraft = '';
   final weeklyExpenses = <String, double>{};
+  final productMappings = <String, String>{};
   final receiptExpenses = <String, Map<String, dynamic>>{};
   final weekTemplates = <Map<String, dynamic>>[];
   bool receiptRecordExpense = false;
@@ -400,7 +408,10 @@ class _PlanningPageState extends State<PlanningPage>
   String? preparedError;
   PantryScreen pantryPage = PantryScreen.overview;
   int pantrySuggestionPortions = 2;
-  int pantrySuggestionFilter = 0;
+  bool pantryUseLeftovers = false;
+  PantryCookingFilter pantrySuggestionFilter = PantryCookingFilter.all;
+  final preferredPantryItems = <String>{};
+  int? pantryMaxExtraCents;
   int pantrySuggestionMaxMinutes = 0;
   final shoppingState = ShoppingState();
   List<IngredientAmount> get pantryShoppingItems =>
@@ -427,6 +438,7 @@ class _PlanningPageState extends State<PlanningPage>
   int leftoverRecipeIndex = 0;
   List<Map<String, dynamic>> get pantry => pantryState.items;
   set pantry(List<Map<String, dynamic>> value) => pantryState.items = value;
+  final discoveryFocus = FocusNode();
   final searchController = TextEditingController();
 
   bool get accountConnected => widget.client != null && widget.user != null;
@@ -498,6 +510,7 @@ class _PlanningPageState extends State<PlanningPage>
     'planBudgetInitialized': planBudgetInitialized,
     'budget': budget,
     'weeklyExpenses': weeklyExpenses,
+    if (productMappings.isNotEmpty) 'productMappings': Map.of(productMappings),
     'receiptExpenses': receiptExpenses,
     'weekTemplates': weekTemplates,
     'weeklyReviews': weeklyReviews,
@@ -572,6 +585,9 @@ class _PlanningPageState extends State<PlanningPage>
           (row) => Map<String, dynamic>.from(row as Map),
         ),
       );
+    productMappings
+      ..clear()
+      ..addAll(Map<String, String>.from(data['productMappings'] as Map? ?? {}));
     receiptExpenses
       ..clear()
       ..addAll({
@@ -742,6 +758,7 @@ class _PlanningPageState extends State<PlanningPage>
     unawaited(PantryReminders.sync(reminderScope, const [], false));
     cookingSession.dispose();
     unawaited(CookingRuntime.disableKeepScreenOn());
+    discoveryFocus.dispose();
     searchController.dispose();
     weekOverviewScrollController.dispose();
     recipeDiscoveryScrollController

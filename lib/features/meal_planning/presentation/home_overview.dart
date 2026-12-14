@@ -15,7 +15,11 @@ extension _HomeOverview on _PlanningPageState {
     fontSize: size,
     height: 1.3,
     fontWeight: weight,
-    color: color ?? homeColors.onSurface,
+    color:
+        color ??
+        (homeColors.brightness == Brightness.light
+            ? const Color(0xff101010)
+            : homeColors.onSurface),
   );
   Widget homeSection(String label) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -48,7 +52,7 @@ extension _HomeOverview on _PlanningPageState {
     child: LayoutBuilder(
       builder: (context, constraints) {
         final title = Text(
-          'Kochinspiration',
+          'Heute für dich',
           style: homeText(
             21,
             weight: FontWeight.w700,
@@ -95,14 +99,20 @@ extension _HomeOverview on _PlanningPageState {
     final todayMeal = dateKey(week) == dateKey(mondayOf(pantryToday))
         ? plan[pantryToday.weekday - 1]
         : null;
-    final suggestion = homeDataUnavailable
-        ? null
-        : homeRecipeSuggestion(
+    final suggestions = homeDataUnavailable || pantry.isEmpty
+        ? <HomeRecipeSuggestion>[]
+        : homeRecipeSuggestions(
             recipes: eligibleRecipes,
             pantry: pantry,
             portions: servings,
             today: pantryToday,
           );
+    final suggestion = suggestions.firstOrNull;
+    final urgentItems = {
+      for (final s in suggestions)
+        for (final e in s.match.dueSoon.entries)
+          if (e.value == suggestion?.match.firstDue) e.key,
+    };
     final ideas = homeInspirationRecipes;
     final selected = ideas.indexWhere(
       (recipe) => recipe.id == homeInspirationRecipeId,
@@ -111,7 +121,15 @@ extension _HomeOverview on _PlanningPageState {
         ? null
         : ideas[selected < 0 ? 0 : selected];
     final summaries = homeStatusCards();
-    final signedIn = widget.user != null;
+    final featuredId = continuing
+        ? cookingSession.recipe!.id
+        : todayMeal?.recipe.id ??
+              suggestion?.match.recipe.id ??
+              inspiration?.id;
+    final alternatives = suggestions
+        .map((s) => s.match.recipe)
+        .where((r) => r.id != featuredId)
+        .toList();
     final pantrySetup = pantry.isEmpty && !homeDataUnavailable;
     final stock = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -133,7 +151,7 @@ extension _HomeOverview on _PlanningPageState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (continuing || todayMeal != null) ...[
-          homeSection(continuing ? 'Weiter am Herd' : 'Heute geplant'),
+          homeSection(continuing ? 'Weiter am Herd' : 'Heute für dich'),
           homeMealCard(
             continuing ? cookingSession.recipe! : todayMeal!.recipe,
             portions: continuing
@@ -142,7 +160,7 @@ extension _HomeOverview on _PlanningPageState {
             planned: true,
           ),
         ] else if (suggestion != null) ...[
-          homeSection('Mit deinem Vorrat'),
+          homeSection('Heute für dich'),
           homeMealCard(
             suggestion.match.recipe,
             portions: suggestion.match.portions,
@@ -191,64 +209,86 @@ extension _HomeOverview on _PlanningPageState {
             style: IconButton.styleFrom(
               minimumSize: const Size(44, 44),
               shape: const CircleBorder(),
-              backgroundColor: homeColors.primary,
+              backgroundColor: homeGreen,
               foregroundColor: homeColors.onPrimary,
             ),
             icon: const Icon(Icons.person_outline, size: 22),
           ),
         ],
       ),
-      gap(20),
+      gap(10),
       if (pendingGuestPlan != null) ...[guestPlanNotice(), gap(16)],
-      if (!signedIn && summaries != null) ...[
-        summaries,
-        gap(22),
-      ] else if (widget.user == null &&
-          widget.client != null &&
-          !homeDataUnavailable) ...[
-        homeAccountInvite(),
-        gap(22),
-      ],
       if (homeDataUnavailable || loadError != null) ...[
         storageStatus(),
         gap(18),
       ],
+      homeHero(ideas, featuredId),
+      gap(12),
+      homeCategories(ideas),
+      gap(16),
       LayoutBuilder(
-        builder: (context, constraints) {
-          if (signedIn) {
-            if (constraints.maxWidth >= 760) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(flex: 3, child: meal),
-                  const SizedBox(width: 28),
-                  Expanded(flex: 2, child: kitchen),
+        builder: (context, box) {
+          final more = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (alternatives.isNotEmpty) ...[
+                homeMatches(alternatives),
+                gap(16),
+              ],
+              if (pantry.isNotEmpty &&
+                  !homeDataUnavailable &&
+                  !readOnlyPlanEdits) ...[
+                if (urgentItems.isNotEmpty) ...[
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('home-use-leftovers'),
+                    onPressed: () => openPantryRecipes(urgent: true),
+                    icon: const Icon(Icons.eco_outlined),
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        'Resteverwertung · ${urgentItems.take(2).join(", ")}${urgentItems.length > 2 ? " +${urgentItems.length - 2}" : ""}',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  gap(8),
                 ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [meal, gap(22), kitchen],
-            );
-          }
-          if (constraints.maxWidth >= 760) {
+                OutlinedButton.icon(
+                  key: const ValueKey('home-pantry-cooking'),
+                  onPressed: openPantryRecipes,
+                  icon: const Icon(Icons.restaurant_menu),
+                  label: const Text('Kochen aus dem Vorrat'),
+                ),
+                gap(12),
+              ],
+              homeOffers(),
+            ],
+          );
+          if (box.maxWidth >= 760) {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: pantrySetup ? meal : stock),
-                const SizedBox(width: 28),
-                Expanded(child: pantrySetup ? stock : meal),
+                Expanded(child: meal),
+                const SizedBox(width: 24),
+                Expanded(child: more),
               ],
             );
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: pantrySetup
-                ? [meal, gap(22), stock]
-                : [stock, gap(22), meal],
+            children: [meal, gap(16), more],
           );
         },
       ),
+      gap(22),
+      kitchen,
+      if (widget.user == null &&
+          widget.client != null &&
+          !homeDataUnavailable) ...[
+        gap(16),
+        homeAccountInvite(),
+      ],
       gap(20),
       Align(
         alignment: Alignment.centerLeft,
@@ -310,7 +350,7 @@ extension _HomeOverview on _PlanningPageState {
                   : '${compactWeekDate(week)} – ${compactWeekDate(week.add(const Duration(days: 6)))}',
               color: homeColors.surfaceContainer,
               compact: compact,
-              onTap: () => selectTab(AppSection.shopping),
+              onTap: () => homeShopping(offers: false),
             ),
         ];
         if (cards.length == 1) return cards.single;
@@ -672,137 +712,118 @@ extension _HomeOverview on _PlanningPageState {
     final prepared = planned && !continuing && meal?.preparedMealId != null;
     final needsIngredients =
         !planned && suggestion != null && !suggestion.match.immediatelyCookable;
-    final action = inspiration
-        ? 'Rezept ansehen'
-        : continuing && planned
+    void viewRecipe() {
+      details(recipe);
+      updateUi(() => detailServings = portions);
+    }
+
+    final action = continuing && planned
         ? 'Kochvorgang fortsetzen'
         : cooked
         ? 'Rezept ansehen'
         : prepared
         ? 'Zum Gericht'
-        : needsIngredients
-        ? 'Zutaten prüfen'
         : 'Kochen starten';
-    String? note;
-    if (suggestion != null) {
-      note = suggestion.urgentIngredients.isNotEmpty
-          ? 'Verwendet ${suggestion.urgentIngredients.take(2).join(' und ')} aus deinem Vorrat.'
-          : '${suggestion.match.availableCount} von ${suggestion.match.requiredCount} Zutaten im Vorrat.';
-    }
-    return Material(
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: InkWell(
+                key: inspiration
+                    ? const ValueKey('home-open-inspiration')
+                    : null,
+                onTap: viewRecipe,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    recipe.name,
+                    style: homeText(
+                      16,
+                      weight: FontWeight.w700,
+                    ).copyWith(height: 1.13, letterSpacing: -.35),
+                  ),
+                ),
+              ),
+            ),
+            recipeHeartButton(recipe),
+          ],
+        ),
+        Text(
+          '${recipe.minutes} Min.  ·  $portions ${portions == 1 ? "Portion" : "Portionen"}',
+          style: homeText(13, color: homeColors.onSurfaceVariant),
+        ),
+        if (needsIngredients)
+          TextButton(
+            onPressed: viewRecipe,
+            child: Text(
+              suggestion.match.missingCount == 1
+                  ? 'Zutaten prüfen · 1 fehlt'
+                  : 'Zutaten prüfen · ${suggestion.match.missingCount} fehlen',
+            ),
+          ),
+        gap(6),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const ValueKey('home-start-cooking'),
+            onPressed: loading || saving
+                ? null
+                : planned
+                ? openTodayCooking
+                : () => openCooking(recipe, portions: portions),
+            style: FilledButton.styleFrom(
+              backgroundColor: homeGreen,
+              foregroundColor: homeColors.onPrimary,
+              minimumSize: const Size(168, 34),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              shape: const StadiumBorder(),
+              textStyle: homeText(14, weight: FontWeight.w700),
+            ),
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.arrow_forward, size: 19),
+            label: Text(action, textAlign: TextAlign.center),
+          ),
+        ),
+      ],
+    );
+    return homeSurface(
       key: inspiration
           ? ValueKey('home-inspiration-${recipe.id}')
           : planned
           ? const ValueKey('home-today-card')
           : ValueKey('home-idea-${recipe.id}'),
-      color: homeColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: homeColors.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (recipeImageSource(recipe) != null)
-            InkWell(
-              onTap: () => details(recipe),
-              child: LayoutBuilder(
-                builder: (context, constraints) => recipePhoto(
+      child: Padding(
+        padding: const EdgeInsets.all(7),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final narrow =
+                box.maxWidth < 300 ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.3;
+            final photo = InkWell(
+              onTap: viewRecipe,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: recipePhoto(
                   recipe,
-                  height: (constraints.maxWidth * .58)
-                      .clamp(190, 300)
-                      .toDouble(),
+                  height: narrow
+                      ? 148
+                      : (box.maxWidth * .29).clamp(108, 158).toDouble(),
                 ),
               ),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            );
+            if (narrow) return Column(children: [photo, gap(6), info]);
+            return Row(
               children: [
-                RecipeSummary(
-                  recipe: recipe,
-                  portions: portions,
-                  onTitleTap: () => details(recipe),
-                  titlePadding: const EdgeInsets.symmetric(vertical: 4),
-                  titleStyle: homeText(
-                    24,
-                    weight: FontWeight.w700,
-                  ).copyWith(letterSpacing: -.5),
-                  metadataStyle: homeText(
-                    14,
-                    color: homeColors.onSurfaceVariant,
-                  ),
-                  trailing: recipeHeartButton(recipe),
-                  spacing: 7,
-                ),
-                if (note != null) ...[
-                  gap(10),
-                  Text(
-                    note,
-                    style: homeText(14, color: homeColors.onSurfaceVariant),
-                  ),
-                ],
-                if (needsIngredients) ...[
-                  gap(6),
-                  Text(
-                    '${suggestion.match.missingCount} ${suggestion.match.missingCount == 1 ? 'Zutat fehlt' : 'Zutaten fehlen noch'}.',
-                    style: homeText(13, color: homeColors.secondary),
-                  ),
-                ],
-                gap(18),
-                FilledButton(
-                  key: ValueKey(
-                    inspiration
-                        ? 'home-open-inspiration'
-                        : 'home-start-cooking',
-                  ),
-                  onPressed: loading || saving
-                      ? null
-                      : inspiration
-                      ? () {
-                          details(recipe);
-                          updateUi(() => detailServings = portions);
-                        }
-                      : planned
-                      ? openTodayCooking
-                      : () {
-                          if (needsIngredients) {
-                            details(recipe);
-                            updateUi(() => detailServings = portions);
-                          } else {
-                            openCooking(recipe, portions: portions);
-                          }
-                        },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: homeColors.primary,
-                    foregroundColor: homeColors.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    minimumSize: const Size(48, 50),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 13,
-                    ),
-                    textStyle: homeText(16, weight: FontWeight.w700),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(action, textAlign: TextAlign.center),
-                      ),
-                      const SizedBox(width: 12),
-                      const Icon(Icons.arrow_forward, size: 21),
-                    ],
-                  ),
-                ),
+                SizedBox(width: box.maxWidth * .375, child: photo),
+                const SizedBox(width: 12),
+                Expanded(child: info),
               ],
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }

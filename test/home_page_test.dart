@@ -55,7 +55,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hallo, Fabian!'), findsNothing);
       expect(find.text('Dein erster Wochenplan'), findsNothing);
-      expect(find.text('Kochen starten'), findsNothing);
+      expect(find.text('Kochen starten'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('home-open-inspiration')),
         findsOneWidget,
@@ -85,7 +85,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Zum Profil'));
       await tester.pumpAndSettle();
-      expect(find.text('Profil'), findsOneWidget);
+      expect(find.text('Profil'), findsNWidgets(2));
       await tester.tap(find.text('Start'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rezepte'));

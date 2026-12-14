@@ -1,4 +1,5 @@
 import '../../../core/quantities.dart';
+import 'ingredient_dictionary.dart';
 
 /// Einheiten, die Vorrat, Einkaufsliste und Rezepte gemeinsam verstehen.
 ///
@@ -152,17 +153,8 @@ String _fold(String value) => value
     .replaceAll('ü', 'u')
     .replaceAll('ß', 'ss');
 
-/// Findet eine Rezeptzutat mit genau diesem Namen (ohne Groß-/Kleinschreibung
-/// und Umlaut-Schreibweise), damit auch frei getippte Namen verknüpft werden.
-String? matchingIngredientId(String name, Map<String, String> ingredients) {
-  final key = _fold(name);
-  if (key.isEmpty) return null;
-  final matches = ingredients.entries
-      .where((entry) => _fold(entry.value) == key)
-      .map((entry) => entry.key)
-      .toSet();
-  return matches.length == 1 ? matches.single : null;
-}
+String? matchingIngredientId(String name, Map<String, String> ingredients) =>
+    IngredientDictionary(ingredients).resolve(name);
 
 /// Prüft, ob ein Name genau einem Lebensmittel aus Rezeptkatalog oder
 /// Lebensmitteldatenbank entspricht. Freitext und Tippfehler werden abgewiesen.
@@ -195,10 +187,12 @@ List<ProductSuggestion> suggestProducts(
     return null;
   }
 
+  final dictionary = IngredientDictionary(ingredients);
+  final suggestion = dictionary.resolve(query) ?? dictionary.suggest(query);
   final ranked = <(int, int, ProductSuggestion)>[];
   final seen = <String>{};
   for (final entry in ingredients.entries) {
-    final r = rank(entry.value);
+    final r = entry.key == suggestion ? -1 : rank(entry.value);
     if (r == null || !seen.add(_fold(entry.value))) continue;
     ranked.add((
       r,
@@ -222,7 +216,7 @@ List<ProductSuggestion> suggestProducts(
       1,
       ProductSuggestion(
         entry.key,
-        ingredientId: matchingIngredientId(entry.key, ingredients),
+        ingredientId: dictionary.resolve(entry.key),
         unit: entry.value,
       ),
     ));

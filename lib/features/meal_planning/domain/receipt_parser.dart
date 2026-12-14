@@ -8,9 +8,12 @@ class ParsedReceipt {
 
 ParsedReceipt parseReceipt(String text) {
   final lines = text.replaceAll('\r', '').replaceAll('\f', '\n').split('\n');
-  final merchant = RegExp(r'\brewe\b', caseSensitive: false).hasMatch(text)
-      ? 'REWE'
-      : 'Kassenbon';
+  final merchant =
+      RegExp(
+        r'\b(rewe|edeka|lidl|aldi|kaufland)\b',
+        caseSensitive: false,
+      ).firstMatch(lines.take(20).join(' '))?[1]?.toUpperCase() ??
+      'Kassenbon';
   final priceRow = RegExp(
     r'^(.+?)\s+(-?\d+[.,]\d{2})\s*(?:[ABCD*]|[ABCD]\s*\*)?\s*$',
     caseSensitive: false,
@@ -28,11 +31,11 @@ ParsedReceipt parseReceipt(String text) {
     caseSensitive: false,
   );
   final chilled = RegExp(
-    r'thunfischsteak|salami|cacciatora|wurst|käse|kaese|mueritz|bresso|butter|quark|joghurt|yoghurt|milchreis|spinat|rosenkohl|radies|gurke|fleisch|hähnchen|haehnchen|lachs|frisch',
+    r'mascarpone|sahne|hack|thunfischsteak|salami|cacciatora|wurst|käse|kaese|mueritz|bresso|butter|quark|joghurt|yoghurt|milchreis|spinat|rosenkohl|radies|gurke|fleisch|hähnchen|haehnchen|lachs|frisch',
     caseSensitive: false,
   );
   final ambiguous = RegExp(
-    r'^(?:diverse sorten|original|extra ungesalzen|mixed minis|african blue|beste bohne cl\.?)$',
+    r'^(?:natur|diverse sorten|original|extra ungesalzen|mixed minis|african blue|beste bohne cl\.?)$',
     caseSensitive: false,
   );
   final items = <Map<String, dynamic>>[];
@@ -92,7 +95,10 @@ ParsedReceipt parseReceipt(String text) {
 }
 
 bool validProductBarcode(String code) {
-  if (!RegExp(r'^(?:\d{8}|\d{12}|\d{13}|\d{14})$').hasMatch(code)) return false;
+  if (RegExp(r'^0+$').hasMatch(code) ||
+      !RegExp(r'^(?:\d{8}|\d{12}|\d{13}|\d{14})$').hasMatch(code)) {
+    return false;
+  }
   final digits = code.split('').map(int.parse).toList();
   var sum = 0;
   for (

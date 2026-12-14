@@ -3,6 +3,7 @@ part of 'planning_page.dart';
 extension _PantryViews on _PlanningPageState {
   List<Widget> pantryFlow() => switch (pantryPage) {
     PantryScreen.receipt => receiptView(),
+    PantryScreen.expiry => pantryExpiryView(),
     PantryScreen.leftovers => leftoversView(),
     PantryScreen.prepared => preparedMealsView(),
     PantryScreen.storage => preparedStorageView(),
@@ -139,23 +140,19 @@ extension _PantryViews on _PlanningPageState {
     ),
   );
 
-  List<PantryRecipeMatch> pantryRecipeMatches() {
-    final result = const PantryRecipeMatcher().match(
-      recipes: eligibleRecipes,
-      pantry: pantry,
-      portions: pantrySuggestionPortions,
-    );
-    return result.where((match) {
-      if (pantrySuggestionFilter == 1 && !match.immediatelyCookable) {
-        return false;
-      }
-      if (pantrySuggestionFilter == 2 && match.missingCount > 2) return false;
-      if (pantrySuggestionMaxMinutes > 0 &&
-          match.recipe.minutes > pantrySuggestionMaxMinutes) {
-        return false;
-      }
-      return true;
-    }).toList();
+  List<PantryRecipeMatch> pantryRecipeMatches(int portions) =>
+      const PantryRecipeMatcher().match(
+        recipes: {for (final recipe in eligibleRecipes) recipe.id: recipe}
+            .values
+            .toList(),
+        pantry: pantry,
+        portions: portions,
+        today: pantryToday,
+      );
+
+  SnackBarAction? pantryCookingAction() {
+    if (readOnlyPlanEdits || pantry.isEmpty) return null;
+    return SnackBarAction(label: 'Kochideen', onPressed: openPantryRecipes);
   }
 
   Future<void> addMissingIngredients(PantryRecipeMatch match) async {
@@ -257,6 +254,10 @@ extension _PantryViews on _PlanningPageState {
     var name = (item ?? initial)?['name'] as String? ?? '';
     var ingredientId = (item ?? initial)?['ingredientId'] as String?;
     final ingredientOptions = {...planningIngredientOptions};
+    if (item?['unlinked'] != true) {
+      ingredientId ??= matchingIngredientId(name, ingredientOptions);
+    }
+    final originalId = ingredientId;
     if (ingredientId != null && !ingredientOptions.containsKey(ingredientId)) {
       ingredientOptions[ingredientId] = name;
     }
@@ -321,7 +322,12 @@ extension _PantryViews on _PlanningPageState {
                       textCapitalization: TextCapitalization.sentences,
                       validator: (v) => v == null || v.trim().isEmpty
                           ? 'Bitte ein Lebensmittel eingeben.'
-                          : isKnownProduct(v, ingredients: ingredientOptions)
+                          : receipt ||
+                                ingredientId != null ||
+                                isKnownProduct(
+                                  v,
+                                  ingredients: ingredientOptions,
+                                )
                           ? null
                           : 'Wähle ein Lebensmittel aus den Vorschlägen.',
                       onChanged: (v) => setDialogState(() {
@@ -502,15 +508,40 @@ extension _PantryViews on _PlanningPageState {
         return;
       }
       final target = item ?? <String, dynamic>{};
+      final oldAmount = target['amount'];
       final number = splitAmountText(amountText)?.$1 ?? '';
       target.addAll({
         'name': name.trim(),
         'amount': '$number $unit'.trim(),
         'location': location,
         'expires': expires,
-        'ingredientId':
-            ingredientId ?? matchingIngredientId(name, ingredientOptions),
+        'ingredientId': ingredientId,
       });
+      if (target['ingredientId'] != null) {
+        target.remove('unlinked');
+      } else if (originalId != null) {
+        target['unlinked'] = true;
+      }
+      if (receipt && oldAmount != target['amount']) {
+        target.remove('catalogPacks');
+      }
+      if (receipt && originalId != target['ingredientId']) {
+        target.remove('reviewed');
+        if (target.containsKey('catalogPacks')) {
+          target['amount'] = target.remove('catalogPacks');
+        }
+        target['mappingChanged'] = true;
+        target.remove('candidate');
+        target.remove('remembered');
+      }
+      if (initial?['mappingKey'] != null) {
+        final key = initial!['mappingKey'] as String;
+        if (target['ingredientId'] == null) {
+          productMappings.remove(key);
+        } else {
+          productMappings[key] = target['ingredientId'] as String;
+        }
+      }
       if (item == null) pantry.add(target);
     });
     if (!receipt) savePreferences();
@@ -564,107 +595,112 @@ extension _PantryViews on _PlanningPageState {
           ? receiptResolved || !receiptDraft.any((p) => p['uncertain'] == true)
           : receiptResolved);
 
-  List<Widget> receiptView() => [
-    proposalBack(
-      'Zurück zum Vorrat',
-      () => updateUi(() => pantryPage = PantryScreen.overview),
-    ),
-    gap(14),
-    title('Einkauf erkannt.'),
-    gap(8),
-    Text(receiptSource, style: muted),
-    gap(18),
-    surveyCard(
-      '${receiptDraft.length} Positionen erkannt · ${selectedReceiptItems.length} ausgewählt',
-      receiptIsDemo
-          ? 'Beispieldaten. Mengen und Lagerorte vor dem Übernehmen prüfen.'
-          : 'Wähle die Lebensmittel für deinen Vorrat. Haushaltsartikel und unklare Namen sind abgewählt. Stückzahlen auf dem Bon zählen Packungen; deren Inhalt bitte ergänzen. Haltbarkeitsdaten werden nicht geschätzt.',
-      color: AppColors.softGreen,
-    ),
-    gap(18),
-    for (final item
-        in (showAllReceiptItems ? receiptDraft : receiptDraft.take(4))) ...[
-      panel(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: item['selected'] != false,
-              onChanged: (value) => updateUi(() {
-                item['selected'] = value ?? false;
-                receiptResolved = false;
-              }),
-              title: Text(
-                item['name'] as String,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Text(
-                '${item['amount']} · ${item['location']}',
-                style: muted,
-              ),
-            ),
-            if (item['reviewNote'] != null)
-              Text(
-                item['reviewNote'] as String,
-                style: muted.copyWith(fontSize: 12),
-              ),
-            Wrap(
-              children: [
-                TextButton(
-                  onPressed: () async {
-                    await editPantryProduct(item: item, receipt: true);
-                    if (mounted) updateUi(() => receiptResolved = false);
-                  },
-                  child: const Text('Ändern'),
-                ),
-                TextButton(
-                  onPressed: () => updateUi(() {
-                    receiptDraft.remove(item);
-                    receiptResolved = false;
-                  }),
-                  child: const Text('Entfernen'),
-                ),
-              ],
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+  List<Widget> receiptView() {
+    final catalog = planningIngredientOptions;
+    return [
+      proposalBack(
+        'Zurück zum Vorrat',
+        () => updateUi(() => pantryPage = PantryScreen.overview),
       ),
-      gap(10),
-    ],
-    if (receiptDraft.length > 4)
-      TextButton(
-        onPressed: () =>
-            updateUi(() => showAllReceiptItems = !showAllReceiptItems),
-        child: Text(
-          showAllReceiptItems
-              ? 'Weniger anzeigen ↑'
-              : '${receiptDraft.length - 4} weitere Produkte anzeigen ↓',
-        ),
-      ),
-    gap(12),
-    if (!receiptIsDemo) ...[receiptBudgetReview(), gap(12)],
-    CheckboxListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(
+      gap(14),
+      title('Einkauf erkannt.'),
+      gap(8),
+      Text(receiptSource, style: muted),
+      gap(18),
+      surveyCard(
+        '${receiptDraft.length} Positionen erkannt · ${selectedReceiptItems.length} ausgewählt',
         receiptIsDemo
-            ? 'Zuordnung bestätigen'
-            : 'Auswahl, Mengen und Lagerorte geprüft',
+            ? 'Beispieldaten. Mengen und Lagerorte vor dem Übernehmen prüfen.'
+            : 'Wähle die Lebensmittel für deinen Vorrat. Haushaltsartikel und unklare Namen sind abgewählt. Stückzahlen auf dem Bon zählen Packungen; deren Inhalt bitte ergänzen. Haltbarkeitsdaten werden nicht geschätzt.',
+        color: AppColors.softGreen,
       ),
-      subtitle: const Text(
-        'Erst nach deiner Bestätigung werden die ausgewählten Produkte gespeichert.',
+      gap(18),
+      for (final item
+          in (showAllReceiptItems ? receiptDraft : receiptDraft.take(4))) ...[
+        panel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: item['selected'] != false,
+                onChanged: (value) => updateUi(() {
+                  item['selected'] = value ?? false;
+                  receiptResolved = false;
+                }),
+                title: Text(
+                  item['name'] as String,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  '${item['amount']} · ${item['location']}',
+                  style: muted,
+                ),
+              ),
+              if (!receiptIsDemo) receiptLink(item, catalog),
+              if (item['reviewNote'] != null &&
+                  (item['selected'] == false || receiptIsDemo))
+                Text(
+                  item['reviewNote'] as String,
+                  style: muted.copyWith(fontSize: 12),
+                ),
+              Wrap(
+                children: [
+                  TextButton(
+                    onPressed: () async {
+                      await editPantryProduct(item: item, receipt: true);
+                      if (mounted) updateUi(() => receiptResolved = false);
+                    },
+                    child: const Text('Ändern'),
+                  ),
+                  TextButton(
+                    onPressed: () => updateUi(() {
+                      receiptDraft.remove(item);
+                      receiptResolved = false;
+                    }),
+                    child: const Text('Entfernen'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        ),
+        gap(10),
+      ],
+      if (receiptDraft.length > 4)
+        TextButton(
+          onPressed: () =>
+              updateUi(() => showAllReceiptItems = !showAllReceiptItems),
+          child: Text(
+            showAllReceiptItems
+                ? 'Weniger anzeigen ↑'
+                : '${receiptDraft.length - 4} weitere Produkte anzeigen ↓',
+          ),
+        ),
+      gap(12),
+      if (!receiptIsDemo) ...[receiptBudgetReview(), gap(12)],
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          receiptIsDemo
+              ? 'Zuordnung bestätigen'
+              : 'Auswahl, Mengen und Lagerorte geprüft',
+        ),
+        subtitle: const Text(
+          'Erst nach deiner Bestätigung werden die ausgewählten Produkte gespeichert.',
+        ),
+        value: receiptResolved,
+        onChanged: (value) => updateUi(() => receiptResolved = value ?? false),
       ),
-      value: receiptResolved,
-      onChanged: (value) => updateUi(() => receiptResolved = value ?? false),
-    ),
-    gap(18),
-    Text(
-      'Gleiche Artikel mit gleicher Einheit, gleichem Lagerort und gleichem Haltbarkeitsdatum werden zusammengeführt. Der Originalbon wird nicht gespeichert.',
-      style: muted,
-    ),
-  ];
+      gap(18),
+      Text(
+        'Gleiche Artikel mit gleicher Einheit, gleichem Lagerort und gleichem Haltbarkeitsdatum werden zusammengeführt. Der Originalbon wird nicht gespeichert.',
+        style: muted,
+      ),
+    ];
+  }
 
   void importReceipt() {
     if (!receiptCanImport) {
@@ -692,10 +728,26 @@ extension _PantryViews on _PlanningPageState {
           },
         );
       }
+      final catalog = planningIngredientOptions;
       for (final raw in selectedReceiptItems) {
+        final key = raw['mappingKey'] as String?;
+        final id = raw['ingredientId'] as String?;
+        if (key != null && raw['mappingChanged'] == true) {
+          if (id == null) {
+            productMappings.remove(key);
+          } else {
+            productMappings[key] = id;
+          }
+        }
         final item = Map<String, dynamic>.from(raw)
           ..removeWhere(
             (key, _) => [
+              'reviewed',
+              'catalogPacks',
+              'mappingKey',
+              'candidate',
+              'mappingChanged',
+              'remembered',
               'uncertain',
               'selected',
               'reviewNote',
@@ -703,6 +755,15 @@ extension _PantryViews on _PlanningPageState {
               'price',
             ].contains(key),
           );
+        if (!receiptIsDemo && id != null) {
+          item['name'] = catalog[id] ?? item['name'];
+        } else if (!receiptIsDemo && raw['mappingChanged'] != true) {
+          final family = productFamily(item['name'] as String);
+          if (family != null &&
+              productKey(family) != productKey(item['name'] as String)) {
+            item['name'] = family;
+          }
+        }
         if (receiptFingerprint != null) {
           item['sourceReceiptIds'] = [receiptFingerprint];
         }
@@ -712,6 +773,8 @@ extension _PantryViews on _PlanningPageState {
           final old = pantryAmount(p);
           if ((p['name'] as String).toLowerCase() ==
                   (item['name'] as String).toLowerCase() &&
+              p['ingredientId'] == item['ingredientId'] &&
+              p['unlinked'] == item['unlinked'] &&
               p['location'] == item['location'] &&
               p['expires'] == item['expires'] &&
               amount != null &&
@@ -749,6 +812,7 @@ extension _PantryViews on _PlanningPageState {
         content: Text(
           '$count ${count == 1 ? 'Produkt' : 'Produkte'} zum Vorrat hinzugefügt.',
         ),
+        action: pantryCookingAction(),
       ),
     );
   }

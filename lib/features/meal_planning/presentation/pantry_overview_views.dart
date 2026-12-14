@@ -259,10 +259,21 @@ extension _PantryOverviewViews on _PlanningPageState {
     );
   }
 
-  void openPantryRecipes() => updateUi(() {
-    pantrySuggestionPortions = servings;
-    pantryPage = PantryScreen.suggestions;
-  });
+  void openPantryRecipes({bool urgent = false}) {
+    if (!mounted || readOnlyPlanEdits) return;
+    if (tab != AppSection.pantry) selectTab(AppSection.pantry);
+    updateUi(() {
+      pantrySuggestionPortions = servings;
+      pantryUseLeftovers = urgent;
+      pantrySuggestionFilter = urgent
+          ? PantryCookingFilter.urgent
+          : PantryCookingFilter.all;
+      pantrySuggestionMaxMinutes = 0;
+      pantryMaxExtraCents = null;
+      preferredPantryItems.clear();
+      pantryPage = PantryScreen.suggestions;
+    });
+  }
 
   void showPantryReminderSettings() => showModalBottomSheet<void>(
     context: context,
@@ -315,6 +326,14 @@ extension _PantryOverviewViews on _PlanningPageState {
   List<Widget> pantryView() {
     final colors = Theme.of(context).colorScheme;
     final empty = pantry.isEmpty && preparedMeals.isEmpty;
+    final ideas = pantry.isEmpty
+        ? <PantryCookingIdea>[]
+        : pantryCookingIdeas(pantryRecipeMatches(servings));
+    final ready = ideas.where((i) => i.match.immediatelyCookable).length;
+    final best = ideas
+        .where((i) => i.match.availableCount > 0 || i.match.withAlternatives)
+        .firstOrNull
+        ?.match;
     final visible = pantry
         .where(
           (item) =>
@@ -339,11 +358,20 @@ extension _PantryOverviewViews on _PlanningPageState {
       Row(
         children: [
           Expanded(
-            child: Text(
-              'Dein Vorrat',
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Dein Vorrat',
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
+              ),
             ),
+          ),
+          IconButton(
+            tooltip: 'Haltbarkeit verwalten',
+            onPressed: () => updateUi(() => pantryPage = PantryScreen.expiry),
+            icon: const Icon(Icons.calendar_month_outlined),
           ),
           IconButton.outlined(
             tooltip: 'Haltbarkeit & Erinnerungen',
@@ -363,6 +391,41 @@ extension _PantryOverviewViews on _PlanningPageState {
         style: muted,
       ),
       gap(16),
+      Card(
+        color: colors.primaryContainer,
+        child: ListTile(
+          key: const ValueKey('pantry-cook'),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 10,
+          ),
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.restaurant_menu_outlined,
+              color: colors.primary,
+              size: 20,
+            ),
+          ),
+          title: Text(
+            'Was kann ich kochen?',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontSize: 19, color: colors.onPrimaryContainer),
+          ),
+          subtitle: Text(
+            best == null
+                ? 'Passende Rezepte aus deinem Vorrat.'
+                : '$ready sofort kochbar · ${best.recipe.name}',
+          ),
+          trailing: const Icon(Icons.chevron_right, size: 20),
+          onTap: openPantryRecipes,
+        ),
+      ),
       if (urgent.isNotEmpty) ...[
         Card(
           key: const ValueKey('pantry-urgent'),
@@ -409,37 +472,6 @@ extension _PantryOverviewViews on _PlanningPageState {
           ),
         ),
       ],
-      Card(
-        color: colors.primaryContainer,
-        child: ListTile(
-          key: const ValueKey('pantry-cook'),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 10,
-          ),
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.restaurant_menu_outlined,
-              color: colors.primary,
-              size: 20,
-            ),
-          ),
-          title: Text(
-            'Was kann ich kochen?',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontSize: 19, color: colors.onPrimaryContainer),
-          ),
-          subtitle: const Text('Passende Rezepte aus deinem Vorrat.'),
-          trailing: const Icon(Icons.chevron_right, size: 20),
-          onTap: openPantryRecipes,
-        ),
-      ),
       if (empty) ...[
         Card(
           child: Padding(
@@ -549,15 +581,15 @@ extension _PantryOverviewViews on _PlanningPageState {
     ];
   }
 
-  Widget pantryRecipeCard(PantryRecipeMatch match) {
+  Widget pantryRecipeCard(PantryCookingIdea idea) {
+    final match = idea.match;
     final colors = Theme.of(context).colorScheme;
     final missing = match.matches
         .where((item) => item.state != PantryIngredientState.full)
         .toList();
     void showRecipe() {
-      detailServings = pantrySuggestionPortions;
       details(match.recipe);
-      pantryPage = PantryScreen.overview;
+      updateUi(() => detailServings = match.portions);
     }
 
     return Card(
@@ -566,9 +598,29 @@ extension _PantryOverviewViews on _PlanningPageState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              match.recipe.name,
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: [
+                if (recipeImageSource(match.recipe) != null) ...[
+                  InkWell(
+                    onTap: showRecipe,
+                    child: SizedBox(
+                      width: 74,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: recipePhoto(match.recipe, height: 70),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: Text(
+                    match.recipe.name,
+                    style: homeText(18, weight: FontWeight.w700),
+                  ),
+                ),
+                recipeHeartButton(match.recipe),
+              ],
             ),
             gap(4),
             Text(
@@ -585,7 +637,33 @@ extension _PantryOverviewViews on _PlanningPageState {
                 color: colors.primary,
               ),
             ),
+            if (match.dueSoon.isNotEmpty) ...[
+              gap(6),
+              Text(
+                pantryUseLeftovers
+                    ? (match.dueSoon.entries.toList()
+                            ..sort((a, b) => a.value.compareTo(b.value)))
+                          .map(
+                            (e) =>
+                                '${e.key} · ${switch (e.value) {
+                                  0 => "heute",
+                                  1 => "morgen",
+                                  _ => "in ${e.value} Tagen",
+                                }}',
+                          )
+                          .join('\n')
+                    : 'Bald verbrauchen · ${match.dueSoon.keys.join(', ')}',
+                style: homeText(14, color: pantryUrgentInk),
+              ),
+            ],
             if (missing.isNotEmpty) ...[
+              gap(6),
+              Text(
+                idea.extraCents == null
+                    ? 'Zusatzkosten unbekannt'
+                    : 'Zukauf ca. ${formatEuroCents(idea.extraCents!)}',
+                style: muted,
+              ),
               gap(8),
               Text(
                 'Das fehlt noch:',
@@ -599,6 +677,12 @@ extension _PantryOverviewViews on _PlanningPageState {
                     style: muted,
                   ),
                 ),
+              for (final item in missing)
+                if (item.alternative != null)
+                  Text(
+                    'Möglicher Ersatz: ${item.alternative}. Bitte prüfen – die fehlende Zutat bleibt auf der Liste.',
+                    style: muted,
+                  ),
               gap(12),
               OutlinedButton(
                 onPressed: pantryActionsBlocked
@@ -628,119 +712,260 @@ extension _PantryOverviewViews on _PlanningPageState {
     );
   }
 
+  Widget pantryCookingFilters(List<String> names) {
+    Widget dropdown(
+      String label,
+      int value,
+      List<int> choices,
+      String Function(int) display,
+      ValueChanged<int> change,
+    ) => DropdownButtonFormField<int>(
+      key: ValueKey('$label-$value'),
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label, isDense: true),
+      items: [
+        for (final option in choices)
+          DropdownMenuItem(
+            value: option,
+            child: Text(
+              display(option),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+      onChanged: (v) => updateUi(() => change(v!)),
+    );
+    final time = dropdown(
+      'Zubereitungszeit',
+      pantrySuggestionMaxMinutes,
+      [0, 15, 30, 45, 60],
+      (v) => v == 0 ? 'Alle Zeiten' : 'Bis $v Min.',
+      (v) => pantrySuggestionMaxMinutes = v,
+    );
+    final cost = dropdown(
+      'Max. Zukauf',
+      pantryMaxExtraCents ?? -1,
+      [-1, 0, 200, 500, 1000, 1500, 2000],
+      (v) => v < 0 ? 'Kein Limit' : formatEuroCents(v),
+      (v) => pantryMaxExtraCents = v < 0 ? null : v,
+    );
+    return homeSurface(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$pantrySuggestionPortions ${pantrySuggestionPortions == 1 ? 'Person' : 'Personen'}',
+                    style: homeText(16, weight: FontWeight.w700),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Weniger Portionen',
+                  onPressed: pantrySuggestionPortions > 1
+                      ? () => updateUi(() => pantrySuggestionPortions--)
+                      : null,
+                  icon: const Icon(Icons.remove),
+                ),
+                IconButton(
+                  tooltip: 'Mehr Portionen',
+                  onPressed: pantrySuggestionPortions < 30
+                      ? () => updateUi(() => pantrySuggestionPortions++)
+                      : null,
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+            gap(8),
+            LayoutBuilder(
+              builder: (context, box) {
+                if (box.maxWidth <
+                    320 * MediaQuery.textScalerOf(context).scale(1)) {
+                  return Column(children: [time, gap(14), cost]);
+                }
+                return Row(
+                  children: [
+                    Expanded(child: time),
+                    const SizedBox(width: 10),
+                    Expanded(child: cost),
+                  ],
+                );
+              },
+            ),
+            if (names.isNotEmpty) ...[
+              gap(6),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 6),
+                title: Text(
+                  preferredPantryItems.isEmpty
+                      ? 'Zutaten bevorzugen'
+                      : 'Bevorzugt · ${preferredPantryItems.length}',
+                  style: homeText(15, weight: FontWeight.w600),
+                ),
+                children: [
+                  Text(
+                    'Mindestens eine der ausgewählten Zutaten verwenden.',
+                    style: muted,
+                  ),
+                  gap(6),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final name in names)
+                        FilterChip(
+                          label: Text(name, overflow: TextOverflow.ellipsis),
+                          selected: preferredPantryItems.contains(name),
+                          onSelected: (value) => updateUi(() {
+                            if (value) {
+                              preferredPantryItems.add(name);
+                            } else {
+                              preferredPantryItems.remove(name);
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> pantryRecipeSuggestionsView() {
-    final matches = pantryRecipeMatches();
+    final matches = pantryRecipeMatches(pantrySuggestionPortions);
+    final names = matches.expand((m) => m.stockNames).toSet().toList()..sort();
+    final options = planningOfferOptions;
+    final pricing = options.marketKey == null
+        ? null
+        : pricingSnapshot(
+            options.copyWith(enabled: true, purchaseDate: pantryToday),
+          );
+    final ideas = pantryCookingIdeas(
+      matches,
+      prices: pricing,
+      useLeftovers: pantryUseLeftovers,
+      maxMinutes: pantrySuggestionMaxMinutes,
+      maxExtraCents: pantryMaxExtraCents,
+      preferred: preferredPantryItems.intersection(names.toSet()),
+    );
+    final visible = ideas
+        .where((i) => pantrySuggestionFilter.accepts(i.match))
+        .toList();
+    final incomplete = pantry
+        .where((p) => pantryAmount(p)?.$2 == 'Packung')
+        .length;
+    final relevant = visible
+        .where((i) => i.match.availableCount > 0 || i.match.withAlternatives)
+        .toList();
+    final others = visible
+        .where((i) => i.match.availableCount == 0 && !i.match.withAlternatives)
+        .toList();
     return [
       proposalBack(
         'Zurück zum Vorrat',
         () => updateUi(() => pantryPage = PantryScreen.overview),
       ),
-      gap(14),
+      gap(12),
       title('Damit kannst du kochen'),
-      gap(8),
-      Text(
-        'Mengen für deine Portionen geprüft. Fehlende Zutaten siehst du direkt beim Rezept.',
-        style: muted,
-      ),
-      if (pantry.isEmpty) ...[
-        gap(18),
+      gap(6),
+      Text('Kochen aus dem Vorrat · Mengen für deine Portionen', style: muted),
+      gap(14),
+      if (pantry.isEmpty)
         surveyCard(
           'Noch keine Zutaten erfasst',
           'Füge Lebensmittel hinzu, um passende Rezepte zu berechnen.',
-          color: Theme.of(context).colorScheme.primaryContainer,
-        ),
-      ] else ...[
-        gap(16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '$pantrySuggestionPortions Personen',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Weniger Portionen',
-                      onPressed: pantrySuggestionPortions > 1
-                          ? () => updateUi(() => pantrySuggestionPortions--)
-                          : null,
-                      icon: const Icon(Icons.remove),
-                    ),
-                    IconButton(
-                      tooltip: 'Mehr Portionen',
-                      onPressed: pantrySuggestionPortions < 30
-                          ? () => updateUi(() => pantrySuggestionPortions++)
-                          : null,
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
-                ),
-                gap(8),
-                DropdownButtonFormField<int>(
-                  borderRadius: BorderRadius.circular(18),
-                  initialValue: pantrySuggestionMaxMinutes,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Maximale Zubereitungszeit',
-                  ),
-                  items: [
-                    for (final value in [0, 15, 30, 45, 60])
-                      DropdownMenuItem(
-                        value: value,
-                        child: Text(
-                          value == 0 ? 'Alle Zeiten' : 'Bis $value Minuten',
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) =>
-                      updateUi(() => pantrySuggestionMaxMinutes = value ?? 0),
-                ),
-              ],
-            ),
+          color: homeColors.primaryContainer,
+        )
+      else ...[
+        SwitchListTile(
+          key: const ValueKey('use-leftovers'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Resteverwertung'),
+          subtitle: const Text(
+            'Zuerst das früheste Ablaufdatum, dann möglichst wenig Zukauf.',
           ),
+          value: pantryUseLeftovers,
+          onChanged: (value) => updateUi(() => pantryUseLeftovers = value),
         ),
+        pantryCookingFilters(names),
+        gap(12),
+        if (incomplete > 0) ...[
+          Text(
+            '${incomplete == 1 ? 'Eine Packungsangabe ist' : '$incomplete Packungsangaben sind'} ohne Inhalt. Ergänze die Menge im Vorrat für den Abgleich.',
+            style: muted,
+          ),
+          gap(10),
+        ],
+        if (pricing?.available == true || pantryMaxExtraCents != null) ...[
+          Text(
+            pricing?.available == true
+                ? 'Heutige REWE-Packungspreise, soweit verfügbar. Unbekanntes Pfand ist nicht enthalten.'
+                : 'Keine aktuellen REWE-Preise. Mit Kostenlimit erscheinen nur Rezepte ohne Zukauf.',
+            style: muted,
+          ),
+          gap(8),
+        ],
         Wrap(
           spacing: 6,
-          runSpacing: 8,
+          runSpacing: 6,
           children: [
-            for (final entry in const [
-              (0, 'Alle Vorschläge'),
-              (1, 'Sofort kochbar'),
-              (2, 'Maximal 2 Zutaten fehlen'),
-            ])
+            for (final filter in PantryCookingFilter.values)
               FilterChip(
-                label: Text(entry.$2),
-                selected: pantrySuggestionFilter == entry.$1,
-                onSelected: (_) =>
-                    updateUi(() => pantrySuggestionFilter = entry.$1),
+                key: ValueKey('cook-filter-${filter.name}'),
+                label: Text(
+                  '${filter.label} · ${ideas.where((i) => filter.accepts(i.match)).length}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+                selected: pantrySuggestionFilter == filter,
+                onSelected: (on) => updateUi(
+                  () => pantrySuggestionFilter = on
+                      ? filter
+                      : PantryCookingFilter.all,
+                ),
               ),
           ],
         ),
-        gap(16),
-        if (matches.isEmpty)
+        gap(12),
+        if (pantryUseLeftovers ||
+            pantrySuggestionFilter != PantryCookingFilter.all ||
+            pantryMaxExtraCents != null ||
+            pantrySuggestionMaxMinutes != 0 ||
+            preferredPantryItems.isNotEmpty)
+          TextButton(
+            onPressed: () => updateUi(() {
+              pantrySuggestionMaxMinutes = 0;
+              pantryMaxExtraCents = null;
+              preferredPantryItems.clear();
+              pantryUseLeftovers = false;
+              pantrySuggestionFilter = PantryCookingFilter.all;
+            }),
+            child: const Text('Filter zurücksetzen'),
+          ),
+        if (visible.isEmpty)
           surveyCard(
             'Keine passenden Rezepte',
             'Passe die Filter an oder ergänze weitere Vorräte.',
-            color: Theme.of(context).colorScheme.primaryContainer,
+            color: homeColors.primaryContainer,
           ),
-        for (final group in PantryRecipeGroup.values)
-          if (matches.any((match) => match.group == group)) ...[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(switch (group) {
-                PantryRecipeGroup.cookable => 'Direkt aus deinem Vorrat',
-                PantryRecipeGroup.nearly => 'Fast alles da',
-                PantryRecipeGroup.other => 'Weitere Ideen',
-              }, style: Theme.of(context).textTheme.titleMedium),
-            ),
-            for (final match in matches.where((match) => match.group == group))
-              pantryRecipeCard(match),
-          ],
+        if (relevant.isNotEmpty) ...[
+          homeSection('Passend zu deinem Vorrat'),
+          for (final idea in relevant) pantryRecipeCard(idea),
+        ],
+        if (others.isNotEmpty) ...[
+          gap(12),
+          homeSection('Weitere Ideen ohne Vorratstreffer'),
+          for (final idea in others) pantryRecipeCard(idea),
+        ],
       ],
     ];
   }
