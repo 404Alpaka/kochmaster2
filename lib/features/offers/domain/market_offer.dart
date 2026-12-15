@@ -342,3 +342,53 @@ bool offerMatches(MarketOffer offer, IngredientAmount item) {
   }
   return offer.packageFor(item) != null;
 }
+
+class ComparedMarketOffer {
+  const ComparedMarketOffer(this.market, this.offer, this.packs);
+  final OfferMarket market;
+  final MarketOffer offer;
+  final int packs;
+  int get totalCents => offer.priceCents * packs;
+}
+
+/// Comparable offers for the required quantity, not estimates of regular prices.
+/// Each market remains represented even if no valid pack price can be verified.
+Map<String, ComparedMarketOffer?> compareIngredientOffers({
+  required IngredientAmount item,
+  required List<OfferMarket> markets,
+  required Map<String, OfferBatch> batches,
+  required DateTime now,
+}) {
+  final prices = <String, ComparedMarketOffer?>{};
+  for (final market in markets) {
+    prices[market.key] = null;
+    final batch = batches[market.key];
+    if (batch == null || batch.market.key != market.key || batch.staleAt(now)) {
+      continue;
+    }
+    for (final offer in batch.offers) {
+      final pack = offer.packageFor(item);
+      if (offer.marketId != market.id ||
+          offer.retailer != market.retailer ||
+          offer.appOnly ||
+          offer.bonusCents != null ||
+          offer.priceCents <= 0 ||
+          !offer.activeOn(now) ||
+          officialOfferUri(offer.sourceUrl, offer.retailer) == null ||
+          pack == null ||
+          !pack.isFinite ||
+          pack <= 0 ||
+          !offerMatches(offer, item)) {
+        continue;
+      }
+      final packs = offer.packsFor(item);
+      if (packs == null) continue;
+      final candidate = ComparedMarketOffer(market, offer, packs);
+      final previous = prices[market.key];
+      if (previous == null || candidate.totalCents < previous.totalCents) {
+        prices[market.key] = candidate;
+      }
+    }
+  }
+  return prices;
+}

@@ -107,6 +107,19 @@ extension _HomeOverview on _PlanningPageState {
             portions: servings,
             today: pantryToday,
           );
+    final personal = homeDataUnavailable
+        ? <PersonalRecipeRecommendation>[]
+        : personalRecipeRecommendations(
+            eligibleRecipes: eligibleRecipes
+                .where((recipe) => dislikeScore(recipe) == 0)
+                .toList(),
+            pantry: pantry,
+            portions: servings,
+            today: pantryToday,
+            ratings: recipeRatings,
+            favorites: favoriteRecipes,
+            deferred: deferredRecipes,
+          );
     final suggestion = suggestions.firstOrNull;
     final urgentItems = {
       for (final s in suggestions)
@@ -231,6 +244,23 @@ extension _HomeOverview on _PlanningPageState {
           final more = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (personal.isNotEmpty) ...[
+                FilledButton.tonalIcon(
+                  key: const ValueKey('home-personal-recipes'),
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  label: const Text('Persönliche Rezeptideen'),
+                  onPressed: () => homeResults(
+                    'Persönliche Rezeptideen',
+                    'Sortiert nach Vorrat, Vorlieben und deinen Bewertungen.',
+                    [for (final entry in personal) entry.recipe],
+                    reasons: {
+                      for (final entry in personal)
+                        entry.recipe.id: entry.reasons.join(' · '),
+                    },
+                  ),
+                ),
+                gap(16),
+              ],
               if (alternatives.isNotEmpty) ...[
                 homeMatches(alternatives),
                 gap(16),

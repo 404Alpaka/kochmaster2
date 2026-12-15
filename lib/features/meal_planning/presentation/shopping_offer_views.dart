@@ -280,6 +280,148 @@ extension _ShoppingOfferViews on _PlanningPageState {
     );
   }
 
+  Widget shoppingMarketComparisonButton() => TextButton.icon(
+    key: const ValueKey('shopping-market-comparison'),
+    onPressed: () {
+      final controller = offersController;
+      final items = [
+        for (final entry in currentShoppingPurchases)
+          if (entry.quantity > 0 &&
+              !checked.contains((entry.item.ingredientId, entry.item.unit)))
+            IngredientAmount(
+              entry.item.ingredientId,
+              entry.item.name,
+              entry.quantity,
+              entry.item.unit,
+            ),
+      ];
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                tooltip: 'Zurück',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => Navigator.pop(context),
+              ),
+              title: const Text('Angebote vergleichen'),
+            ),
+            body: AnimatedBuilder(
+              animation: controller,
+              builder: (context, _) {
+                final markets = controller.markets.toList();
+                final rows = [
+                  for (final item in items)
+                    (
+                      item,
+                      compareIngredientOffers(
+                        item: item,
+                        markets: markets,
+                        batches: controller.batches,
+                        now: controller.clock(),
+                      ),
+                    ),
+                ];
+                return ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    const Text(
+                      'Preise für die ganze benötigte Packungsmenge. '
+                      'Ähnliche Angebote je Filiale, kein Vergleich der '
+                      'Normalpreise. App-Rabatte, Bonus und Pfand sind nicht berücksichtigt.',
+                    ),
+                    if (markets.length < 2)
+                      const ListTile(
+                        title: Text('Wähle mindestens zwei Märkte.'),
+                      ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              OfferMarketsPage(controller: controller),
+                        ),
+                      ),
+                      child: const Text('Märkte wählen'),
+                    ),
+                    if (markets.length >= 2 && items.isEmpty)
+                      const ListTile(
+                        title: Text(
+                          'Keine offenen Artikel auf deiner Einkaufsliste.',
+                        ),
+                      ),
+                    if (markets.length >= 2 && items.isNotEmpty) ...[
+                      TextButton.icon(
+                        onPressed: controller.loading.isNotEmpty || cloudOffline
+                            ? null
+                            : controller.refreshAll,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(
+                          controller.loading.isNotEmpty
+                              ? 'Angebote werden geladen …'
+                              : 'Angebote aktualisieren',
+                        ),
+                      ),
+                      for (final market in markets)
+                        ListTile(
+                          title: Text(
+                            '${market.retailer.label} · ${market.name}',
+                          ),
+                          subtitle: Text(
+                            '${rows.where((row) => row.$2[market.key] != null).length}'
+                            ' von ${items.length} Artikeln mit Angebotspreis',
+                          ),
+                        ),
+                      for (final (item, prices) in rows)
+                        ExpansionTile(
+                          title: Text(item.name),
+                          subtitle: Text(
+                            '${amountLabel(item.quantity, item.unit)} benötigt'
+                            ' · ${prices.values.whereType<ComparedMarketOffer>().length}'
+                            ' von ${markets.length} Märkten mit Preis',
+                          ),
+                          children: [
+                            for (final market in markets)
+                              if (prices[market.key] case final quote?)
+                                ListTile(
+                                  title: Text(
+                                    '${market.retailer.label} · ${market.name}',
+                                  ),
+                                  subtitle: Text(
+                                    '${quote.offer.title} · ${quote.packs} × '
+                                    '${amountLabel(quote.offer.packageFor(item)!, item.unit)}'
+                                    ' · gültig bis ${offerDate(quote.offer.validTo)}',
+                                  ),
+                                  trailing: Text(offerMoney(quote.totalCents)),
+                                  onTap: () => openOfferLink(
+                                    context,
+                                    quote.offer.sourceUrl,
+                                    quote.offer.retailer,
+                                  ),
+                                )
+                              else
+                                ListTile(
+                                  title: Text(
+                                    '${market.retailer.label} · ${market.name}',
+                                  ),
+                                  subtitle: const Text(
+                                    'Kein vergleichbarer aktueller Preis',
+                                  ),
+                                ),
+                          ],
+                        ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    },
+    icon: const Icon(Icons.compare_arrows),
+    label: const Text('Angebote vergleichen'),
+  );
+
   Widget shoppingOfferPriceSummary(List<ShoppingPurchase> entries) {
     final catalogPricing = planningOffers;
     if (catalogPricing?.usesCatalog == true) {

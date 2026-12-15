@@ -96,4 +96,49 @@ void main() {
     expect(result.urgentIngredients, isEmpty);
     expect(result.match.immediatelyCookable, isTrue);
   });
+  test('Personal ranking credits pantry and feedback without reviving excluded recipes', () {
+    final results = personalRecipeRecommendations(
+      eligibleRecipes: [rice, spinach],
+      pantry: [
+        stock('spinach', '200 g', expires: '2026-12-11'),
+        stock('rice', '500 g', expires: '2026-12-10'),
+      ],
+      portions: 2,
+      today: today,
+      ratings: const {'spinach': 4, 'rice': 2, 'not-eligible': 5},
+      favorites: const {'not-eligible'},
+    );
+    expect(results.map((e) => e.recipe.id), ['spinach']);
+    expect(results.single.reasons, contains('Bald verbrauchen: Spinat'));
+    expect(results.single.reasons, contains('1 von 2 Zutaten da'));
+    expect(results.single.reasons, contains('Von dir gut bewertet'));
+  });
+
+  test(
+    'Personal recommendations work with feedback even before pantry setup',
+    () {
+      final results = personalRecipeRecommendations(
+        eligibleRecipes: [rice, spinach],
+        pantry: const [],
+        portions: 2,
+        today: today,
+        ratings: const {'spinach': 5},
+        favorites: const {'rice'},
+        deferred: const {'spinach'},
+      );
+      expect(results.single.recipe.id, 'rice');
+      expect(results.single.reasons, ['Dein Favorit']);
+    },
+  );
+  test('Explains a single partially available ingredient in the singular', () {
+    final results = personalRecipeRecommendations(
+      eligibleRecipes: [rice],
+      pantry: [stock('rice', '50 g')],
+      portions: 2,
+      today: today,
+      ratings: const {},
+      favorites: const {},
+    );
+    expect(results.single.reasons, ['1 Zutat teilweise vorrätig']);
+  });
 }

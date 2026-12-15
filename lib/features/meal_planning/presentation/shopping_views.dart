@@ -56,18 +56,22 @@ extension _ShoppingViews on _PlanningPageState {
     useStock: shoppingUseStock,
   );
 
-  Future<void> addShoppingItem() async {
+  Future<void> addShoppingItem({IngredientAmount? suggestion}) async {
     final form = GlobalKey<FormState>();
-    var name = '';
-    var amount = '1';
-    var unit = 'Stück';
-    var unitTouched = false;
+    var name = suggestion?.name ?? '';
+    var amount = suggestion == null
+        ? '1'
+        : suggestion.quantity
+              .toStringAsFixed(3)
+              .replaceFirst(RegExp(r'\.?0+$'), '');
+    var unit = suggestion?.unit ?? 'Stück';
+    var unitTouched = suggestion != null;
     final ingredientOptions = planningIngredientOptions;
     final ingredientUnits = {
       for (final r in recipes)
         for (final i in r.ingredients) i.ingredientId: i.unit,
     };
-    final nameController = TextEditingController();
+    final nameController = TextEditingController(text: name);
     final accepted = await showEditSheet<bool>(
       context: context,
       builder: (context) => StatefulBuilder(

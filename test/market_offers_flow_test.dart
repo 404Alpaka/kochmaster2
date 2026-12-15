@@ -1,17 +1,21 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kochmaster/core/local_store.dart';
 import 'package:kochmaster/core/theme/app_theme.dart';
 import 'package:kochmaster/features/meal_planning/data/weekly_plan_repository.dart';
 import 'package:kochmaster/features/meal_planning/domain/meal_plan.dart';
 import 'package:kochmaster/features/meal_planning/presentation/planning_page.dart';
+import 'package:kochmaster/features/offers/domain/market_offer.dart';
 import 'package:kochmaster/features/offers/presentation/market_offers_widgets.dart';
 import 'package:kochmaster/features/recipes/domain/recipe.dart';
 
-import 'market_offers_test.dart' show MemoryOffersRepository, tomatoOffer;
+import 'market_offers_test.dart'
+    show MemoryOffersRepository, testMarket, tomatoOffer;
 import 'planning_page_test.dart' show MemoryWeekStore;
 import 'scroll_helpers.dart';
 
@@ -27,6 +31,95 @@ void main() {
     ],
     steps: ['Garen.'],
   );
+  testWidgets('Compares two branches and keeps gaps visible', (tester) async {
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final now = DateTime.now();
+    final branch = OfferMarket.fromLink(
+      'https://www.edeka.de/maerkte/071600/angebote/',
+      name: 'EDEKA Testmarkt',
+    )!;
+    final second = MarketOffer(
+      id: 'my-tomatoes',
+      marketId: branch.id,
+      retailer: branch.retailer,
+      title: 'Rispentomaten',
+      description: '1 kg',
+      priceCents: 249,
+      packQuantity: 1000,
+      packUnit: 'g',
+      validFrom: DateTime(now.year, now.month, now.day - 1),
+      validTo: DateTime(now.year, now.month, now.day + 2),
+      sourceUrl: branch.offersUrl,
+    );
+    final batches = [
+      OfferBatch(
+        market: testMarket,
+        offers: [tomatoOffer(day: now)],
+        fetchedAt: now,
+        complete: true,
+      ),
+      OfferBatch(
+        market: branch,
+        offers: [second],
+        fetchedAt: now,
+        complete: true,
+      ),
+    ];
+    await LocalStore.instance.write(
+      'mise-market-offers:demo:guest',
+      jsonEncode({
+        'markets': [testMarket.toJson(), branch.toJson()],
+        'batches': [for (final batch in batches) batch.toJson()],
+      }),
+    );
+    final store = MemoryWeekStore();
+    store.rows[dateKey(mondayOf(now))] = WeeklyPlan(
+      meals: {0: PlannedMeal(recipe, 2)},
+    ).toJson();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: PlanningPage(
+          recipes: const [recipe],
+          isDemo: true,
+          store: store,
+          offersRepository: MemoryOffersRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Einkauf').last);
+    await tester.pumpAndSettle();
+    final markets = find.byKey(const PageStorageKey('shopping-market-options'));
+    await reveal(tester, markets);
+    await tester.tap(markets);
+    await tester.pumpAndSettle();
+    final compare = find.byKey(const ValueKey('shopping-market-comparison'));
+    await reveal(tester, compare);
+    await tester.tap(compare);
+    await tester.pumpAndSettle();
+    expect(find.text('1 von 2 Artikeln mit Angebotspreis'), findsNWidgets(2));
+    final tomatoes = find
+        .widgetWithText(ExpansionTile, 'Tomaten')
+        .hitTestable();
+    await tester.tap(tomatoes);
+    await tester.pumpAndSettle();
+    expect(find.text('2,98 €'), findsOneWidget);
+    expect(find.text('2,49 €'), findsOneWidget);
+    expect(
+      find.textContaining('gültig bis ${offerDate(second.validTo)}'),
+      findsNWidgets(2),
+    );
+    final rice = find.widgetWithText(ExpansionTile, 'Reis');
+    await reveal(tester, rice);
+    await tester.tap(rice);
+    await tester.pumpAndSettle();
+    expect(find.text('Kein vergleichbarer aktueller Preis'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
   for (final width in [320.0, 390.0, 1280.0]) {
     testWidgets('Offer selection, whole-pack cost and list flow at $width', (
       tester,
@@ -81,6 +174,14 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, markets);
       expect(catalog, findsOneWidget);
+      final compare = find.byKey(const ValueKey('shopping-market-comparison'));
+      await reveal(tester, compare);
+      await tester.tap(compare);
+      await tester.pumpAndSettle();
+      expect(find.text('Wähle mindestens zwei Märkte.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Zurück'));
+      await tester.pumpAndSettle();
+      await reveal(tester, markets);
       await tester.tap(markets);
       await tester.pumpAndSettle();
       await tester.enterText(

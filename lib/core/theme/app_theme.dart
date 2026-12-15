@@ -59,7 +59,8 @@ class AppTheme {
   static const controlRadius = 16.0;
   // Eine Schrift für alles: Überschriften unterscheiden sich über Größe,
   // Gewicht und engeren Zeichenabstand.
-  static const fontFamily = 'Roboto';
+  // Use the bundled family so web labels also render without a font CDN.
+  static const fontFamily = 'HankenGrotesk';
   static const displayFont = fontFamily;
   static const bodyFont = fontFamily;
   static const editorialFont = fontFamily;

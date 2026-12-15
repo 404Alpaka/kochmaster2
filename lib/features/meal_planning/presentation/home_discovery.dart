@@ -135,8 +135,9 @@ extension _HomeDiscovery on _PlanningPageState {
   Future<void> homeResults(
     String title,
     String description,
-    List<Recipe> results,
-  ) async {
+    List<Recipe> results, {
+    Map<String, String> reasons = const {},
+  }) async {
     final recipe = await showModalBottomSheet<Recipe>(
       context: context,
       isScrollControlled: true,
@@ -156,6 +157,7 @@ extension _HomeDiscovery on _PlanningPageState {
                       children: [
                         Expanded(child: homeSection(title)),
                         IconButton(
+                          tooltip: 'Schließen',
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.close),
                         ),
@@ -179,7 +181,11 @@ extension _HomeDiscovery on _PlanningPageState {
                   ),
                 ),
                 title: Text(r.name),
-                subtitle: Text('${r.minutes} Min.'),
+                subtitle: Text(
+                  reasons.containsKey(r.id)
+                      ? '${r.minutes} Min. · ${reasons[r.id]}'
+                      : '${r.minutes} Min.',
+                ),
                 onTap: () => Navigator.pop(context, r),
               );
             },
@@ -375,93 +381,106 @@ extension _HomeDiscovery on _PlanningPageState {
   }
 
   Widget homeOffers() => homeSurface(
-    child: InkWell(
-      key: const ValueKey('home-offers'),
+    child: Semantics(
+      button: true,
+      label: 'Aktuelle Angebote',
+      excludeSemantics: true,
       onTap: () => homeShopping(offers: true),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: SizedBox(
-                width: 96,
-                height: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      'assets/images/recipes/editorial-20261207-zutio-20261207-bruschetta-mit-tomaten-und-basilikum.webp',
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                    ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            homeColors.surface,
-                            homeColors.surface.withValues(alpha: .92),
-                            homeColors.surface.withValues(alpha: .08),
-                          ],
-                          stops: const [0, .48, 1],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-            child: Row(
-              children: [
-                Image.asset(
-                  'assets/images/rewe_logo.png',
-                  width: 44,
-                  semanticLabel: 'REWE',
-                ),
-                const SizedBox(width: 6),
-                const ColoredBox(
-                  color: Color(0xffffdf00),
-                  child: Padding(
-                    padding: EdgeInsets.all(3),
-                    child: Text(
-                      'EDEKA',
-                      textScaler: TextScaler.noScaling,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xff0055a4),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: InkWell(
+        key: const ValueKey('home-offers'),
+        onTap: () => homeShopping(offers: true),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: SizedBox(
+                  width: 96,
+                  height: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        'Aktuelle Angebote',
-                        style: homeText(17, weight: FontWeight.w700),
+                      Image.asset(
+                        'assets/images/recipes/editorial-20261207-zutio-20261207-bruschetta-mit-tomaten-und-basilikum.webp',
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
                       ),
-                      Text(
-                        'Passende Deals zu deinen Rezepten.',
-                        style: homeText(12, color: homeColors.onSurfaceVariant),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              homeColors.surface,
+                              homeColors.surface.withValues(alpha: .92),
+                              homeColors.surface.withValues(alpha: .08),
+                            ],
+                            stops: const [0, .48, 1],
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                CircleAvatar(
-                  radius: 13,
-                  backgroundColor: homeColors.surface.withValues(alpha: .85),
-                  child: Icon(Icons.chevron_right, color: homeGreen, size: 20),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+              child: Row(
+                children: [
+                  Image.asset(
+                    'assets/images/rewe_logo.png',
+                    width: 44,
+                    semanticLabel: 'REWE',
+                  ),
+                  const SizedBox(width: 6),
+                  const ColoredBox(
+                    color: Color(0xffffdf00),
+                    child: Padding(
+                      padding: EdgeInsets.all(3),
+                      child: Text(
+                        'EDEKA',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xff0055a4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Aktuelle Angebote',
+                          style: homeText(17, weight: FontWeight.w700),
+                        ),
+                        Text(
+                          'Passende Deals zu deinen Rezepten.',
+                          style: homeText(
+                            12,
+                            color: homeColors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  CircleAvatar(
+                    radius: 13,
+                    backgroundColor: homeColors.surface.withValues(alpha: .85),
+                    child: Icon(
+                      Icons.chevron_right,
+                      color: homeGreen,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

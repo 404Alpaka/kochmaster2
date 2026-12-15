@@ -435,6 +435,61 @@ void main() {
     await capture(tester, 'empty');
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Personal recipe section uses saved feedback without pantry', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      stocked: false,
+      preferences: {
+        'favoriteRecipes': ['rice'],
+        'recipeRatings': {'pasta': 2},
+      },
+    );
+    final personal = find.byKey(const ValueKey('home-personal-recipes'));
+    await reveal(tester, personal);
+    await tester.tap(personal);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Dein Favorit'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, recipes.first.name), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Shopping assistant pre-fills, but does not add without confirmation',
+    (tester) async {
+      await open(
+        tester,
+        stocked: false,
+        preferences: {
+          'pantry': [
+            {'ingredientId': 'rice', 'name': 'Reis', 'amount': '100 g'},
+          ],
+          'shoppingPurchaseLedger': {
+            for (final ago in [0, 7, 14])
+              '${dateKey(week.subtract(Duration(days: ago)))}:rice|g': 500,
+          },
+        },
+      );
+      await tester.tap(find.text('Einkauf').last);
+      await tester.pumpAndSettle();
+      final card = find.byKey(const PageStorageKey('shopping-assistant'));
+      await reveal(tester, card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      final add = find.byTooltip('Nachkauf übernehmen');
+      await reveal(tester, add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.text('Wie viel?'), findsOneWidget);
+      expect(find.text('400'), findsOneWidget);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shopping-rice-g')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Other inspiration cycles through distinct eligible recipes', (
     tester,
   ) async {

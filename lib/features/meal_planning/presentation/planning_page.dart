@@ -1,4 +1,5 @@
 import '../../shopping/application/shopping_state.dart';
+import '../../shopping/domain/shopping_assistant.dart';
 import '../application/planning_draft_store.dart';
 import '../application/pantry_state.dart';
 import '../domain/prepared_meal.dart';
@@ -280,7 +281,7 @@ class _PlanningPageState extends State<PlanningPage>
               })
           .toList()
         ..sort();
-  bool shoppingUseStock = false;
+  bool shoppingUseStock = true;
   bool shoppingShowCompleted = false;
   bool recipeShowPreparation = false;
   final planningDraftStore = PlanningDraftStore();
@@ -526,6 +527,7 @@ class _PlanningPageState extends State<PlanningPage>
     'recipeCostEstimates': recipeCostEstimates,
     'budgetCostClass': budgetCostClass,
     'usePlanningStock': usePlanningStock,
+    'shoppingUseStock': shoppingUseStock,
     'recipeNotes': recipeNotes,
     'plannerSeed': plannerSeed,
     'household': householdName,
@@ -631,6 +633,7 @@ class _PlanningPageState extends State<PlanningPage>
       );
     budgetCostClass = data['budgetCostClass'] as String?;
     usePlanningStock = data['usePlanningStock'] != false;
+    shoppingUseStock = data['shoppingUseStock'] != false;
     deferredRecipes.clear();
     recipeRatings
       ..clear()

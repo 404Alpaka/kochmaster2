@@ -292,4 +292,63 @@ void main() {
       wrong.dispose();
     },
   );
+  test('Markets compare whole packs without inventing missing prices', () {
+    final now = DateTime(2026, 12, 15, 8);
+    final second = OfferMarket.fromLink(
+      'https://www.edeka.de/maerkte/071600/angebote/',
+    )!;
+    final secondOffer = MarketOffer(
+      id: 'tomato-2',
+      marketId: second.id,
+      retailer: second.retailer,
+      title: 'Rispentomaten',
+      description: '1 kg',
+      priceCents: 249,
+      packQuantity: 1000,
+      packUnit: 'g',
+      validFrom: DateTime(2026, 12, 14),
+      validTo: DateTime(2026, 12, 16),
+      sourceUrl: second.offersUrl,
+    );
+    OfferBatch batch(
+      OfferMarket market,
+      List<MarketOffer> offers, {
+      int ageHours = 0,
+    }) => OfferBatch(
+      market: market,
+      offers: offers,
+      complete: true,
+      fetchedAt: now.subtract(Duration(hours: ageHours)),
+    );
+    final markets = [testMarket, second];
+    final first = batch(testMarket, [
+      tomatoOffer(day: now),
+      tomatoOffer(day: now, price: 99, appOnly: true),
+      tomatoOffer(day: now, price: 69, title: 'Tomatenketchup'),
+      tomatoOffer(day: now.subtract(const Duration(days: 8)), price: 49),
+    ]);
+    final prices = compareIngredientOffers(
+      item: tomatoes,
+      markets: markets,
+      batches: {
+        testMarket.key: first,
+        second.key: batch(second, [secondOffer]),
+      },
+      now: now,
+    );
+    expect(prices[testMarket.key]!.packs, 2);
+    expect(prices[testMarket.key]!.totalCents, 298);
+    expect(prices[second.key]!.totalCents, 249);
+    final stale = compareIngredientOffers(
+      item: tomatoes,
+      markets: markets,
+      batches: {
+        testMarket.key: first,
+        second.key: batch(second, [secondOffer], ageHours: 49),
+      },
+      now: now,
+    );
+    expect(stale, contains(second.key));
+    expect(stale[second.key], isNull);
+  });
 }

@@ -232,6 +232,7 @@ extension _ShoppingListViews on _PlanningPageState {
         shoppingWeekPicker(),
         gap(16),
         shoppingOffersControls(),
+        shoppingMarketComparisonButton(),
         gap(16),
         shoppingOfferPlanningAction(),
         OfferBrowser(
@@ -268,6 +269,13 @@ extension _ShoppingListViews on _PlanningPageState {
         .where((entry) => !done(entry) && entry.quantity > 0)
         .toList();
     final completed = entries.where(done).toList();
+    final refills = suggestRefills(
+      ledger: shoppingPurchaseLedger,
+      catalog: planningIngredientOptions,
+      pantry: pantry,
+      basket: shoppingBasketItems,
+      today: pantryToday,
+    );
     final covered = entries
         .where((entry) => !done(entry) && entry.quantity == 0)
         .toList();
@@ -420,7 +428,10 @@ extension _ShoppingListViews on _PlanningPageState {
               style: muted.copyWith(fontSize: 12),
             ),
             value: shoppingUseStock,
-            onChanged: (value) => updateUi(() => shoppingUseStock = value),
+            onChanged: (value) {
+              updateUi(() => shoppingUseStock = value);
+              savePreferences();
+            },
           ),
         ),
         if (plan.values.any((meal) => meal.shoppingSnapshot != null))
@@ -476,6 +487,46 @@ extension _ShoppingListViews on _PlanningPageState {
           children: [
             shoppingOffersControls(showListTab: false),
             if (entries.isNotEmpty) shoppingOfferPriceSummary(entries),
+            shoppingMarketComparisonButton(),
+          ],
+        ),
+      ),
+      gap(12),
+      Card(
+        margin: EdgeInsets.zero,
+        child: ExpansionTile(
+          key: const PageStorageKey('shopping-assistant'),
+          leading: Icon(Icons.lightbulb_outline, color: colors.primary),
+          title: const Text('Einkaufsassistent'),
+          subtitle: Text(
+            refills.isEmpty
+                ? 'Noch keine Nachkauf-Tipps'
+                : '${refills.length} Nachkauf-Tipps',
+          ),
+          children: [
+            if (refills.isEmpty)
+              const ListTile(
+                title: Text(
+                  'Tipps erscheinen bei wenig erfasstem Vorrat und bestätigten Einkäufen in mindestens drei verschiedenen Wochen.',
+                ),
+              ),
+            for (final suggestion in refills)
+              ListTile(
+                title: Text(suggestion.item.name),
+                subtitle: Text(
+                  suggestion.stock > 0
+                      ? '${amountLabel(suggestion.stock, suggestion.item.unit)} im Vorrat · in ${suggestion.weeks} Wochen gekauft'
+                      : 'Kein nutzbarer Vorrat erfasst · in ${suggestion.weeks} Wochen gekauft',
+                ),
+                trailing: IconButton(
+                  tooltip: 'Nachkauf übernehmen',
+                  onPressed:
+                      readOnlyPlanning || cloudOffline || saving || loading
+                      ? null
+                      : () => addShoppingItem(suggestion: suggestion.item),
+                  icon: const Icon(Icons.add_shopping_cart_outlined),
+                ),
+              ),
           ],
         ),
       ),

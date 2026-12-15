@@ -213,7 +213,7 @@ void main() {
       final rice = find.widgetWithText(CheckboxListTile, 'Reis');
       await reveal(tester, rice);
       expect(
-        find.descendant(of: rice, matching: find.text('500 g')),
+        find.descendant(of: rice, matching: find.text('300 g')),
         findsOneWidget,
       );
       final toggle = find.widgetWithText(
@@ -225,9 +225,13 @@ void main() {
       await tester.pumpAndSettle();
       await reveal(tester, rice);
       expect(
-        find.descendant(of: rice, matching: find.text('300 g')),
+        find.descendant(of: rice, matching: find.text('500 g')),
         findsOneWidget,
       );
+      await reveal(tester, toggle, delta: -150);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await reveal(tester, rice);
       expect(find.text('500 g benötigt · 200 g vorhanden'), findsOneWidget);
       expect(store.saveCalls, 0);
       await reveal(

@@ -729,6 +729,8 @@ extension _PantryViews on _PlanningPageState {
         );
       }
       final catalog = planningIngredientOptions;
+      final receiptAmounts = <String, double>{};
+      final recordedDate = dateKey(mondayOf(pantryToday));
       for (final raw in selectedReceiptItems) {
         final key = raw['mappingKey'] as String?;
         final id = raw['ingredientId'] as String?;
@@ -768,6 +770,23 @@ extension _PantryViews on _PlanningPageState {
           item['sourceReceiptIds'] = [receiptFingerprint];
         }
         final amount = pantryAmount(item);
+        if (!receiptIsDemo &&
+            receiptFingerprint != null &&
+            id != null &&
+            catalog.containsKey(id) &&
+            amount != null &&
+            raw['quantityMissing'] != true) {
+          final normalized = normalizeQuantity(amount.$1, amount.$2);
+          if (normalized != null) {
+            final key =
+                '$receiptLedgerPrefix$recordedDate:$id|${normalized.$2}';
+            receiptAmounts.update(
+              key,
+              (old) => old + normalized.$1,
+              ifAbsent: () => normalized.$1,
+            );
+          }
+        }
         Map<String, dynamic>? existing;
         for (final p in pantry) {
           final old = pantryAmount(p);
@@ -799,6 +818,26 @@ extension _PantryViews on _PlanningPageState {
           );
         }
       }
+      for (final entry in receiptAmounts.entries) {
+        shoppingPurchaseLedger.update(
+          entry.key,
+          (old) => old + entry.value,
+          ifAbsent: () => entry.value,
+        );
+      }
+      final cutoff = dateKey(pantryToday.subtract(const Duration(days: 70)));
+      shoppingPurchaseLedger.removeWhere(
+        (key, _) =>
+            key.startsWith(receiptLedgerPrefix) &&
+            key.length >= receiptLedgerPrefix.length + 10 &&
+            key
+                    .substring(
+                      receiptLedgerPrefix.length,
+                      receiptLedgerPrefix.length + 10,
+                    )
+                    .compareTo(cutoff) <
+                0,
+      );
       if (receiptFingerprint != null) {
         importedReceiptIds.add(receiptFingerprint!);
       }
