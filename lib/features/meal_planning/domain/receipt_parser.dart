@@ -110,3 +110,28 @@ bool validProductBarcode(String code) {
   }
   return (10 - sum % 10) % 10 == digits.last;
 }
+
+/// Only use labelled purchase dates or a standalone date with till time.
+/// Ignore coupon deadlines and let the customer confirm the proposed week.
+DateTime? receiptPurchaseDate(String text, DateTime today) {
+  final dates = <DateTime>{};
+  final pattern = RegExp(
+    r'^\s*(?:(?:kaufdatum|bondatum|datum)\s*:?\s*(\d{2}\.\d{2}\.\d{2,4})\b|(\d{2}\.\d{2}\.\d{2,4})\s+\d{1,2}:\d{2}\b)',
+    caseSensitive: false,
+    multiLine: true,
+  );
+  for (final match in pattern.allMatches(text)) {
+    final parts = (match[1] ?? match[2]!).split('.');
+    if (parts.last.length == 3) continue;
+    final year = int.parse(parts.last) + (parts.last.length == 2 ? 2000 : 0);
+    final month = int.parse(parts[1]), day = int.parse(parts.first);
+    final date = DateTime(year, month, day);
+    if (date.day == day &&
+        date.month == month &&
+        year >= 2000 &&
+        !date.isAfter(today)) {
+      dates.add(date);
+    }
+  }
+  return dates.length == 1 ? dates.single : null;
+}

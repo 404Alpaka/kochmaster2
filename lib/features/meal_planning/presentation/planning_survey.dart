@@ -506,6 +506,7 @@ extension _PlanningSurvey on _PlanningPageState {
 
   bool recipeMatchesPlanning(
     Recipe recipe, {
+    bool includeLowRatingsForTraining = false,
     bool includePersonal = true,
     int? minutesLimit,
   }) {
@@ -514,7 +515,8 @@ extension _PlanningSurvey on _PlanningPageState {
       ...exclusions,
       if (includePersonal) ...personalExclusions,
     };
-    if (hiddenRecipes.contains(recipe.id) || recipeRatings[recipe.id] == 1) {
+    if (hiddenRecipes.contains(recipe.id) ||
+        (!includeLowRatingsForTraining && recipeRatings[recipe.id] == 1)) {
       return false;
     }
     final limit = minutesLimit ?? maxMinutes;

@@ -1,5 +1,6 @@
 import '../../recipes/domain/recipe.dart';
 import 'pantry_recipe_matcher.dart';
+import 'recipe_preference_model.dart';
 
 class HomeRecipeSuggestion {
   const HomeRecipeSuggestion(this.match, this.urgentIngredients);
@@ -86,22 +87,14 @@ List<PersonalRecipeRecommendation> personalRecipeRecommendations({
   required Set<String> favorites,
   Set<String> deferred = const {},
 }) {
-  final eligible = {
+  final candidates = {
     for (final recipe in eligibleRecipes)
-      if (!deferred.contains(recipe.id) && (ratings[recipe.id] ?? 3) > 2)
-        recipe.id: recipe,
-  }.values.toList();
-  final affinity = <String, int>{};
-  for (final recipe in eligible) {
-    final weight = favorites.contains(recipe.id)
-        ? 2
-        : ((ratings[recipe.id] ?? 0) >= 4 ? 1 : 0);
-    if (weight == 0) continue;
-    for (final category in recipe.categories) {
-      affinity[category] = (affinity[category] ?? 0) + weight;
-    }
-  }
-
+      if (!deferred.contains(recipe.id)) recipe.id: recipe,
+  }.values;
+  final model = RecipePreferenceModel.fit(candidates, ratings, favorites);
+  final eligible = candidates
+      .where((recipe) => (ratings[recipe.id] ?? 3) > 2)
+      .toList();
   final matches = const PantryRecipeMatcher().match(
     recipes: eligible,
     pantry: pantry,
@@ -111,7 +104,7 @@ List<PersonalRecipeRecommendation> personalRecipeRecommendations({
   final ranked = <({PersonalRecipeRecommendation result, int score})>[];
   for (final match in matches) {
     final recipe = match.recipe;
-    final preferred = recipe.categories.any((c) => (affinity[c] ?? 0) > 0);
+    final learned = model.adjustment(recipe);
     final favorite = favorites.contains(recipe.id);
     final rated = (ratings[recipe.id] ?? 0) >= 4;
     final fullCount = match.requiredCount - match.missingCount;
@@ -127,7 +120,7 @@ List<PersonalRecipeRecommendation> personalRecipeRecommendations({
         'Dein Favorit'
       else if (rated)
         'Von dir gut bewertet'
-      else if (preferred)
+      else if (learned >= 3)
         'Ähnlich wie Gerichte, die dir gefallen',
     ];
     if (reasons.isEmpty) continue;
@@ -144,9 +137,7 @@ List<PersonalRecipeRecommendation> personalRecipeRecommendations({
               ? 25
               : rated
               ? 20
-              : preferred
-              ? 12
-              : 0),
+              : learned),
     ));
   }
   ranked.sort((a, b) {

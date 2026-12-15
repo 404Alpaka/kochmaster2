@@ -110,8 +110,15 @@ extension _HomeOverview on _PlanningPageState {
     final personal = homeDataUnavailable
         ? <PersonalRecipeRecommendation>[]
         : personalRecipeRecommendations(
-            eligibleRecipes: eligibleRecipes
-                .where((recipe) => dislikeScore(recipe) == 0)
+            eligibleRecipes: recipes
+                .where(
+                  (recipe) =>
+                      recipeMatchesPlanning(
+                        recipe,
+                        includeLowRatingsForTraining: true,
+                      ) &&
+                      dislikeScore(recipe) == 0,
+                )
                 .toList(),
             pantry: pantry,
             portions: servings,

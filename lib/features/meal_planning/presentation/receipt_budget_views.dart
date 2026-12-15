@@ -28,6 +28,27 @@ extension _ReceiptBudgetViews on _PlanningPageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          TextButton.icon(
+            key: const ValueKey('receipt-purchase-week'),
+            icon: const Icon(Icons.calendar_today_outlined, size: 18),
+            label: Text(
+              'Einkaufswoche ab ${displayDate(receiptExpenseWeek ?? week)}',
+            ),
+            onPressed: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: receiptExpenseWeek ?? week,
+                firstDate: DateTime(2000),
+                lastDate: DateTime(2100),
+              );
+              if (picked != null && mounted) {
+                updateUi(() {
+                  receiptExpenseWeek = mondayOf(picked);
+                  receiptResolved = false;
+                });
+              }
+            },
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Zum Wochenbudget hinzufügen'),
@@ -57,26 +78,6 @@ extension _ReceiptBudgetViews on _PlanningPageState {
                 receiptExpenseAmount = value;
                 receiptResolved = false;
               }),
-            ),
-            TextButton.icon(
-              icon: const Icon(Icons.calendar_today_outlined, size: 18),
-              label: Text(
-                'Woche ab ${displayDate(receiptExpenseWeek ?? week)}',
-              ),
-              onPressed: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: receiptExpenseWeek ?? week,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2100),
-                );
-                if (picked != null && mounted) {
-                  updateUi(() {
-                    receiptExpenseWeek = mondayOf(picked);
-                    receiptResolved = false;
-                  });
-                }
-              },
             ),
             Text(
               'Der Betrag enthält alle erkannten Artikelpreise, auch abgewählte Vorratsartikel. Er wird einmalig als Bon erfasst.',

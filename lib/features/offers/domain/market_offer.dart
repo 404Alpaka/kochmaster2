@@ -294,7 +294,17 @@ bool offerMatches(MarketOffer offer, IngredientAmount item) {
   final product = offerWords(offer.title);
   final tokens = product.split(' ').toSet();
   const aliases = <String, Set<String>>{
-    'tomaten': {'tomaten', 'rispentomaten', 'cherrytomaten', 'cocktailtomaten'},
+    'tomaten': {
+      'tomaten',
+      'tomate',
+      'rispentomaten',
+      'cherrytomaten',
+      'cocktailtomaten',
+      'strauchtomaten',
+      'datteltomaten',
+      'romatomaten',
+      'fleischtomaten',
+    },
     'kartoffeln': {'kartoffeln', 'speisekartoffeln'},
     'karotten': {'karotten', 'mohren'},
     'zwiebel': {'zwiebeln', 'zwiebel', 'speisezwiebeln'},
@@ -309,7 +319,67 @@ bool offerMatches(MarketOffer offer, IngredientAmount item) {
   )) {
     return false;
   }
+  // A single tomato token can describe a flavour or filling. Require a
+  // produce label, allowing common variety, origin and packaging terms.
+  if (name == 'tomaten' || name == 'tomate') {
+    const descriptors = {
+      'bio',
+      'rewe',
+      'beste',
+      'wahl',
+      'edeka',
+      'gut',
+      'gunstig',
+      'ja',
+      'demeter',
+      'frisch',
+      'frische',
+      'rote',
+      'gelbe',
+      'bunte',
+      'lose',
+      'mini',
+      'cherry',
+      'cocktail',
+      'rispen',
+      'roma',
+      'dattel',
+      'strauch',
+      'am',
+      'strauchreif',
+      'aus',
+      'deutschland',
+      'spanien',
+      'italien',
+      'niederlande',
+      'den',
+      'niederlanden',
+      'marokko',
+      'klasse',
+      'kl',
+      'i',
+      'ii',
+      'je',
+      'ca',
+      'g',
+      'kg',
+      'schale',
+      'packung',
+    };
+    if (tokens.any(
+      (word) =>
+          !allowed.contains(word) &&
+          !descriptors.contains(word) &&
+          !RegExp(r'^\d+(g|kg)?$').hasMatch(word),
+    )) {
+      return false;
+    }
+  }
   const prepared = {
+    'aufstrich',
+    'pesto',
+    'tortellini',
+    'tortelloni',
     'suppe',
     'sauce',
     'sosse',

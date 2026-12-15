@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:kochmaster/core/theme/app_theme.dart';
 import 'package:kochmaster/features/meal_planning/presentation/planning_page.dart';
 
+import 'package:kochmaster/features/meal_planning/data/weekly_plan_repository.dart';
+
 import 'scroll_helpers.dart';
 import 'account_household_test.dart' as account;
 
@@ -60,6 +62,8 @@ void main() {
     expect(find.text('Geprüfte Zutat · Tomaten'), findsOneWidget);
   });
   for (final shared in [false, true]) {
+    final prior = mondayOf(DateTime.now().subtract(const Duration(days: 14)));
+    final purchaseDate = dateKey(prior).split('-').reversed.join('.');
     testWidgets(
       'Confirmed receipt saves to ${shared ? 'household' : 'customer account'}',
       (tester) async {
@@ -94,7 +98,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byType(TextField),
-          'REWE\nJOGHURT 1,29 B\nSUMME 1,29',
+          'REWE\nDatum: $purchaseDate\nTOMATEN 250G 1,29 B\nSUMME 1,29',
         );
         await tester.tap(find.text('Artikel erkennen'));
         await tester.pumpAndSettle();
@@ -112,12 +116,16 @@ void main() {
             ? backend.shared['pantry'] as List
             : data['pantry'] as List;
         expect(stock, hasLength(1));
-        expect(stock.single['name'], 'JOGHURT');
+        expect(stock.single['name'], 'Tomaten');
+        final ledger =
+            (shared ? backend.shared : data)['shoppingPurchaseLedger'] as Map;
+        expect(ledger['receipt-week:${dateKey(prior)}:tomato|g'], 250);
         expect(stock.single['sourceReceiptIds'], hasLength(1));
         expect(data['importedReceiptIds'], hasLength(1));
         final expenseLedger =
             (shared ? backend.shared : data)['receiptExpenses'] as Map;
         expect(expenseLedger, hasLength(1));
+        expect(expenseLedger.values.single['week'], dateKey(prior));
         expect((expenseLedger.values.single as Map)['amountCents'], 129);
         expect(backend.documents[account.accountB], isNull);
         if (shared) {

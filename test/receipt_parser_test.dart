@@ -4,6 +4,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kochmaster/features/meal_planning/domain/receipt_parser.dart';
 
 void main() {
+  test(
+    'Purchase date ignores coupons, invalid, ambiguous and future dates',
+    () {
+      final today = DateTime(2026, 12, 15);
+      expect(
+        receiptPurchaseDate('Datum: 05.12.2026\nGültig bis 11.12.2026', today),
+        DateTime(2026, 12, 5),
+      );
+      expect(
+        receiptPurchaseDate('05.12.26 18:32:20', today),
+        DateTime(2026, 12, 5),
+      );
+      for (final text in [
+        'Gültig bis 11.12.2026',
+        'Datum 31.11.2026',
+        'Kaufdatum 16.12.26',
+        'Datum 03.12.26\nDatum 08.12.26',
+      ]) {
+        expect(receiptPurchaseDate(text, today), isNull);
+      }
+    },
+  );
   const receipt = '''
 REWE
 THUNFISCHSTEAK     13,98 B

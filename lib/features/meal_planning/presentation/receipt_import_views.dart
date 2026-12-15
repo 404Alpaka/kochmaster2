@@ -367,7 +367,9 @@ extension _ReceiptImportViews on _PlanningPageState {
           )
           .toStringAsFixed(2)
           .replaceAll('.', ',');
-      receiptExpenseWeek = week;
+      receiptExpenseWeek = mondayOf(
+        receiptPurchaseDate(text, pantryToday) ?? week,
+      );
       receiptIsDemo = false;
       receiptSource = parsed.merchant == 'Kassenbon'
           ? source

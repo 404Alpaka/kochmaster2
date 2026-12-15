@@ -2,6 +2,7 @@ import '../../../core/quantities.dart';
 import '../../meal_planning/domain/week_plan.dart';
 import '../../recipes/domain/recipe.dart';
 import 'shopping_pantry.dart';
+import 'ingredient_dictionary.dart';
 
 class RefillSuggestion {
   const RefillSuggestion(this.item, this.usualQuantity, this.stock, this.weeks);
@@ -55,6 +56,26 @@ List<RefillSuggestion> suggestRefills({
     if (normalized.$1 > (bucket[week] ?? 0)) bucket[week] = normalized.$1;
   }
   final results = <RefillSuggestion>[];
+  if (history.isEmpty) return results;
+  // Resolve legacy entries against the whole catalog to preserve ambiguities.
+  final dictionary = IngredientDictionary(catalog);
+  final usable = <String, List<Map<String, dynamic>>>{};
+  final day = DateTime(today.year, today.month, today.day);
+  for (final row in pantry) {
+    if (row['unlinked'] == true) continue;
+    final expiry = row['expires'] as String?;
+    if (expiry != null) {
+      final date = DateTime.tryParse(expiry);
+      if (date == null ||
+          DateTime(date.year, date.month, date.day).isBefore(day)) {
+        continue;
+      }
+    }
+    final id =
+        row['ingredientId'] as String? ??
+        dictionary.resolve(row['name'] as String? ?? '');
+    if (id != null) (usable[id] ??= []).add({...row, 'ingredientId': id});
+  }
   for (final entry in history.entries) {
     final (id, unit) = entry.key;
     final values = entry.value.values.toList()..sort();
@@ -63,7 +84,7 @@ List<RefillSuggestion> suggestRefills({
     final usual = values[values.length ~/ 2];
     final item = IngredientAmount(id, name, usual, unit);
     // Unmeasured and incompatible stock should never trigger a low-stock claim.
-    final rows = pantry.where((row) => row['ingredientId'] == id);
+    final rows = usable[id] ?? const <Map<String, dynamic>>[];
     if (rows.any(
       (row) => parseQuantity(row['amount'] as String?)?.$2 != unit,
     )) {
@@ -71,7 +92,7 @@ List<RefillSuggestion> suggestRefills({
     }
     final stock = compareShoppingPantry(
       [item],
-      rows.toList(),
+      rows,
       today,
     ).single.availableQuantity;
     if (stock > usual / 4) continue;

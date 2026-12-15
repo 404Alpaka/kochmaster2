@@ -64,10 +64,18 @@ erfassen, mehrere Gänge auswählen und den gesamten Menübedarf einmalig einkau
 | --- | --- | --- | --- |
 | 3 | Haltbarkeitsverwaltung | Sehr hoch | Kalenderansicht im Vorrat |
 | 4 | Automatische Verbrauchsbuchung erweitern | Hoch | Entnahme nach Datum und Rückgängig-Funktion |
-| 5 | Einkaufsassistent | Hoch | Ausbau offen |
-| 6 | Persönliche KI-Rezeptempfehlungen | Hoch | Offen |
-| 7 | Preisvergleich zwischen Supermärkten | Hoch | Offen |
+| 5 | Einkaufsassistent | Hoch | Nachkauf anhand bestätigter Einkaufswochen und nutzbarer Vorräte |
+| 6 | Persönliche KI-Rezeptempfehlungen | Hoch | Lokales Lernmodell für Zutaten und Kategorien |
+| 7 | Preisvergleich zwischen Supermärkten | Hoch | Aktuelle Angebote von REWE und EDEKA je Artikel, kein vollständiger Normalpreisvergleich |
 
 Über das Kalendersymbol im Vorrat lassen sich Artikel nach Datum gruppiert ansehen und einzelne Daten ergänzen, ändern oder entfernen. Die Schnellwahl übernimmt die vom Nutzer gewählte Anzahl an Kalendertagen. Die App schätzt keine Haltbarkeit aus dem Produktnamen. Für heute und die nächsten drei Tage gibt es einen direkten Einstieg in die Resteverwertung. Die Benachrichtigungseinstellungen bleiben über die Glocke erreichbar.
 
 Beim Kochabschluss berücksichtigt Zutio zuerst die Packungen mit dem frühesten noch gültigen Datum. Bei gleichem Datum gilt die Reihenfolge im Vorrat. Undatierte Packungen folgen zuletzt. Die Verbrauchsmengen sind vor dem Speichern anpassbar. Die Aktion „Verbrauch rückgängig“ stellt nur die Vorratsmengen wieder her, sofern sich der Bestand und der Planungsbereich seitdem nicht geändert haben. Kochverlauf und aufgehobene Portionen bleiben erhalten.
+
+### Nachkauf, Empfehlungen und Angebote
+
+Der Einkaufsassistent berücksichtigt Käufe in mindestens drei verschiedenen Wochen. Für Bons schlägt die App bei eindeutig erkanntem Kaufdatum die zugehörige Woche vor. Die angezeigte Einkaufswoche kann auch ohne Budgetbuchung korrigiert werden. Frühere Buchungen bleiben unverändert. Einträge ohne Zutaten-ID werden über das Zutatenwörterbuch abgeglichen. Nicht mehr gültige Einträge zählen nicht mit. Unbekannte Mengen bei gültigem Bestand verhindern einen Nachkauf-Tipp für diesen Artikel.
+
+Die persönlichen Rezeptideen kombinieren Vorrat und Fälligkeit mit einem lokalen logistischen Modell. Es lernt aus Zutaten und Kategorien favorisierter oder bewerteter Gerichte. Ändert sich das Feedback, berechnet die App die Gewichte beim nächsten Aufbau der Empfehlungen neu. Schlechte Bewertungen können verwandte Gerichte zurückstufen. Rezepte mit ein oder zwei Sternen bleiben selbst ausgeblendet. Die bisherigen Ernährungsregeln, Ausschlüsse und Haushaltsvorgaben gelten weiterhin.
+
+Beim Vergleich für frische Tomaten akzeptiert Zutio bekannte Sorten und passende Zusätze zu Herkunft und Verpackung. Unbekannte Zusätze können dazu führen, dass ein Angebot ausgelassen wird. Die Berechnung verwendet verfügbare Angebotspreise für die nötige Anzahl ganzer Packungen.

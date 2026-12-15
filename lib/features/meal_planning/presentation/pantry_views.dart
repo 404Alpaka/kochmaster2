@@ -730,7 +730,7 @@ extension _PantryViews on _PlanningPageState {
       }
       final catalog = planningIngredientOptions;
       final receiptAmounts = <String, double>{};
-      final recordedDate = dateKey(mondayOf(pantryToday));
+      final recordedDate = dateKey(mondayOf(receiptExpenseWeek ?? week));
       for (final raw in selectedReceiptItems) {
         final key = raw['mappingKey'] as String?;
         final id = raw['ingredientId'] as String?;
