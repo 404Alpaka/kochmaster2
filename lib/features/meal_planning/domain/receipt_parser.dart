@@ -1,3 +1,20 @@
+import '../../../core/quantities.dart';
+
+/// The printed line total may exclude coupons applied at checkout.
+String? receiptPriceLabel(Map<String, dynamic> item) {
+  final price = item['price'];
+  if (price is! num || !price.isFinite || price <= 0) return null;
+  String euros(num value) =>
+      '${value.toStringAsFixed(2).replaceAll('.', ',')} €';
+  final label = 'Bonpreis ${euros(price)}';
+  if (item['quantityMissing'] == true) return label;
+  final amount = parseQuantity(item['amount'] as String?);
+  if (amount == null || !{'g', 'ml'}.contains(amount.$2)) return label;
+  final rate = price * 1000 / amount.$1;
+  if (!rate.isFinite || rate < 0.005) return label;
+  return '$label · ${euros(rate)}/${amount.$2 == 'g' ? 'kg' : 'l'}';
+}
+
 /// Receipt text is untrusted data. Only priced article rows are imported;
 /// payment details, footer text and instructions are never executed or stored.
 class ParsedReceipt {

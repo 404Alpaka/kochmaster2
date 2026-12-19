@@ -27,18 +27,7 @@ extension _HomeDiscovery on _PlanningPageState {
         ),
       );
 
-  void homeSearch() {
-    selectTab(AppSection.recipes);
-    updateUi(() {
-      collectionPage = CollectionScreen.discovery;
-      recipeCategory = null;
-      recipeFilter = 0;
-      discoveryVisibleLimit = 12;
-      query = '';
-      searchController.clear();
-    });
-    discoveryFocus.requestFocus();
-  }
+  void homeSearch() => openRecipeSearch(fromHome: true);
 
   Widget homeHero(List<Recipe> ideas, String? featuredId) {
     final photos = ideas.where((r) => recipeImageSource(r) != null);

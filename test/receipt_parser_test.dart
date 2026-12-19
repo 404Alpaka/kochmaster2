@@ -4,6 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kochmaster/features/meal_planning/domain/receipt_parser.dart';
 
 void main() {
+  test('Bonpreise use line totals and only known net amounts', () {
+    final row = parseReceipt('REWE\nRD-HACK 3,99 B\n0,300 kg x 13,30')
+        .items
+        .single;
+    expect(receiptPriceLabel(row), 'Bonpreis 3,99 € · 13,30 €/kg');
+    row['amount'] = '1,5 l';
+    expect(receiptPriceLabel(row), 'Bonpreis 3,99 € · 2,66 €/l');
+    row['quantityMissing'] = true;
+    expect(receiptPriceLabel(row), 'Bonpreis 3,99 €');
+    expect(receiptPriceLabel({}), isNull);
+  });
+
   test(
     'Purchase date ignores coupons, invalid, ambiguous and future dates',
     () {

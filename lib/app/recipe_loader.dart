@@ -44,30 +44,7 @@ class _RecipeLoaderState extends State<RecipeLoader> {
     builder: (context, snapshot) {
       final recipes = cached?.recipes ?? snapshot.data;
       if (recipes != null) {
-        return Column(
-          children: [
-            if (cached?.offline == true)
-              MaterialBanner(
-                content: const Text(
-                  'Rezepte sind offline verfügbar. Angezeigt wird der zuletzt gespeicherte Katalog; Bilder können fehlen.',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () async {
-                      try {
-                        await (widget.repository as CachedRecipeRepository)
-                            .refresh();
-                      } catch (_) {
-                        /* Keep the last usable catalog visible. */
-                      }
-                    },
-                    child: const Text('Aktualisieren'),
-                  ),
-                ],
-              ),
-            Expanded(child: widget.builder(recipes)),
-          ],
-        );
+        return widget.builder(recipes);
       }
       return Scaffold(
         appBar: AppBar(title: const Text(AppConfig.appName)),

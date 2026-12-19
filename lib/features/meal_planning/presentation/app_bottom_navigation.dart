@@ -64,7 +64,9 @@ class AppBottomNavigation extends StatelessWidget {
                   // Transparente Milchglas-Leiste: der Inhalt scheint
                   // weichgezeichnet durch, Text bleibt durch den Blur lesbar.
                   decoration: BoxDecoration(
-                    color: colors.surface.withValues(alpha: dark ? .58 : .52),
+                    color: colors.surface.withValues(
+                      alpha: dark ? .36 : .28,
+                    ),
                     borderRadius: BorderRadius.circular(40),
                     border: Border.all(
                       color: dark

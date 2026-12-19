@@ -138,7 +138,7 @@ extension _PlanningSurvey on _PlanningPageState {
       3 => 'Weiter: Kochzeit',
       4 => 'Weiter: Planbudget',
       5 =>
-        planBudget != null && planBudget! < 62.40
+        widget.isDemo && planBudget != null && planBudget! < 62.40
             ? 'Budgetkonflikt ansehen · Demo'
             : 'Wochenvorschlag erstellen',
       6 => 'Günstigere Alternativen prüfen',
@@ -184,6 +184,7 @@ extension _PlanningSurvey on _PlanningPageState {
                             return;
                           }
                           if (surveyStep == 5 &&
+                              widget.isDemo &&
                               planBudget != null &&
                               planBudget! < 62.40) {
                             updatePlanning(() {
@@ -562,6 +563,10 @@ extension _PlanningSurvey on _PlanningPageState {
     }
     return PlanningResources(
       stock: stock,
+      bonRates: planBudget != null && planBudget! > 0
+          ? PlanningResources.latestRates(priceHistory)
+          : const {},
+      packSizes: shoppingPackageSizes,
       costPerServing: recipeCostEstimates,
       budget: planBudget,
       costClass: budgetCostClass,

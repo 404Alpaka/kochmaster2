@@ -92,6 +92,10 @@ extension _MiseViews on _PlanningPageState {
     ),
   );
   void selectTab(AppSection value) {
+    if (recipeDiscoveryActive) {
+      recipeSearchFocus.unfocus();
+      if (query.trim().isEmpty) recipeSearchOpen = false;
+    }
     final leavingCooking = cookingSession.page > 0;
     updateUi(() {
       if (value == AppSection.shopping && tab != AppSection.shopping) {
@@ -109,35 +113,116 @@ extension _MiseViews on _PlanningPageState {
     if (leavingCooking) unawaited(CookingRuntime.disableKeepScreenOn());
   }
 
-  bool get hasBottomAction =>
-      pantryOverviewActive ||
-      (realShoppingActive && !readOnlyPlanning) ||
-      (weekOverviewActive && plan.isNotEmpty) ||
-      (openedRecipe != null && cookingSession.page == 0) ||
-      cookingSession.page > 0 ||
-      (!readOnlyPlanning &&
-          cookingSession.page == 0 &&
-          (showPlanningAction ||
-              showProposalAction ||
-              (tab == AppSection.shopping && showShoppingAction) ||
-              (tab == AppSection.pantry &&
-                  pantryPage != PantryScreen.overview))) ||
-      (cookingSession.page == 0 &&
-          tab == AppSection.recipes &&
-          collectionPage != CollectionScreen.discovery &&
-          openedRecipe == null) ||
-      (cookingSession.page == 0 &&
-          tab == AppSection.profile &&
-          householdPage != HouseholdScreen.profile &&
-          !householdPage.isConnected &&
-          (householdDemoJoined || householdPage.availableWithoutDemo));
-
   bool get profileOverviewActive =>
       tab == AppSection.profile && householdPage == HouseholdScreen.profile;
 
+  Widget misePageList({
+    required Key key,
+    required ScrollController? controller,
+    required EdgeInsets padding,
+    required List<Widget> children,
+  }) {
+    if (!recipeDiscoveryActive) {
+      return ListView(
+        key: key,
+        controller: controller,
+        padding: padding,
+        children: children,
+      );
+    }
+    return discoveryRefresh(
+      CustomScrollView(
+        key: key,
+        controller: controller,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          PinnedHeaderSliver(child: recipePinnedHeader()),
+          SliverPadding(
+            padding: padding,
+            sliver: SliverList.list(children: children),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget kitchenHeading(String label) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: Alignment.centerLeft,
+    child: Text(
+      label,
+      style: homeText(31, weight: FontWeight.w700).copyWith(letterSpacing: -1.6),
+    ),
+  );
+
+  Widget emptyKitchenView({
+    required String image,
+    required String heading,
+    required String description,
+    required String action,
+    required IconData icon,
+    required VoidCallback? onAction,
+    required String secondary,
+    required VoidCallback? onSecondary,
+  }) {
+    final size = (MediaQuery.sizeOf(context).height * .2)
+        .clamp(112.0, 184.0)
+        .toDouble();
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Image.asset(
+                image,
+                height: size,
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+              ),
+              gap(14),
+              Text(
+                heading,
+                textAlign: TextAlign.center,
+                style: homeText(
+                  23,
+                  weight: FontWeight.w700,
+                ).copyWith(letterSpacing: -.6),
+              ),
+              gap(6),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: muted.copyWith(fontSize: 15, height: 1.4),
+              ),
+              gap(22),
+              FilledButton.icon(
+                onPressed: onAction,
+                icon: Icon(icon, size: 20),
+                label: Text(action, textAlign: TextAlign.center),
+              ),
+              gap(4),
+              TextButton(
+                onPressed: onSecondary,
+                child: Text(secondary, textAlign: TextAlign.center),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget miseScaffold() => Scaffold(
     backgroundColor:
-        (tab == AppSection.home || profileOverviewActive) &&
+        (tab == AppSection.home ||
+                profileOverviewActive ||
+                realShoppingActive ||
+                (tab == AppSection.pantry &&
+                    pantryPage == PantryScreen.overview)) &&
             openedRecipe == null &&
             cookingSession.page == 0 &&
             homeColors.brightness == Brightness.light
@@ -146,10 +231,8 @@ extension _MiseViews on _PlanningPageState {
     floatingActionButton: recipeDiscoveryActive
         ? recipeDiscoveryControls()
         : null,
-    // Ohne Aktionsleiste läuft der Inhalt unter der transparenten
-    // Navigation weiter; die Listen-Innenabstände berücksichtigen das über
-    // MediaQuery.paddingOf(...).bottom.
-    extendBody: !hasBottomAction,
+    // The list reserves the dock height via MediaQuery padding.
+    extendBody: true,
     body: SafeArea(
       bottom: false,
       child: Center(
@@ -157,7 +240,6 @@ extension _MiseViews on _PlanningPageState {
           constraints: const BoxConstraints(maxWidth: 1100),
           child: Column(
             children: [
-              if (recipeDiscoveryActive) recipePinnedHeader(),
               if (tab == AppSection.profile &&
                   householdPage.isSettings &&
                   !householdPage.isConnected)
@@ -213,7 +295,7 @@ extension _MiseViews on _PlanningPageState {
                         child: RepaintBoundary(child: child),
                       ),
                     ),
-                    child: ListView(
+                    child: misePageList(
                       controller: weekOverviewActive
                           ? weekOverviewScrollController
                           : tab == AppSection.recipes
@@ -338,7 +420,9 @@ extension _MiseViews on _PlanningPageState {
     ),
     bottomNavigationBar: Container(
       key: const ValueKey('app-bottom-dock'),
-      color: hasBottomAction ? Theme.of(context).scaffoldBackgroundColor : null,
+      padding: recipeDiscoveryActive && recipeSearchOpen
+          ? EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom)
+          : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -360,7 +444,9 @@ extension _MiseViews on _PlanningPageState {
               children: [
                 if (cookingSession.page > 0) cookingActionBar(),
                 if (cookingSession.page == 0) ...[
-                  if (pantryOverviewActive) pantryListDock(),
+                  if (pantryOverviewActive &&
+                      (pantry.isNotEmpty || preparedMeals.isNotEmpty))
+                    pantryListDock(),
                   if (realShoppingActive && !readOnlyPlanning)
                     shoppingListDock(),
                   if (openedRecipe != null) recipeDetailActionBar(),
@@ -390,6 +476,13 @@ extension _MiseViews on _PlanningPageState {
               ],
             ),
           ),
+          if (widget.catalogRepository case CachedRecipeRepository repository)
+            ValueListenableBuilder<CatalogSnapshot?>(
+              valueListenable: repository.snapshot,
+              builder: (context, snapshot, _) => snapshot?.offline == true
+                  ? _OfflineCatalogNotice(repository: repository)
+                  : const SizedBox.shrink(),
+            ),
           AppBottomNavigation(
             selectedTab: tab.index,
             onSelect: (index) => index == AppSection.profile.index
@@ -1372,7 +1465,7 @@ extension _MiseViews on _PlanningPageState {
     if (offset != 0) await changeWeek(offset);
   }
 
-  Widget weekPicker({bool compact = false}) {
+  Widget weekPicker({bool compact = false, bool borderless = false}) {
     final current = mondayOf(pantryToday);
     final offset =
         DateTime.utc(week.year, week.month, week.day)
@@ -1407,11 +1500,13 @@ extension _MiseViews on _PlanningPageState {
                               .colorScheme
                               .onSurface,
                           shape: StadiumBorder(
-                            side: BorderSide(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .outlineVariant,
-                            ),
+                            side: borderless
+                                ? BorderSide.none
+                                : BorderSide(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant,
+                                  ),
                           ),
                           minimumSize: const Size(0, 40),
                           padding: const EdgeInsets.symmetric(

@@ -126,6 +126,17 @@ extension _HomeOverview on _PlanningPageState {
             ratings: recipeRatings,
             favorites: favoriteRecipes,
             deferred: deferredRecipes,
+            purchases: priceHistory,
+            cooked: cookingHistory,
+            rejections: dislikeFeedback,
+            habits: KitchenHabits.fromRecords(
+              today: pantryToday,
+              ingredients: planningIngredientOptions,
+              reviews: weeklyReviews,
+              manual: weeklyExpenses,
+              receipts: receiptExpenses.values,
+              budget: budget,
+            ),
           );
     final suggestion = suggestions.firstOrNull;
     final urgentItems = {
@@ -258,7 +269,7 @@ extension _HomeOverview on _PlanningPageState {
                   label: const Text('Persönliche Rezeptideen'),
                   onPressed: () => homeResults(
                     'Persönliche Rezeptideen',
-                    'Sortiert nach Vorrat, Vorlieben und deinen Bewertungen.',
+                    'Dein Vorrat und deine Vorlieben zählen. Auch wiederholte Käufe und gekochte Gerichte der letzten 90 Tage fließen ein.',
                     [for (final entry in personal) entry.recipe],
                     reasons: {
                       for (final entry in personal)
@@ -291,11 +302,19 @@ extension _HomeOverview on _PlanningPageState {
                   ),
                   gap(8),
                 ],
-                OutlinedButton.icon(
-                  key: const ValueKey('home-pantry-cooking'),
-                  onPressed: openPantryRecipes,
-                  icon: const Icon(Icons.restaurant_menu),
-                  label: const Text('Kochen aus dem Vorrat'),
+                homeSurface(
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('home-pantry-cooking'),
+                    onPressed: openPantryRecipes,
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                    ),
+                    icon: const Icon(Icons.restaurant_menu),
+                    label: const Text('Kochen aus dem Vorrat'),
+                  ),
                 ),
                 gap(12),
               ],
@@ -326,19 +345,6 @@ extension _HomeOverview on _PlanningPageState {
         gap(16),
         homeAccountInvite(),
       ],
-      gap(20),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          key: const ValueKey('guest-menus-entry'),
-          onPressed: menuBusy || loading || saving || accountLoading
-              ? null
-              : openMenus,
-          style: TextButton.styleFrom(foregroundColor: homeColors.primary),
-          icon: const Icon(Icons.celebration_outlined, size: 18),
-          label: const Text('Gäste & Menüs'),
-        ),
-      ),
     ];
   }
 

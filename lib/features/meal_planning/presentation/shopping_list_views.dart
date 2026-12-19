@@ -9,56 +9,51 @@ extension _ShoppingListViews on _PlanningPageState {
       cookingSession.page == 0 &&
       !readOnlyShared;
 
+  bool get shoppingAddBlocked =>
+      saving ||
+      loading ||
+      accountLoading ||
+      shoppingTransferBusy ||
+      loadError != null;
+
   Widget shoppingListDock() {
     final canTransfer = transferablePurchases.isNotEmpty && !cloudOffline;
-    final blocked =
-        saving ||
-        loading ||
-        accountLoading ||
-        shoppingTransferBusy ||
-        loadError != null;
+    final blocked = shoppingAddBlocked;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1100),
         child: Padding(
           key: const ValueKey('shopping-list-dock'),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: canTransfer
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    IconButton.filled(
-                      key: const ValueKey('shopping-add-item'),
-                      tooltip: 'Artikel hinzufügen',
-                      onPressed: blocked ? null : addShoppingItem,
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      icon: const Icon(Icons.add),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        key: const ValueKey('shopping-finish'),
-                        onPressed: blocked ? null : completeShopping,
-                        icon: const Icon(Icons.inventory_2_outlined, size: 20),
-                        label: const Text(
-                          'Einkauf abschließen',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : SizedBox(
-                  width: double.infinity,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (canTransfer) ...[
+                Expanded(
                   child: FilledButton.icon(
-                    key: const ValueKey('shopping-add-item'),
-                    onPressed: blocked ? null : addShoppingItem,
-                    icon: const Icon(Icons.add, size: 20),
-                    label: const Text('Artikel hinzufügen'),
+                    key: const ValueKey('shopping-finish'),
+                    onPressed: blocked ? null : completeShopping,
+                    icon: const Icon(Icons.inventory_2_outlined, size: 20),
+                    label: const Text(
+                      'Einkauf abschließen',
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 10),
+              ],
+              IconButton.filled(
+                key: const ValueKey('shopping-add-item'),
+                tooltip: 'Artikel hinzufügen',
+                onPressed: blocked ? null : addShoppingItem,
+                style: IconButton.styleFrom(
+                  fixedSize: const Size.square(48),
+                  shape: const CircleBorder(),
+                ),
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -224,6 +219,95 @@ extension _ShoppingListViews on _PlanningPageState {
     ),
   );
 
+  Widget shoppingForecast(List<ShoppingPurchase> open) {
+    final forecast = ShoppingForecast.calculate(
+      open.map(
+        (e) => IngredientAmount(
+          e.item.ingredientId,
+          e.item.name,
+          purchaseQuantity(e),
+          e.item.unit,
+        ),
+      ),
+      priceHistory,
+    );
+    final complete = forecast.complete;
+    final total = forecast.lines.length;
+    final priced = forecast.covered;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ExpansionTile(
+        key: const ValueKey('shopping-forecast'),
+        title: Text(
+          priced == 0
+              ? 'Einkaufsprognose'
+              : '${priced == total ? 'Geschätzt' : 'Teilsumme'} · ${formatEuroCents(forecast.cents)}',
+        ),
+        subtitle: Text(
+          priced == 0
+              ? 'Bonpreise für die Schätzung fehlen'
+              : '$priced von $total Positionen mit Bonpreis',
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Für jede offene Zutat zählt der letzte bekannte Preis pro kg oder Liter. Eingestellte Packungsgrößen sind berücksichtigt. Tagespreise und separate Rabatte können abweichen.',
+            style: muted,
+          ),
+          if (priced == 0)
+            const Text(
+              'Importiere im Vorrat einen Bon mit Kaufdatum und ordne den Zutaten Gewicht oder Volumen zu.',
+            ),
+          if (forecast.markets.isNotEmpty) ...[
+            gap(12),
+            Text(
+              'Einkauf je Supermarkt',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            for (final market in forecast.markets)
+              Text(
+                '${market.merchant} · ${formatEuroCents(market.cents)}${market.count == total ? '' : ' (Teilsumme für ${market.count}/$total)'}',
+              ),
+            if (complete.length < 2)
+              Text(
+                'Für einen Preisvergleich fehlen vollständige Bonpreise von mindestens zwei Märkten.',
+                style: muted,
+              )
+            else if (complete.first.cents == complete[1].cents)
+              const Text('Mehrere Märkte sind gleich günstig.')
+            else
+              Text(
+                'Bei ${complete.first.merchant} voraussichtlich ${formatEuroCents(complete[1].cents - complete.first.cents)} günstiger als bei ${complete[1].merchant}.',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+          ],
+          gap(12),
+          Text(
+            'Offene Artikel',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          for (final line in forecast.lines) ...[
+            gap(6),
+            Text(
+              '${line.item.name} · ${amountLabel(line.item.quantity, line.item.unit)}',
+            ),
+            Text(
+              line.rate == null
+                  ? 'Preis offen'
+                  : '${formatEuroCents(line.cents!)} · ${line.rate!.merchant} · ${displayDate(DateTime.parse(line.rate!.day))}',
+              style: muted,
+            ),
+          ],
+          TextButton(
+            onPressed: showPriceHistory,
+            child: const Text('Meine Bonpreise'),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> shoppingListView() {
     if (shoppingOffersVisible) {
       return [
@@ -288,22 +372,26 @@ extension _ShoppingListViews on _PlanningPageState {
     return [
       Row(
         children: [
-          Expanded(child: title('Dein Einkauf')),
-          IconButton.outlined(
-            tooltip: 'Einkaufsliste kopieren',
-            onPressed: entries.isEmpty ? null : copyShoppingList,
-            style: IconButton.styleFrom(
-              side: BorderSide(color: colors.outlineVariant),
+          Expanded(child: kitchenHeading('Dein Einkauf')),
+          if (entries.isNotEmpty)
+            IconButton.outlined(
+              tooltip: 'Einkaufsliste kopieren',
+              onPressed: copyShoppingList,
+              style: IconButton.styleFrom(
+                side: BorderSide(color: colors.outlineVariant),
+              ),
+              icon: const Icon(Icons.copy_outlined, size: 20),
             ),
-            icon: const Icon(Icons.copy_outlined, size: 20),
-          ),
         ],
       ),
       if (sources.isNotEmpty)
         Text('Für ${sources.join(' und ')}', style: muted),
-      gap(8),
-      shoppingWeekPicker(),
-      gap(16),
+      gap(entries.isEmpty ? 2 : 8),
+      if (entries.isEmpty)
+        weekPicker(compact: true, borderless: true)
+      else
+        shoppingWeekPicker(),
+      gap(entries.isEmpty ? 4 : 16),
       if (saveError != null ||
           liveSyncError != null ||
           loading ||
@@ -318,46 +406,17 @@ extension _ShoppingListViews on _PlanningPageState {
           style: TextStyle(color: colors.error),
         ),
       if (entries.isEmpty) ...[
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Icon(
-                  Icons.shopping_basket_outlined,
-                  size: 52,
-                  color: colors.primary,
-                ),
-                gap(18),
-                Text(
-                  'Deine Einkaufsliste ist noch leer',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                gap(8),
-                Text(
-                  'Plane deine Abendessen oder ergänze eigene Artikel. Die Zutaten kommen direkt aus deinem Wochenplan.',
-                  textAlign: TextAlign.center,
-                  style: muted,
-                ),
-                gap(18),
-                FilledButton(
-                  onPressed: () => selectTab(AppSection.plan),
-                  child: const Text('Wochenplan erstellen'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        gap(10),
-        TextButton(
-          onPressed: () => updateUi(() {
-            shoppingExample = true;
-            selectedMarket = 0;
-          }),
-          child: const Text('Beispiel-Vergleich ansehen'),
+        emptyKitchenView(
+          image: 'assets/images/zutio-shopping.png',
+          heading: 'Was möchtest du einkaufen?',
+          description: 'Dein Wochenplan bringt die passenden Zutaten direkt auf die Liste.',
+          action: 'Wochenplan erstellen',
+          icon: Icons.calendar_month_outlined,
+          onAction: () => selectTab(AppSection.plan),
+          secondary: 'Artikel hinzufügen',
+          onSecondary: readOnlyPlanning || readOnlyShared || shoppingAddBlocked
+              ? null
+              : addShoppingItem,
         ),
       ] else ...[
         Container(
@@ -407,6 +466,7 @@ extension _ShoppingListViews on _PlanningPageState {
             ],
           ),
         ),
+        if (open.isNotEmpty) ...[gap(10), shoppingForecast(open)],
         gap(16),
         for (final category in shoppingCategoryLabels)
           if (open.any((entry) => shoppingEntryCategory(entry) == category))
@@ -476,75 +536,59 @@ extension _ShoppingListViews on _PlanningPageState {
           ),
       ],
       gap(12),
-      Card(
-        margin: EdgeInsets.zero,
-        child: ExpansionTile(
-          key: const PageStorageKey('shopping-market-options'),
-          leading: Icon(Icons.storefront_outlined, color: colors.primary),
-          title: const Text('Märkte, Preise & Angebote'),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            shoppingOffersControls(showListTab: false),
-            if (entries.isNotEmpty) shoppingOfferPriceSummary(entries),
-            shoppingMarketComparisonButton(),
-          ],
-        ),
+      ExpansionTile(
+        dense: true,
+        key: const PageStorageKey('shopping-market-options'),
+        leading: Icon(Icons.storefront_outlined, color: colors.primary),
+        title: const Text('Märkte, Preise & Angebote'),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          shoppingOffersControls(showListTab: false),
+          if (entries.isNotEmpty) shoppingOfferPriceSummary(entries),
+          shoppingMarketComparisonButton(),
+        ],
       ),
-      gap(12),
-      Card(
-        margin: EdgeInsets.zero,
-        child: ExpansionTile(
-          key: const PageStorageKey('shopping-assistant'),
-          leading: Icon(Icons.lightbulb_outline, color: colors.primary),
-          title: const Text('Einkaufsassistent'),
-          subtitle: Text(
-            refills.isEmpty
-                ? 'Noch keine Nachkauf-Tipps'
-                : '${refills.length} Nachkauf-Tipps',
+      if (refills.isNotEmpty)
+        Card(
+          margin: EdgeInsets.zero,
+          child: ExpansionTile(
+            key: const PageStorageKey('shopping-assistant'),
+            leading: Icon(Icons.lightbulb_outline, color: colors.primary),
+            title: const Text('Einkaufsassistent'),
+            subtitle: Text('${refills.length} Nachkauf-Tipps'),
+            children: [
+              for (final suggestion in refills)
+                ListTile(
+                  title: Text(suggestion.item.name),
+                  subtitle: Text(
+                    suggestion.stock > 0
+                        ? '${amountLabel(suggestion.stock, suggestion.item.unit)} im Vorrat · in ${suggestion.weeks} Wochen gekauft'
+                        : 'Kein nutzbarer Vorrat erfasst · in ${suggestion.weeks} Wochen gekauft',
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Nachkauf übernehmen',
+                    onPressed:
+                        readOnlyPlanning || cloudOffline || saving || loading
+                        ? null
+                        : () => addShoppingItem(suggestion: suggestion.item),
+                    icon: const Icon(Icons.add_shopping_cart_outlined),
+                  ),
+                ),
+            ],
           ),
-          children: [
-            if (refills.isEmpty)
-              const ListTile(
-                title: Text(
-                  'Tipps erscheinen bei wenig erfasstem Vorrat und bestätigten Einkäufen in mindestens drei verschiedenen Wochen.',
-                ),
-              ),
-            for (final suggestion in refills)
-              ListTile(
-                title: Text(suggestion.item.name),
-                subtitle: Text(
-                  suggestion.stock > 0
-                      ? '${amountLabel(suggestion.stock, suggestion.item.unit)} im Vorrat · in ${suggestion.weeks} Wochen gekauft'
-                      : 'Kein nutzbarer Vorrat erfasst · in ${suggestion.weeks} Wochen gekauft',
-                ),
-                trailing: IconButton(
-                  tooltip: 'Nachkauf übernehmen',
-                  onPressed:
-                      readOnlyPlanning || cloudOffline || saving || loading
-                      ? null
-                      : () => addShoppingItem(suggestion: suggestion.item),
-                  icon: const Icon(Icons.add_shopping_cart_outlined),
-                ),
-              ),
-          ],
         ),
-      ),
       if (receiptExpensesForWeek.isNotEmpty) ...[
         gap(12),
         budgetCard(compact: true),
       ],
-      gap(12),
-      Card(
-        margin: EdgeInsets.zero,
-        child: ListTile(
-          leading: Icon(Icons.repeat, color: colors.primary),
-          title: const Text('Wiederkehrende Einkäufe'),
-          trailing: const Icon(Icons.chevron_right, size: 20),
-          onTap: shoppingTransferBusy ? null : manageRecurringShopping,
-        ),
+      ListTile(
+        dense: true,
+        leading: Icon(Icons.repeat, color: colors.primary),
+        title: const Text('Wiederkehrende Einkäufe'),
+        trailing: const Icon(Icons.chevron_right, size: 20),
+        onTap: shoppingTransferBusy ? null : manageRecurringShopping,
       ),
-      gap(12),
       ExpansionTile(
         title: const Text('Woche & weitere Möglichkeiten'),
         tilePadding: EdgeInsets.zero,
@@ -556,14 +600,14 @@ extension _ShoppingListViews on _PlanningPageState {
               icon: const Icon(Icons.restaurant_outlined),
               label: const Text('Heutiges Gericht kochen'),
             ),
-          if (entries.isNotEmpty)
-            TextButton(
-              onPressed: () => updateUi(() {
-                shoppingExample = true;
-                shoppingPage = ShoppingScreen.basket;
-              }),
-              child: const Text('Händlervergleich ansehen · Demo'),
-            ),
+          TextButton(
+            onPressed: () => updateUi(() {
+              if (entries.isEmpty) selectedMarket = 0;
+              shoppingExample = true;
+              shoppingPage = ShoppingScreen.basket;
+            }),
+            child: const Text('Händlervergleich ansehen · Demo'),
+          ),
           Text(
             'Der Händlervergleich zeigt ausschließlich Beispieldaten.',
             style: muted,

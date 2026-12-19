@@ -95,8 +95,11 @@ class _KochmasterAppState extends State<KochmasterApp> {
           ? PlanningPage(recipes: DemoRecipeRepository().getAll(), isDemo: true)
           : RecipeLoader(
               repository: repository!,
-              builder: (recipes) =>
-                  PlanningPage(recipes: recipes, isDemo: false),
+              builder: (recipes) => PlanningPage(
+                recipes: recipes,
+                isDemo: false,
+                catalogRepository: repository,
+              ),
             ),
     ),
   );
@@ -128,6 +131,7 @@ class _AccountCatalogState extends State<_AccountCatalog> {
     builder: (recipes) => PlanningPage(
       key: ValueKey(widget.user?.id ?? 'guest'),
       recipes: recipes,
+      catalogRepository: widget.repository,
       isDemo: false,
       client: widget.client,
       user: widget.user,

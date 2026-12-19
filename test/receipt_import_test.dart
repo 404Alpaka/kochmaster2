@@ -54,11 +54,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Geprüfte Zutat · Tomaten'), findsOneWidget);
+    expect(find.text('Bonpreis 1,29 € · 5,16 €/kg'), findsOneWidget);
     final undo = find.textContaining('Katalogmenge · zurück');
     await reveal(tester, undo);
     await tester.tap(undo);
     await tester.pumpAndSettle();
     expect(undo, findsNothing);
+    expect(find.text('Bonpreis 1,29 €'), findsOneWidget);
     expect(find.text('Geprüfte Zutat · Tomaten'), findsOneWidget);
   });
   for (final shared in [false, true]) {
@@ -128,6 +130,21 @@ void main() {
         expect(expenseLedger.values.single['week'], dateKey(prior));
         expect((expenseLedger.values.single as Map)['amountCents'], 129);
         expect(backend.documents[account.accountB], isNull);
+        await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Meine Bonpreise'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('5,16 €/kg'), findsWidgets);
+        expect(find.text('TOMATEN 250G'), findsWidgets);
+        await tester.tap(find.text('Preisvergleich').last);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('Für einen Vergleich brauchst du'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Verlauf').last);
+        await tester.pumpAndSettle();
+        expect(find.text('TOMATEN 250G'), findsWidgets);
         if (shared) {
           expect(data['pantry'], isEmpty);
           expect(backend.shared.containsKey('importedReceiptIds'), isFalse);

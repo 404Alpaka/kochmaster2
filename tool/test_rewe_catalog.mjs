@@ -73,3 +73,17 @@ test('worker checkpoints interrupted imports and leaves existing snapshots untou
   await processCatalogJob({store,env:{APISH_KEY:'x'},now,fetcher:async()=>{throw new Error('test failure');}});
   assert.equal(published,0);assert.equal(patch.status,'failed');assert.equal(patch.requests,1);
 });
+
+test('REWE unit prices do not change pack sizes or review fingerprints',()=>{
+  const normalize = fields => normalizeProduct({...product(), ...fields}, context).product;
+  const tomatoes = normalize({grammage:'250g (1 kg = 4,36 €)'});
+  assert.equal(tomatoes.pack_quantity,250);
+  assert.equal(tomatoes.pack_unit,'g');
+  assert.equal(tomatoes.fingerprint,normalize({grammage:'250g'}).fingerprint);
+  assert.deepEqual(packSize('6 × 0,5l (1 l = 1.20 EUR)'),{pack_quantity:3000,pack_unit:'ml'});
+  assert.equal(normalize({grammage:' ',pack_size:'125 g (100 g = 1,20 €)'}).pack_quantity,125);
+  for(const grammage of ['1 Stück ca. 140 g (1 kg = 2,89 €)','1 Stück ca. 100 g (1 kg = 13,30 €)',
+    '400g (240g)','400g (Abtropfgewicht 240g) (1 kg = 3,50 €)','(1 kg = 4,36 €)','200–300 g (1 kg = 5,00 €)']){
+    assert.equal(normalize({grammage,pack_size:'100g'}).pack_quantity,undefined);
+  }
+});

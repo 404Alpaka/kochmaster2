@@ -77,6 +77,9 @@ class CachedRecipeRepository implements RecipeRepository {
     } catch (error) {
       final cached = snapshot.value ?? readCache();
       if (cached != null && isConnectionFailure(error)) {
+        if (kDebugMode) {
+          debugPrint('Rezeptkatalog offline (${error.runtimeType}). Gespeicherte Rezepte werden angezeigt.');
+        }
         snapshot.value = CatalogSnapshot(
           cached.recipes,
           cached.savedAt,

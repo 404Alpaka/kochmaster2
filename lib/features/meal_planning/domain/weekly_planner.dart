@@ -304,6 +304,16 @@ class WeeklyPlanner {
             ),
         },
     };
+    final schedule = {
+      for (final d in days.entries) d.key: (d.value.date, d.value.servings),
+    };
+    final budget = profile.resources.budget;
+    final useBons =
+        budget != null &&
+        budget.isFinite &&
+        budget > 0 &&
+        profile.resources.bonRates.isNotEmpty &&
+        profile.offers?.usesCatalog != true;
     final scoreCache = Expando<double>();
     double evaluate(Map<int, Recipe> meals) {
       var total = 0.0;
@@ -360,6 +370,15 @@ class WeeklyPlanner {
           0,
           (sum, s) => sum + (s - 50) * 15 / denominator,
         );
+      }
+      if (useBons && meals.isNotEmpty) {
+        final quote = profile.resources.bonQuote(meals, schedule);
+        final fraction = quote.cents / (budget * 100);
+        if (fraction > 1) {
+          total -= meals.length * (18 + 20 * (fraction - 1).clamp(0, 2));
+        } else if (quote.complete) {
+          total += meals.length * (8 + 4 * (1 - fraction));
+        }
       }
       if (profile.offers?.available == true) {
         final cart = profile.offers!.quote(meals, {
@@ -435,8 +454,8 @@ class WeeklyPlanner {
     if (profile.offers != null && !profile.offers!.available) {
       warnings.add(
         profile.offers!.usesCatalog
-          ? 'Für deine Filiale und Einkaufsart fehlen frische Katalogpreise. Produktkatalog und Zutatenzuordnungen prüfen. Der Vorschlag nutzt die übrigen Vorgaben.'
-          : 'Für deinen Einkaufstag liegen keine frischen, gültigen REWE-Angebote des gewählten Marktes vor. Der Vorschlag wurde ohne Angebotsbevorzugung erstellt.',
+            ? 'Für deine Filiale und Einkaufsart fehlen frische Katalogpreise. Produktkatalog und Zutatenzuordnungen prüfen. Der Vorschlag nutzt die übrigen Vorgaben.'
+            : 'Für deinen Einkaufstag liegen keine frischen, gültigen REWE-Angebote des gewählten Marktes vor. Der Vorschlag wurde ohne Angebotsbevorzugung erstellt.',
       );
     }
     if (profile.diners.isNotEmpty &&
@@ -465,6 +484,20 @@ class WeeklyPlanner {
     final stockScores = profile.resources.pantryScores(best, {
       for (final d in days.entries) d.key: (d.value.date, d.value.servings),
     });
+    final bonQuote = useBons && best.isNotEmpty
+        ? profile.resources.bonQuote(best, schedule)
+        : null;
+    if (bonQuote != null) {
+      final cost = (bonQuote.cents / 100)
+          .toStringAsFixed(2)
+          .replaceAll('.', ',');
+      final limit = budget!.toStringAsFixed(2).replaceAll('.', ',');
+      final over = bonQuote.cents > budget * 100;
+      warnings.add(
+        'Bonprognose für den Vorschlag · ${bonQuote.complete ? "geschätzt" : "bekannte Teilsumme"} $cost € bei $limit € Planbudget. ${over ? "Das Budget wird voraussichtlich überschritten." : ""}${bonQuote.complete ? "" : " Preise fehlen, daher ist die Gesamtsumme offen."}'
+            .trim(),
+      );
+    }
     final knownCosts = {
       for (final e in best.entries)
         if (profile.resources.estimatedCost(e.value, days[e.key]!.servings) !=
@@ -487,7 +520,9 @@ class WeeklyPlanner {
           );
         }
       }
-      if (knownCosts.length < best.length && profile.resources.budget != null) {
+      if (bonQuote == null &&
+          knownCosts.length < best.length &&
+          profile.resources.budget != null) {
         warnings.add(
           'Das Planbudget lässt sich wegen fehlender Kostenschätzungen nicht vollständig prüfen. Fehlende Kosten werden neutral bewertet.',
         );

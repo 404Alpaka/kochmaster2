@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+import '../../recipes/data/cached_recipe_repository.dart';
 import '../../shopping/application/shopping_state.dart';
 import '../../shopping/domain/shopping_assistant.dart';
 import '../application/planning_draft_store.dart';
@@ -47,6 +49,8 @@ import '../../auth/presentation/auth_messages.dart';
 import '../data/weekly_plan_repository.dart';
 import '../data/receipt_reader.dart';
 import '../domain/receipt_parser.dart';
+import '../domain/receipt_history.dart';
+import '../domain/shopping_forecast.dart';
 import '../domain/pantry_cooking.dart';
 import '../domain/meal_plan.dart';
 import '../domain/weekly_planner.dart';
@@ -125,6 +129,8 @@ part 'data_management_views.dart';
 part 'week_action_card.dart';
 part 'week_overview.dart';
 part 'recipe_discovery_views.dart';
+part 'recipe_search_page.dart';
+part 'offline_catalog_notice.dart';
 part 'account_sync.dart';
 part 'offline_views.dart';
 part 'offline_edit_views.dart';
@@ -140,6 +146,7 @@ part 'pantry_views.dart';
 part 'pantry_overview_views.dart';
 part 'pantry_expiry_views.dart';
 part 'receipt_import_views.dart';
+part 'receipt_history_views.dart';
 part 'receipt_budget_views.dart';
 part 'week_template_views.dart';
 part 'household_views.dart';
@@ -163,6 +170,7 @@ class PlanningPage extends StatefulWidget {
   const PlanningPage({
     super.key,
     required this.recipes,
+    this.catalogRepository,
     required this.isDemo,
     this.client,
     this.user,
@@ -183,6 +191,7 @@ class PlanningPage extends StatefulWidget {
   final HouseholdLiveSource? liveSource;
   final MarketOffersRepository? offersRepository;
   final AccountDataExporter dataExporter;
+  final RecipeRepository? catalogRepository;
   final List<Recipe> recipes;
   final bool isDemo;
   @override
@@ -311,7 +320,7 @@ class _PlanningPageState extends State<PlanningPage>
   Recipe? selectedReplacement;
   final changedProposalDays = <int>{};
 
-  String query = '';
+  String get query => recipeSearchInput.text;
   int discoveryVisibleLimit = 12;
   int recipeFilter = 0;
   bool _discoveryAutoLoadPending = false;
@@ -435,12 +444,16 @@ class _PlanningPageState extends State<PlanningPage>
   bool receiptIsDemo = true;
   String receiptSource = 'Beispiel-Bon';
   String? receiptFingerprint;
+  String? receiptDay;
+  String receiptMerchant = 'Kassenbon';
+  bool rememberBonPrices = true;
   bool showAllReceiptItems = false;
   int leftoverRecipeIndex = 0;
   List<Map<String, dynamic>> get pantry => pantryState.items;
   set pantry(List<Map<String, dynamic>> value) => pantryState.items = value;
-  final discoveryFocus = FocusNode();
-  final searchController = TextEditingController();
+  final recipeSearchInput = TextEditingController();
+  final recipeSearchFocus = FocusNode();
+  bool recipeSearchOpen = false;
 
   bool get accountConnected => widget.client != null && widget.user != null;
   AccountDataRepository? accountRepository;
@@ -761,8 +774,8 @@ class _PlanningPageState extends State<PlanningPage>
     unawaited(PantryReminders.sync(reminderScope, const [], false));
     cookingSession.dispose();
     unawaited(CookingRuntime.disableKeepScreenOn());
-    discoveryFocus.dispose();
-    searchController.dispose();
+    recipeSearchInput.dispose();
+    recipeSearchFocus.dispose();
     weekOverviewScrollController.dispose();
     recipeDiscoveryScrollController
       ..removeListener(loadMoreDiscoveryRecipes)
@@ -1239,6 +1252,10 @@ class _PlanningPageState extends State<PlanningPage>
   int detailServings = 2;
 
   void details(Recipe recipe) {
+    if (recipeDiscoveryActive && recipeSearchOpen) {
+      rememberRecipeSearch(query);
+      recipeSearchFocus.unfocus();
+    }
     if (openedRecipe == null) {
       _recipeReturnTab = tab;
       _recipeReturnCollectionPage = collectionPage;

@@ -1,4 +1,6 @@
 import '../../recipes/domain/recipe.dart';
+import '../../shopping/domain/everyday_shopping.dart';
+import 'receipt_history.dart';
 import '../../../core/quantities.dart';
 
 /// Quantities are comparable only within the same dimension. No density or
@@ -22,11 +24,65 @@ class PlanningStock {
 class PlanningResources {
   const PlanningResources({
     this.stock = const [],
+    this.bonRates = const {},
+    this.packSizes = const {},
     this.costPerServing = const {},
     this.budget,
     this.costClass,
   });
   final List<PlanningStock> stock;
+  final Map<(String, String), MarketRate> bonRates;
+  final Map<String, double> packSizes;
+
+  static Map<(String, String), MarketRate> latestRates(
+    List<ReceiptPrice> rows,
+  ) => {
+    for (final group in receiptRates(rows))
+      (group.ingredient, group.unit == 'kg' ? 'g' : 'ml'): group.rates.reduce(
+        (a, b) => a.day.compareTo(b.day) >= 0 ? a : b,
+      ),
+  };
+
+  /// Pool outstanding needs before rounding to packs. Unpriced quantities
+  /// remain unknown, including units which cannot be normalized.
+  ({int cents, bool complete}) bonQuote(
+    Map<int, Recipe> meals,
+    Map<int, (DateTime, int)> schedule,
+  ) {
+    final missing = <(String, String), double>{};
+    var complete =
+        meals.isNotEmpty && meals.values.every((r) => r.ingredients.isNotEmpty);
+    pantryScores(
+      meals,
+      schedule,
+      onMissing: (key, amount) {
+        if (key == null) {
+          complete = false;
+          return;
+        }
+        missing[key] = (missing[key] ?? 0) + amount;
+      },
+    );
+    var cents = 0;
+    for (final entry in missing.entries) {
+      final rate = bonRates[entry.key];
+      if (rate == null) {
+        complete = false;
+        continue;
+      }
+      final amount = packagedShoppingQuantity(
+        entry.value,
+        packSizes['${entry.key.$1}|${entry.key.$2}'],
+      );
+      final cost = amount * rate.cents / 1000;
+      if (!cost.isFinite || cost < 0.5) {
+        complete = false;
+        continue;
+      }
+      cents += cost.round();
+    }
+    return (cents: cents, complete: complete);
+  }
 
   /// Explicit user estimates; never live product prices.
   final Map<String, double> costPerServing;
@@ -89,8 +145,9 @@ class PlanningResources {
   /// hypothetical allocation only; generating a proposal never changes stock.
   Map<int, double> pantryScores(
     Map<int, Recipe> meals,
-    Map<int, (DateTime, int)> schedule,
-  ) {
+    Map<int, (DateTime, int)> schedule, {
+    void Function((String, String)?, double)? onMissing,
+  }) {
     final lots =
         stock
             .where((s) => planningQuantity(s.quantity, s.unit) != null)
@@ -121,6 +178,8 @@ class PlanningResources {
         if (parsed != null) {
           final key = (ingredient.ingredientId, parsed.$2);
           needed[key] = (needed[key] ?? 0) + parsed.$1;
+        } else {
+          onMissing?.call(null, 0);
         }
       }
       var covered = 0.0;
@@ -147,6 +206,7 @@ class PlanningResources {
           wanted -= amount;
           used += amount;
         }
+        if (wanted > 0.000001) onMissing?.call(ingredient.key, wanted);
         covered += used / ingredient.value;
       }
       // No usable metadata is neutral; a known usable stock match adds benefit.

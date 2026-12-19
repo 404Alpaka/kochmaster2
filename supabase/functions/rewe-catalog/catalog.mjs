@@ -14,7 +14,9 @@ export const date = v => {
 const words = v => str(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
 export function packSize(value) {
   // Variable weights, drained weights and mixtures need reviewed conversions.
-  const s = str(value);
+  // REWE appends a unit price to the net content. Only strip a complete
+  // price expression so a second weight can never become the pack size.
+  const s = str(value).replace(/\s*\(\s*(?:1|100)\s*(?:kg|g|l|ml|Stück)\s*=\s*\d+[.,]\d{2}\s*(?:€|EUR)\s*\)$/i, '');
   if (/ca\.?|circa|abtropf|[-–/]\s*\d|\b(?:ab|bis)\b/i.test(s)) return {};
   const m = s.match(/^(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|Stück)\s*$/i);
   if (!m) return {};
@@ -46,7 +48,9 @@ export function normalizeProduct(row, {provider, marketId, service, observedAt, 
   const sourceMarket = String(row.price_market ?? row.market?.market_id ?? row.market?.id ?? market.market_id ?? market.id ?? '');
   const sourceService = str(row.price_service ?? row.market?.service ?? market.service).toLowerCase();
   const scopeMatches = sourceMarket === marketId && sourceService === service && row.served_market_matches_request !== false;
-  const pack = packSize(row.grammage ?? row.pack_size ?? row.package_size);
+  const size = [row.grammage, row.pack_size, row.package_size]
+    .find(v => v != null && (typeof v !== 'string' || v.trim() !== ''));
+  const pack = packSize(size);
   const current = money(row.price), regular = money(row.regular_price);
   const tags = list(row.tags) ?? list(row.attributes) ?? [];
   const diets = tags.some(v => words(v) === 'vegan') ? ['Vegan', 'Vegetarisch'] : tags.some(v => words(v) === 'vegetarisch' || words(v) === 'vegetarian') ? ['Vegetarisch'] : null;

@@ -702,6 +702,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Recipe search opens with keyboard, closes and reopens', (tester) async {
+    await open(tester, width: 390, liveGuest: true);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.tap(find.text('Rezepte').last);
+    await tester.pumpAndSettle();
+    for (final submit in [false, true]) {
+      await tester.tap(find.byKey(const ValueKey('open-recipe-search')));
+      await tester.pump();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+      await tester.pumpAndSettle();
+      expect(find.text('Rezepte entdecken'), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'Brokkoli');
+      await tester.pumpAndSettle();
+      expect(find.text('Brokkoli-Reis-Pfanne'), findsWidgets);
+      if (submit) {
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+      } else {
+        await tester.tap(find.byTooltip('Suche löschen'));
+      }
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(find.text('Rezepte entdecken'), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsOneWidget);
+      expect(find.text(submit ? 'Suchergebnisse' : 'Rezept des Tages'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('Home search focuses discovery and filters by ingredient', (
     tester,
   ) async {

@@ -64,6 +64,18 @@ void main() {
     return store;
   }
 
+  testWidgets('Forecast explains missing prices on a narrow shopping list', (
+    tester,
+  ) async {
+    await open(tester, width: 320, scale: 1.6);
+    final forecast = find.byKey(const ValueKey('shopping-forecast'));
+    await reveal(tester, forecast);
+    await tester.tap(find.text('Einkaufsprognose'));
+    await tester.pumpAndSettle();
+    expect(find.text('Preis offen'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [320.0, 390.0, 1280.0]) {
     for (final dark in [false, true]) {
       testWidgets(

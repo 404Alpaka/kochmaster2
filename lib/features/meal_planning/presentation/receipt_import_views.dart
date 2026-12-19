@@ -359,6 +359,10 @@ extension _ReceiptImportViews on _PlanningPageState {
     linkReceiptProducts(parsed, index);
     updatePlanning(() {
       receiptDraft = parsed.items;
+      receiptMerchant = parsed.merchant;
+      final purchaseDate = receiptPurchaseDate(text, pantryToday);
+      receiptDay = purchaseDate == null ? null : dateKey(purchaseDate);
+      rememberBonPrices = true;
       receiptRecordExpense = true;
       receiptExpenseAmount = parsed.items
           .fold<double>(
@@ -367,9 +371,7 @@ extension _ReceiptImportViews on _PlanningPageState {
           )
           .toStringAsFixed(2)
           .replaceAll('.', ',');
-      receiptExpenseWeek = mondayOf(
-        receiptPurchaseDate(text, pantryToday) ?? week,
-      );
+      receiptExpenseWeek = mondayOf(purchaseDate ?? week);
       receiptIsDemo = false;
       receiptSource = parsed.merchant == 'Kassenbon'
           ? source

@@ -93,6 +93,8 @@ void main() {
     expect(receiptWeight('Butter 250 g', '1 Packung'), '250 g');
     expect(receiptWeight('RD-HACK 500G', '0,666 kg'), isNull);
     expect(receiptWeight('Milch 2 x 500 ml', '1 Packung'), isNull);
+    expect(receiptWeight('Tomaten ca. 140g', '1 Packung'), isNull);
+    expect(receiptWeight('Hack 200 – 300 g', '1 Packung'), isNull);
     expect(receiptWeight('NATUR', '2 Packungen'), isNull);
   });
   test('Old stock resolves to beef or generic, mixed remains a suggestion', () {

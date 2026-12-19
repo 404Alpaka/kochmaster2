@@ -26,6 +26,39 @@ Recipe meal(
 void main() {
   final monday = DateTime(2026, 11, 23);
   const planner = WeeklyPlanner();
+  test('Bon budget pools uncovered needs before rounding and favors affordable meals', () {
+    final resources = PlanningResources(
+      budget: 3,
+      stock: const [
+        PlanningStock(ingredientId: 'spinach', quantity: 100, unit: 'g'),
+      ],
+      bonRates: const {
+        ('spinach', 'g'): (merchant: 'REWE', day: '2026-12-01', cents: 1000),
+      },
+      packSizes: const {'spinach|g': 250},
+    );
+    final quote = resources.bonQuote(
+      {0: meal('a', quantity: 200), 1: meal('b', quantity: 150)},
+      {0: (monday, 2), 1: (monday.add(const Duration(days: 1)), 2)},
+    );
+    expect(quote, (cents: 250, complete: true));
+    expect(
+      resources
+          .bonQuote({0: meal('unknown', unit: 'Dose')}, {0: (monday, 2)})
+          .complete,
+      isFalse,
+    );
+    final result = planner.generate(
+      catalog: [
+        meal('expensive', quantity: 800),
+        meal('affordable', quantity: 300),
+      ],
+      days: {0: PlannerDay(monday)},
+      profile: PlannerProfile(resources: resources),
+    );
+    expect(result.recipes[0]!.id, 'affordable');
+    expect(result.warnings.join(' '), contains('2,50 €'));
+  });
   test(
     'stock is allocated chronologically once, including portion scaling',
     () {

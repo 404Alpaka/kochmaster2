@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kochmaster/features/meal_planning/domain/receipt_history.dart';
 import 'package:kochmaster/features/meal_planning/domain/home_recipe_suggestion.dart';
 import 'package:kochmaster/features/recipes/domain/recipe.dart';
 
@@ -29,6 +30,91 @@ void main() {
     'amount': amount,
     'expires': ?expires,
   };
+
+  test('Waste and spending promote usable stock without double counting manual costs', () {
+    final habits = KitchenHabits.fromRecords(
+      today: today,
+      ingredients: {'spinach': 'Spinat', 'rice': 'Reis'},
+      budget: 100,
+      manual: {'2026-12-07': 60, '2026-11-30': 110, '2026-11-23': 115},
+      receipts: [
+        {'week': '2026-12-07', 'amountCents': 2000},
+      ],
+      reviews: {
+        '2026-12-07': {
+          'waste': [
+            {'name': 'Spinat', 'quantity': '100'},
+          ],
+        },
+        '2026-11-30': {
+          'expensesComplete': true,
+          'expenses': [
+            {'amount': '40,00'},
+          ],
+        },
+      },
+    );
+    expect(habits.tightBudget, isTrue);
+    expect(habits.repeatedOverrun, isFalse);
+    final results = personalRecipeRecommendations(
+      eligibleRecipes: [rice, spinach],
+      pantry: [
+        stock('rice', '200 g'),
+        stock('spinach', '200 g'),
+        stock('pasta', '200 g'),
+      ],
+      portions: 2,
+      today: today,
+      ratings: const {},
+      favorites: const {},
+      habits: habits,
+    );
+    expect(results.first.recipe.id, 'spinach');
+    expect(results.first.reasons.join(' '), contains('weggeworfen'));
+    expect(results.last.reasons.join(' '), contains('80 %'));
+    expect(results.last.reasons.join(' '), isNot(contains('weggeworfen')));
+  });
+
+  test('Habits count distinct recent dates and respect negative feedback', () {
+    List<PersonalRecipeRecommendation> rank({
+      bool repeat = false,
+      bool reject = false,
+    }) => personalRecipeRecommendations(
+      eligibleRecipes: [rice, spinach],
+      pantry: const [],
+      portions: 2,
+      today: today,
+      ratings: const {},
+      favorites: const {},
+      purchases: [
+        for (final date in [
+          '2026-12-10',
+          '2026-12-10',
+          '2026-12-12',
+          '2026-09-12',
+          null,
+          if (repeat) '2026-12-09',
+        ])
+          ReceiptPrice('Reis', 'REWE', date, 199, '500 g', 'rice'),
+      ],
+      cooked: [
+        for (final date in [
+          '2026-12-08',
+          '2026-12-08',
+          if (repeat) '2026-12-07',
+        ])
+          {'recipeId': 'spinach', 'date': date},
+      ],
+      rejections: {if (reject) 'spinach': 1},
+    );
+    expect(rank(), isEmpty);
+    final results = rank(repeat: true);
+    expect(results.first.reasons, [
+      'In den letzten 90 Tagen an 2 Tagen gekocht',
+    ]);
+    expect(results.last.reasons, ['Häufig gekauft: Reis']);
+    expect(rank(repeat: true, reject: true).single.recipe.id, 'rice');
+  });
 
   test(
     'Prioritizes a due ingredient and accurately reports missing amounts',

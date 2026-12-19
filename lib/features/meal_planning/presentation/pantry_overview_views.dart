@@ -25,29 +25,23 @@ extension _PantryOverviewViews on _PlanningPageState {
       child: Padding(
         key: const ValueKey('pantry-list-dock'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-        child: Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                key: const ValueKey('pantry-add-item'),
-                onPressed: pantryActionsBlocked ? null : addPantryItem,
-                icon: const Icon(Icons.add, size: 20),
-                label: const Text(
-                  'Artikel hinzufügen',
-                  textAlign: TextAlign.center,
-                ),
-              ),
+        child: Align(
+          alignment: Alignment.centerRight,
+          heightFactor: 1,
+          child: IconButton.filled(
+            key: const ValueKey('pantry-add-item'),
+            tooltip: 'Vorrat hinzufügen',
+            onPressed: pantryActionsBlocked
+                ? null
+                : cloudOffline
+                ? addPantryItem
+                : showPantryCapture,
+            style: IconButton.styleFrom(
+              fixedSize: const Size.square(48),
+              shape: const CircleBorder(),
             ),
-            const SizedBox(width: 10),
-            IconButton.outlined(
-              tooltip: 'Vorrat hinzufügen',
-              onPressed: pantryActionsBlocked || cloudOffline
-                  ? null
-                  : showPantryCapture,
-              style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
-              icon: const Icon(Icons.more_horiz),
-            ),
-          ],
+            icon: const Icon(Icons.add),
+          ),
         ),
       ),
     ),
@@ -323,6 +317,64 @@ extension _PantryOverviewViews on _PlanningPageState {
         ),
       );
 
+  Future<void> clearPantry() async {
+    if (pantryActionsBlocked) return;
+    final scope = (widget.user?.id, activeHouseholdId);
+    String snapshot() => jsonEncode([pantry, preparedMeals]);
+    final before = snapshot();
+    final reserved = preparedMeals.where((m) => preparedReserved(m) > 0).length;
+    final count = pantry.length + preparedMeals.length - reserved;
+    if (count == 0) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          scope.$2 == null
+              ? 'Vorrat leeren?'
+              : 'Gemeinsamen Vorrat für alle leeren?',
+        ),
+        content: Text(
+          'Du entfernst ${pantry.length} Vorratsartikel und '
+          '${preparedMeals.length - reserved} gekochte Mahlzeiten aus allen Lagerorten. '
+          'Für den Wochenplan reservierte Mahlzeiten bleiben erhalten.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Vorrat leeren'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted ||
+        confirmed != true ||
+        pantryActionsBlocked ||
+        scope != (widget.user?.id, activeHouseholdId))
+      return;
+    if (snapshot() != before) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Der Vorrat hat sich geändert. Bitte erneut prüfen.'),
+        ),
+      );
+      return;
+    }
+    updatePlanning(() {
+      pantry.clear();
+      preparedMeals.removeWhere((meal) => preparedReserved(meal) == 0);
+      pantryFilter = 'Alle';
+    });
+    savePreferences();
+  }
+
   List<Widget> pantryView() {
     final colors = Theme.of(context).colorScheme;
     final empty = pantry.isEmpty && preparedMeals.isEmpty;
@@ -357,17 +409,13 @@ extension _PantryOverviewViews on _PlanningPageState {
     return [
       Row(
         children: [
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Dein Vorrat',
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 32, height: 1.15, letterSpacing: -0.7),
-              ),
+          Expanded(child: kitchenHeading('Dein Vorrat')),
+          if (empty && pantryOverviewActive && !cloudOffline)
+            IconButton(
+              tooltip: 'Weitere Vorratsoptionen',
+              onPressed: pantryActionsBlocked ? null : showPantryCapture,
+              icon: const Icon(Icons.more_horiz),
             ),
-          ),
           IconButton(
             tooltip: 'Haltbarkeit verwalten',
             onPressed: () => updateUi(() => pantryPage = PantryScreen.expiry),
@@ -383,49 +431,50 @@ extension _PantryOverviewViews on _PlanningPageState {
           ),
         ],
       ),
-      gap(4),
-      Text(
-        empty
-            ? 'Weniger wegwerfen. Mehr draus machen.'
-            : '${pantry.length} Lebensmittel${preparedMeals.isEmpty ? '' : ' · ${preparedMeals.length} gekocht'}',
-        style: muted,
-      ),
-      gap(16),
-      Card(
-        color: colors.primaryContainer,
-        child: ListTile(
-          key: const ValueKey('pantry-cook'),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 10,
-          ),
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.restaurant_menu_outlined,
-              color: colors.primary,
-              size: 20,
-            ),
-          ),
-          title: Text(
-            'Was kann ich kochen?',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontSize: 19, color: colors.onPrimaryContainer),
-          ),
-          subtitle: Text(
-            best == null
-                ? 'Passende Rezepte aus deinem Vorrat.'
-                : '$ready sofort kochbar · ${best.recipe.name}',
-          ),
-          trailing: const Icon(Icons.chevron_right, size: 20),
-          onTap: openPantryRecipes,
+      if (!empty) ...[
+        gap(4),
+        Text(
+          '${pantry.length} Lebensmittel${preparedMeals.isEmpty ? '' : ' · ${preparedMeals.length} gekocht'}',
+          style: muted,
         ),
-      ),
+      ],
+      gap(16),
+      if (pantry.isNotEmpty)
+        Card(
+          color: colors.primaryContainer,
+          child: ListTile(
+            key: const ValueKey('pantry-cook'),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.restaurant_menu_outlined,
+                color: colors.primary,
+                size: 20,
+              ),
+            ),
+            title: Text(
+              'Was kann ich kochen?',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontSize: 19, color: colors.onPrimaryContainer),
+            ),
+            subtitle: Text(
+              best == null
+                  ? 'Passende Rezepte aus deinem Vorrat.'
+                  : '$ready sofort kochbar · ${best.recipe.name}',
+            ),
+            trailing: const Icon(Icons.chevron_right, size: 20),
+            onTap: openPantryRecipes,
+          ),
+        ),
       if (urgent.isNotEmpty) ...[
         Card(
           key: const ValueKey('pantry-urgent'),
@@ -473,37 +522,19 @@ extension _PantryOverviewViews on _PlanningPageState {
         ),
       ],
       if (empty) ...[
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                emptyPantryIllustration(),
-                gap(20),
-                Text(
-                  'Dein Vorrat ist noch leer',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                gap(8),
-                Text(
-                  'Ergänze deine Lebensmittel. Danach siehst du, was bald verbraucht werden sollte und was du damit kochen kannst.',
-                  textAlign: TextAlign.center,
-                  style: muted,
-                ),
-                gap(12),
-                TextButton.icon(
-                  onPressed: showPantryCapture,
-                  icon: const Icon(Icons.receipt_long_outlined),
-                  label: const Text('Bon scannen oder importieren'),
-                ),
-              ],
-            ),
-          ),
-        ),
-        TextButton(
-          onPressed: startReceiptDemo,
-          child: const Text('Beispiel-Bon ausprobieren'),
+        gap(20),
+        emptyKitchenView(
+          image: 'assets/images/zutio-pantry.png',
+          heading: 'Was hast du zu Hause?',
+          description:
+              'Scanne deinen Bon und finde Rezepte mit deinen Zutaten.',
+          action: 'Kassenbon scannen',
+          icon: Icons.receipt_long_outlined,
+          onAction: pantryActionsBlocked || cloudOffline
+              ? null
+              : receiptCaptureInfo,
+          secondary: 'Artikel manuell hinzufügen',
+          onSecondary: pantryActionsBlocked ? null : addPantryItem,
         ),
       ] else ...[
         gap(4),
@@ -577,6 +608,20 @@ extension _PantryOverviewViews on _PlanningPageState {
               style: muted,
             ),
           ),
+        if (!readOnlyPlanEdits &&
+            (pantry.isNotEmpty ||
+                preparedMeals.any((m) => preparedReserved(m) == 0))) ...[
+          gap(20),
+          FilledButton.icon(
+            onPressed: pantryActionsBlocked ? null : clearPantry,
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.error,
+              foregroundColor: colors.onError,
+            ),
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Vorrat leeren'),
+          ),
+        ],
       ],
     ];
   }

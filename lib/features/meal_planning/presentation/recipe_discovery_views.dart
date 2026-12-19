@@ -8,6 +8,7 @@ extension _RecipeDiscovery on _PlanningPageState {
       cookingSession.page == 0;
 
   List<Recipe> get discoveryCatalog {
+    if (recipeCategory == null) return recipes;
     if (recipeCategory != 'dessert' && recipeCategory != 'cake') {
       return dinnerRecipes;
     }
@@ -20,8 +21,10 @@ extension _RecipeDiscovery on _PlanningPageState {
         .toList();
   }
 
-  List<Recipe> get discoveryFilteredRecipes {
-    final search = query.trim().toLowerCase();
+  List<Recipe> get discoveryFilteredRecipes => filterDiscovery(query);
+
+  List<Recipe> filterDiscovery(String term) {
+    final search = term.trim().toLowerCase();
     final dictionary = search.isNotEmpty || recipeFilter == 3
         ? IngredientDictionary(planningIngredientOptions)
         : null;
@@ -70,7 +73,7 @@ extension _RecipeDiscovery on _PlanningPageState {
   void loadMoreDiscoveryRecipes() {
     if (!recipeDiscoveryActive ||
         _discoveryAutoLoadPending ||
-        !recipeDiscoveryScrollController.hasClients) {
+        recipeDiscoveryScrollController.positions.length != 1) {
       return;
     }
     if (recipeDiscoveryScrollController.position.extentAfter > 500 ||
@@ -84,9 +87,28 @@ extension _RecipeDiscovery on _PlanningPageState {
     });
   }
 
-  Widget recipePinnedHeader() => Container(
-    padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
-    color: Theme.of(context).scaffoldBackgroundColor,
+  Widget recipePinnedHeader() => AnimatedBuilder(
+    animation: recipeDiscoveryScrollController,
+    builder: (context, child) {
+      final scrolled = recipeDiscoveryScrollController.positions.any(
+        (position) => position.hasPixels && position.pixels > 0,
+      );
+      return ClipRect(
+        child: BackdropFilter(
+          enabled: scrolled,
+          filter: ImageFilter.blur(sigmaX: 1.5, sigmaY: 1.5),
+          child: ColoredBox(
+            color: scrolled
+                ? Colors.transparent
+                : Theme.of(context).scaffoldBackgroundColor,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+              child: child,
+            ),
+          ),
+        ),
+      );
+    },
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -96,8 +118,10 @@ extension _RecipeDiscovery on _PlanningPageState {
             Expanded(
               child: Text(
                 'Rezepte entdecken',
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 30, height: 1.15, letterSpacing: -0.6),
+                style: homeText(
+                  31,
+                  weight: FontWeight.w700,
+                ).copyWith(letterSpacing: -1.6),
               ),
             ),
             const SizedBox(width: 8),
@@ -122,24 +146,33 @@ extension _RecipeDiscovery on _PlanningPageState {
             ),
           ],
         ),
-        gap(14),
+        gap(6),
         TextField(
-          controller: searchController,
-          focusNode: discoveryFocus,
+          key: const ValueKey('open-recipe-search'),
+          controller: recipeSearchInput,
+          focusNode: recipeSearchFocus,
+          textInputAction: TextInputAction.search,
+          onTap: () {
+            if (!recipeSearchOpen) openRecipeSearch();
+          },
+          onChanged: (_) {
+            updateUi(() {
+              recipeSearchOpen = true;
+              discoveryVisibleLimit = 12;
+            });
+            scrollRecipesToTop();
+          },
+          onSubmitted: submitRecipeSearch,
           decoration: InputDecoration(
             hintText: 'Rezept oder Zutat suchen',
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             prefixIcon: const Icon(Icons.search_rounded, size: 21),
-            suffixIcon: query.isEmpty
+            suffixIcon: !recipeSearchOpen && query.isEmpty
                 ? null
                 : IconButton(
                     tooltip: 'Suche löschen',
-                    onPressed: () => updateUi(() {
-                      query = '';
-                      discoveryVisibleLimit = 12;
-                      searchController.clear();
-                    }),
+                    onPressed: clearRecipeSearch,
                     icon: const Icon(Icons.close),
                   ),
             border: OutlineInputBorder(
@@ -166,10 +199,6 @@ extension _RecipeDiscovery on _PlanningPageState {
               vertical: 13,
             ),
           ),
-          onChanged: (value) => updateUi(() {
-            query = value;
-            discoveryVisibleLimit = 12;
-          }),
         ),
       ],
     ),
@@ -412,6 +441,9 @@ extension _RecipeDiscovery on _PlanningPageState {
   }
 
   List<Widget> recipeDiscoveryView() {
+    if (recipeSearchOpen && query.trim().isEmpty) {
+      return recipeSearchSuggestions();
+    }
     final filtered = discoveryFilteredRecipes;
     final searching =
         query.trim().isNotEmpty || recipeCategory != null || recipeFilter != 0;
@@ -474,13 +506,7 @@ extension _RecipeDiscovery on _PlanningPageState {
             _ => 'Suchergebnisse',
           },
           action: TextButton(
-            onPressed: () => updateUi(() {
-              query = '';
-              searchController.clear();
-              recipeCategory = null;
-              recipeFilter = 0;
-              discoveryVisibleLimit = 12;
-            }),
+            onPressed: clearRecipeSearch,
             child: const Text('Zurücksetzen'),
           ),
         )

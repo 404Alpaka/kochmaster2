@@ -97,7 +97,7 @@ String? receiptWeight(String name, String amount) {
   final size = _size.firstMatch(name);
   if (size == null ||
       RegExp(
-        r'\d\s*[x×*]\s*$',
+        r'(?:\d\s*[x×*]|\bca\.?|\bcirca|\betwa|\bbis|\bab|[-–—~/+≈])\s*$',
         caseSensitive: false,
       ).hasMatch(name.substring(0, size.start))) {
     return null;

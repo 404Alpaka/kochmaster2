@@ -66,6 +66,7 @@ extension _PantryViews on _PlanningPageState {
                     () => importReceiptFile(),
                   ),
                   ('Bontext einfügen', Icons.content_paste, pasteReceiptText),
+                  ('Meine Bonpreise', Icons.history, showPriceHistory),
                   ('Barcode scannen', Icons.qr_code_scanner, barcodeInfo),
                   ('Manuell hinzufügen', Icons.add, addPantryItem),
                   (
@@ -89,53 +90,6 @@ extension _PantryViews on _PlanningPageState {
               ),
           ],
         ),
-      ),
-    ),
-  );
-
-  Widget emptyPantryIllustration() => Center(
-    child: Container(
-      width: 78,
-      height: 128,
-      decoration: BoxDecoration(
-        color: AppColors.softGreen,
-        border: Border.all(color: AppColors.sage, width: 3),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            height: 41,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 9),
-                width: 4,
-                height: 14,
-                decoration: BoxDecoration(
-                  color: AppColors.sage,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-          ),
-          Container(height: 3, color: AppColors.sage),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Container(
-                margin: const EdgeInsets.only(left: 9, top: 13),
-                width: 4,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: AppColors.sage,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     ),
   );
@@ -524,6 +478,10 @@ extension _PantryViews on _PlanningPageState {
       }
       if (receipt && oldAmount != target['amount']) {
         target.remove('catalogPacks');
+        final edited = parseQuantity(target['amount'] as String?);
+        if (edited != null && {'g', 'ml'}.contains(edited.$2)) {
+          target['quantityMissing'] = false;
+        }
       }
       if (receipt && originalId != target['ingredientId']) {
         target.remove('reviewed');
@@ -597,6 +555,7 @@ extension _PantryViews on _PlanningPageState {
 
   List<Widget> receiptView() {
     final catalog = planningIngredientOptions;
+    final history = receiptIsDemo ? <ReceiptPrice>[] : priceHistory;
     return [
       proposalBack(
         'Zurück zum Vorrat',
@@ -611,7 +570,7 @@ extension _PantryViews on _PlanningPageState {
         '${receiptDraft.length} Positionen erkannt · ${selectedReceiptItems.length} ausgewählt',
         receiptIsDemo
             ? 'Beispieldaten. Mengen und Lagerorte vor dem Übernehmen prüfen.'
-            : 'Wähle die Lebensmittel für deinen Vorrat. Haushaltsartikel und unklare Namen sind abgewählt. Stückzahlen auf dem Bon zählen Packungen; deren Inhalt bitte ergänzen. Haltbarkeitsdaten werden nicht geschätzt.',
+            : 'Wähle die Lebensmittel für deinen Vorrat. Haushaltsartikel und unklare Namen sind abgewählt. Stückzahlen zählen Packungen. Bitte ergänze den Inhalt. Bonpreise gelten für die gesamte Zeile. Separate Rabatte sind nicht eingerechnet. Haltbarkeitsdaten werden nicht geschätzt.',
         color: AppColors.softGreen,
       ),
       gap(18),
@@ -638,7 +597,16 @@ extension _PantryViews on _PlanningPageState {
                   style: muted,
                 ),
               ),
-              if (!receiptIsDemo) receiptLink(item, catalog),
+              if (!receiptIsDemo) ...[
+                if (receiptPriceLabel(item) case final label?)
+                  Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                if (previousBonPrice(item, history) case final comparison?)
+                  Text(comparison, style: muted),
+                receiptLink(item, catalog),
+              ],
               if (item['reviewNote'] != null &&
                   (item['selected'] == false || receiptIsDemo))
                 Text(
@@ -680,7 +648,18 @@ extension _PantryViews on _PlanningPageState {
           ),
         ),
       gap(12),
-      if (!receiptIsDemo) ...[receiptBudgetReview(), gap(12)],
+      if (!receiptIsDemo) ...[
+        receiptBudgetReview(),
+        gap(12),
+        SwitchListTile(
+          title: const Text('Bonpreise auf diesem Gerät merken'),
+          subtitle: const Text(
+            'Für deinen persönlichen Preisvergleich. Nur ausgewählte Artikel, maximal 1.000 Positionen.',
+          ),
+          value: rememberBonPrices,
+          onChanged: (value) => updateUi(() => rememberBonPrices = value),
+        ),
+      ],
       CheckboxListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(
@@ -840,6 +819,19 @@ extension _PantryViews on _PlanningPageState {
       );
       if (receiptFingerprint != null) {
         importedReceiptIds.add(receiptFingerprint!);
+      }
+      if (!receiptIsDemo && rememberBonPrices && receiptFingerprint != null) {
+        final prices = ReceiptPrice.record(
+          selectedReceiptItems,
+          receiptMerchant,
+          receiptDay,
+        );
+        if (prices.isNotEmpty) {
+          LocalStore.instance.writeLater(
+            priceHistoryKey,
+            jsonEncode([...prices, ...priceHistory].take(1000).toList()),
+          );
+        }
       }
       receiptDraft = [];
       pantryPage = PantryScreen.overview;

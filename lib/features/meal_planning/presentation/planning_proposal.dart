@@ -130,7 +130,7 @@ extension _PlanningProposal on _PlanningPageState {
                 ),
                 gap(12),
                 const Text(
-                  'Das Planbudget wird anhand deiner Kostenschätzungen pro Portion bewertet. Du kannst diese bei den Rezeptdetails eintragen. Fehlende Angaben bleiben neutral; Kostenklassen sind keine Preiszusagen.',
+                  'Für dein Planbudget zählen deine Schätzungen pro Portion und verfügbare Bonpreise. Bei aktiver REWE-Katalogplanung haben Katalogpreise Vorrang. Unbekannte Preise bleiben offen.',
                 ),
               ],
             ),
