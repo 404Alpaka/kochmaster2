@@ -130,7 +130,7 @@ extension _WeekOverview on _PlanningPageState {
         style: Theme.of(context).textTheme.titleLarge,
       ),
       gap(12),
-      weekActionCard(),
+      mealDropZone(selectedDay, weekActionCard()),
       if (plan[selectedDay] != null &&
           !isDinnerRecipe(plan[selectedDay]!.recipe)) ...[
         gap(10),
@@ -149,16 +149,19 @@ extension _WeekOverview on _PlanningPageState {
       if (plan.keys.any((d) => d != selectedDay)) section('Weitere Tage'),
       for (final day
           in (plan.keys.where((d) => d != selectedDay).toList()..sort()))
-        weekRecipeRow(
-          recipe: plan[day]!.recipe,
-          eyebrow:
-              dateKey(week.add(Duration(days: day))) ==
-                  dateKey(pantryToday.add(const Duration(days: 1)))
-              ? 'Morgen'
-              : _PlanningPageState.days[day],
-          caption:
-              '${plan[day]!.recipe.minutes} Min. · ${plan[day]!.servings} Portionen',
-          onTap: () => selectWeekDay(day),
+        mealDropZone(
+          day,
+          weekRecipeRow(
+            recipe: plan[day]!.recipe,
+            eyebrow:
+                dateKey(week.add(Duration(days: day))) ==
+                    dateKey(pantryToday.add(const Duration(days: 1)))
+                ? 'Morgen'
+                : _PlanningPageState.days[day],
+            caption:
+                '${plan[day]!.recipe.minutes} Min. · ${plan[day]!.servings} Portionen',
+            onTap: () => selectWeekDay(day),
+          ),
         ),
     ],
     guestMenusEntry(),
@@ -218,72 +221,78 @@ extension _WeekOverview on _PlanningPageState {
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(right: day == 6 ? 0 : 4),
-              child: Semantics(
-                selected: selectedDay == day,
-                button: true,
-                label:
-                    '${_PlanningPageState.days[day]}, ${displayDate(week.add(Duration(days: day)))}${plan.containsKey(day) ? ', Gericht geplant' : ', frei'}',
-                excludeSemantics: true,
-                onTap: saving || loading ? null : () => selectWeekDay(day),
-                child: Material(
-                  color: selectedDay == day ? colors.primary : colors.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(
-                      color: selectedDay == day
-                          ? colors.primary
-                          : colors.outlineVariant,
+              child: mealDropZone(
+                day,
+                Semantics(
+                  selected: selectedDay == day,
+                  button: true,
+                  label:
+                      '${_PlanningPageState.days[day]}, ${displayDate(week.add(Duration(days: day)))}${plan.containsKey(day) ? ', Gericht geplant' : ', frei'}',
+                  excludeSemantics: true,
+                  onTap: saving || loading ? null : () => selectWeekDay(day),
+                  child: Material(
+                    color: selectedDay == day ? colors.primary : colors.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      side: BorderSide(
+                        color: selectedDay == day
+                            ? colors.primary
+                            : colors.outlineVariant,
+                      ),
                     ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    key: ValueKey('week-day-$day'),
-                    onTap: saving || loading ? null : () => selectWeekDay(day),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Column(
-                        children: [
-                          Text(
-                            _PlanningPageState.days[day].substring(0, 2),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: .4,
-                              color: selectedDay == day
-                                  ? colors.onPrimary
-                                  : colors.onSurfaceVariant,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      key: ValueKey('week-day-$day'),
+                      onTap: saving || loading
+                          ? null
+                          : () => selectWeekDay(day),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Column(
+                          children: [
+                            Text(
+                              _PlanningPageState.days[day].substring(0, 2),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: .4,
+                                color: selectedDay == day
+                                    ? colors.onPrimary
+                                    : colors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          gap(3),
-                          Text(
-                            '${week.add(Duration(days: day)).day}',
-                            style: TextStyle(
-                              fontFamily: AppTheme.displayFont,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              color: selectedDay == day
-                                  ? colors.onPrimary
-                                  : colors.onSurface,
+                            gap(3),
+                            Text(
+                              '${week.add(Duration(days: day)).day}',
+                              style: TextStyle(
+                                fontFamily: AppTheme.displayFont,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                                color: selectedDay == day
+                                    ? colors.onPrimary
+                                    : colors.onSurface,
+                              ),
                             ),
-                          ),
-                          gap(4),
-                          Container(
-                            width: 4,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: plan.containsKey(day)
-                                  ? (selectedDay == day
-                                        ? colors.onPrimary
-                                        : colors.secondary)
-                                  : Colors.transparent,
+                            gap(4),
+                            Container(
+                              width: 4,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: plan.containsKey(day)
+                                    ? (selectedDay == day
+                                          ? colors.onPrimary
+                                          : colors.secondary)
+                                    : Colors.transparent,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
+                draggable: false,
               ),
             ),
           ),

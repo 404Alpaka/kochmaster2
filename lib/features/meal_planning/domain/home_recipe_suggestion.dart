@@ -37,6 +37,10 @@ List<HomeRecipeSuggestion> homeRecipeSuggestions({
     portions: portions,
     today: today,
   );
+  return rankHomeMatches(matches);
+}
+
+List<HomeRecipeSuggestion> rankHomeMatches(List<PantryRecipeMatch> matches) {
   final ranked = [
     for (final match in matches)
       if (match.availableCount > 0)

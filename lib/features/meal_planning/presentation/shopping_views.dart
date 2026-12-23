@@ -57,6 +57,7 @@ extension _ShoppingViews on _PlanningPageState {
   );
 
   Future<void> addShoppingItem({IngredientAmount? suggestion}) async {
+    if (promptGuest(AppSection.shopping)) return;
     final form = GlobalKey<FormState>();
     var name = suggestion?.name ?? '';
     var amount = suggestion == null

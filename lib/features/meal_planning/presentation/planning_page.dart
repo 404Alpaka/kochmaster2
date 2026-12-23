@@ -1,4 +1,5 @@
 import 'dart:ui' show ImageFilter;
+
 import '../../recipes/data/cached_recipe_repository.dart';
 import '../../shopping/application/shopping_state.dart';
 import '../../shopping/domain/shopping_assistant.dart';
@@ -27,7 +28,8 @@ import '../../../core/pantry_reminders.dart';
 import '../../../core/web_push.dart';
 import '../../../core/household_device_notices.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, compute, SynchronousFuture, listEquals;
 
 import '../../../core/connection_failure.dart';
 import '../data/offline_cache.dart';
@@ -84,11 +86,12 @@ import '../../households/data/household_wishes_repository.dart';
 import '../../households/presentation/household_wishes_page.dart';
 
 import 'package:flutter/services.dart'
-    show Clipboard, ClipboardData, PlatformException;
+    show Clipboard, ClipboardData, PlatformException, HapticFeedback;
 
 import '../../shopping/domain/build_shopping_list.dart';
 import '../../shopping/domain/grocery_catalog.dart';
 import '../../shopping/domain/ingredient_dictionary.dart';
+import '../../shopping/domain/price_product_matcher.dart';
 import '../../shopping/domain/retail_products.dart';
 import '../../shopping/data/retail_product_repository.dart';
 import '../../shopping/presentation/retail_admin_page.dart';
@@ -101,6 +104,7 @@ import '../../shopping/domain/everyday_shopping.dart';
 import '../../offers/data/market_offers_repository.dart';
 import '../../offers/domain/market_offer.dart';
 import '../../offers/domain/rewe_catalog.dart';
+import '../../offers/domain/price_policy.dart';
 import '../../offers/presentation/rewe_catalog_page.dart';
 import '../../offers/presentation/market_offers_controller.dart';
 import '../../offers/presentation/market_offers_widgets.dart';
@@ -128,6 +132,7 @@ part 'profile_views.dart';
 part 'data_management_views.dart';
 part 'week_action_card.dart';
 part 'week_overview.dart';
+part 'meal_drag.dart';
 part 'recipe_discovery_views.dart';
 part 'recipe_search_page.dart';
 part 'offline_catalog_notice.dart';
@@ -138,6 +143,7 @@ part 'connected_household_views.dart';
 part 'planning_survey.dart';
 part 'planning_budget_demo.dart';
 part 'planning_proposal.dart';
+part 'swap_gallery.dart';
 part 'shopping_views.dart';
 part 'shopping_list_views.dart';
 part 'shopping_offer_views.dart';
@@ -147,6 +153,8 @@ part 'pantry_overview_views.dart';
 part 'pantry_expiry_views.dart';
 part 'receipt_import_views.dart';
 part 'receipt_history_views.dart';
+part 'price_coverage.dart';
+part 'open_estimates.dart';
 part 'receipt_budget_views.dart';
 part 'week_template_views.dart';
 part 'household_views.dart';
@@ -162,6 +170,8 @@ part 'pantry_reminder_views.dart';
 part 'household_wish_views.dart';
 part 'cooking_assistant_views.dart';
 part 'guest_menu_views.dart';
+part 'guest_access.dart';
+part 'tab_cache.dart';
 part 'guest_menu_extensions.dart';
 part 'meal_adaptation_views.dart';
 part 'household_live_views.dart';
@@ -204,12 +214,25 @@ class _PlanningPageState extends State<PlanningPage>
   String? homeInspirationRecipeId;
   bool admin = false;
   bool adminActionBusy = false;
-  List<Recipe> get recipes => [
-    ...(refreshedCatalog ?? widget.recipes),
-    ...personalRecipes.map(
-      (r) => recipeFromSnapshot(Map<String, dynamic>.from(r['recipe'] as Map)),
-    ),
-  ];
+  final _tabs = _TabCache();
+  List<Recipe> get recipes {
+    final base = refreshedCatalog ?? widget.recipes;
+    // Personal edits replace the snapshot record rather than mutating it.
+    if (!listEquals(_tabs.personalRecords, personalRecipes)) {
+      _tabs.personalRecords = List.of(personalRecipes);
+    }
+    return _tabs.catalog.read(
+      (base, _tabs.personalRecords),
+      () => [
+        ...base,
+        for (final record in personalRecipes)
+          recipeFromSnapshot(
+            Map<String, dynamic>.from(record['recipe'] as Map),
+          ),
+      ],
+    );
+  }
+
   List<Recipe> get dinnerRecipes => recipes.where(isDinnerRecipe).toList();
   final personalRecipes = <Map<String, dynamic>>[];
   CollectionScreen collectionPage = CollectionScreen.discovery;
@@ -304,7 +327,11 @@ class _PlanningPageState extends State<PlanningPage>
   final recipeRatings = <String, int>{};
   final recipeNotes = <String, String>{};
   final selfChosenRecipes = <String>{};
-  final deferredRecipes = <String>{};
+  final weeklyHidden = <String, Set<String>>{};
+  final lessOften = <String>{};
+  String get weeklyHiddenKey => '$offlineScope:${dateKey(week)}';
+  Set<String> get deferredRecipes =>
+      weeklyHidden[weeklyHiddenKey] ?? const <String>{};
   final effortFeedback = <String, int>{};
   final dislikeFeedback = <String, int>{};
   final dayTimeLimits = <String, int>{};
@@ -313,11 +340,9 @@ class _PlanningPageState extends State<PlanningPage>
   final recipeCostEstimates = <String, double>{};
   String? budgetCostClass;
   bool usePlanningStock = true;
-  String replacementReason = 'Diese Woche nicht';
   bool proposalConfirmed = false;
   bool editingPlan = false;
   int? swappingDay;
-  Recipe? selectedReplacement;
   final changedProposalDays = <int>{};
 
   String get query => recipeSearchInput.text;
@@ -444,7 +469,7 @@ class _PlanningPageState extends State<PlanningPage>
   bool receiptIsDemo = true;
   String receiptSource = 'Beispiel-Bon';
   String? receiptFingerprint;
-  String? receiptDay;
+  String? receiptDay, receiptMarketKey;
   String receiptMerchant = 'Kassenbon';
   bool rememberBonPrices = true;
   bool showAllReceiptItems = false;
@@ -520,6 +545,8 @@ class _PlanningPageState extends State<PlanningPage>
     'favoriteRecipes': favoriteRecipes.toList(),
     'recipeFolders': recipeFolders,
     'hiddenRecipes': hiddenRecipes.toList(),
+    'weeklyHidden': weeklyHidden.map((key, ids) => MapEntry(key, ids.toList())),
+    'lessOften': lessOften.toList(),
     'planBudget': planBudget,
     'planBudgetInitialized': planBudgetInitialized,
     'budget': budget,
@@ -647,7 +674,19 @@ class _PlanningPageState extends State<PlanningPage>
     budgetCostClass = data['budgetCostClass'] as String?;
     usePlanningStock = data['usePlanningStock'] != false;
     shoppingUseStock = data['shoppingUseStock'] != false;
-    deferredRecipes.clear();
+    weeklyHidden.clear();
+    if (data['weeklyHidden'] case final Map entries) {
+      for (final item in entries.entries) {
+        if (item.key is String && item.value is List) {
+          weeklyHidden[item.key as String] = (item.value as List)
+              .whereType<String>()
+              .toSet();
+        }
+      }
+    }
+    lessOften
+      ..clear()
+      ..addAll((data['lessOften'] as List? ?? []).whereType<String>());
     recipeRatings
       ..clear()
       ..addAll(
@@ -825,11 +864,16 @@ class _PlanningPageState extends State<PlanningPage>
     defaultAccountData =
         jsonDecode(jsonEncode(preferencesData())) as Map<String, dynamic>;
     restorePreferences();
+    if (accountConnected) {
+      final client = widget.client!;
+      tab = _afterSignIn[client] ?? tab;
+      _afterSignIn[client] = null;
+    }
     personalCloudData = copyAccountData(preferencesData());
     if (accountConnected) {
       initializeAccountData();
     } else {
-      unawaited(restoreCookingProgress());
+      if (!isGuest) unawaited(restoreCookingProgress());
       if (weekRepository == null) {
         localWeekCache.addAll(offlineCache.readWeeks(offlineScope));
       }
@@ -1123,10 +1167,8 @@ class _PlanningPageState extends State<PlanningPage>
       draft = null;
       editingPlan = false;
       allowPlanRepeats = false;
-      deferredRecipes.clear();
       plannerResult = null;
       swappingDay = null;
-      selectedReplacement = null;
       acceptedDays.clear();
       changedProposalDays.clear();
       proposalConfirmed = false;
@@ -1144,6 +1186,7 @@ class _PlanningPageState extends State<PlanningPage>
   }
 
   Future<void> addRecipe(Recipe recipe, {int? portions}) async {
+    if (promptGuest(AppSection.plan)) return;
     if (readOnlyPlanEdits) {
       offlineEditMessage();
       return;
@@ -1382,7 +1425,13 @@ class _PlanningPageState extends State<PlanningPage>
       children: [
         AbsorbPointer(
           absorbing: dataActionBusy || preparedBusy,
-          child: accountConnected ? accountDataScaffold() : miseScaffold(),
+          child: accountConnected
+              ? accountDataScaffold()
+              : isGuest &&
+                    tab.isSharedArea &&
+                    !(tab == AppSection.shopping && shoppingOffersVisible)
+              ? guestArea()
+              : miseScaffold(),
         ),
         if (dataActionBusy)
           const Positioned(

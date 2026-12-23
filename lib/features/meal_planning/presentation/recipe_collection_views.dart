@@ -185,6 +185,7 @@ extension _RecipeCollectionViews on _PlanningPageState {
   /// Blatt „Gemerkt“: Favoriten und eigene Ordner an- und abwählen,
   /// neuen Ordner anlegen oder das Rezept nicht mehr merken.
   Future<void> chooseRecipeFolders(Recipe recipe) async {
+    if (promptGuest(AppSection.recipes)) return;
     if (cloudOffline) {
       offlineEditMessage();
       return;
@@ -535,6 +536,7 @@ extension _RecipeCollectionViews on _PlanningPageState {
   }
 
   void editPersonalRecipe([Map<String, dynamic>? record]) {
+    if (promptGuest(AppSection.recipes)) return;
     if (cloudOffline) {
       offlineEditMessage();
       return;

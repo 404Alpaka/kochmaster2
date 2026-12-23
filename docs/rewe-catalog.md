@@ -26,8 +26,7 @@ Onlineshop- und gedruckte Prospektpreise werden in diesem Modus nicht vermischt.
 Für ein bestätigtes Produkt wird ein Angebot nur innerhalb seines belegten
 Zeitraums und bei erfüllter App-Auswahl verwendet. Andernfalls gilt der getrennt
 gespeicherte Normalpreis. Ohne Normalpreis und belegten Angebotszeitraum bleibt
-der Preis offen. Mehr als 48 Stunden alte Preisbeobachtungen werden nicht weiter
-berechnet. Das Datum der ursprünglichen Beobachtung bleibt auch bei erneutem
+der Preis offen. Aktionspreise benötigen eine höchstens 48 Stunden alte Beobachtung. Ältere Normalpreise sind je nach Warengruppe befristete Schätzungen, siehe [Normalpreise](normalpreise.md). Das Datum der ursprünglichen Beobachtung bleibt auch bei erneutem
 Veröffentlichen erhalten. Künftige Einkaufspreise sind ausdrücklich Schätzungen.
 
 Der Planer berücksichtigt gemeinsame Packungen, Portionen und einmalig
@@ -77,7 +76,7 @@ jeweiligen Frist keine erneuten Anbieteraufrufe aus:
 Die dauerhaften Produkt- und Zutatenzuordnungen sowie die Preishistorie bleiben
 darüber hinaus erhalten. Die Fristen betreffen den erneuten Abruf. Ursprüngliche
 Beobachtungszeiten werden nicht auf das Datum eines Cachetreffers umgeschrieben;
-die bestehenden 48-Stunden- und Angebotsgültigkeitsprüfungen gelten weiterhin.
+bei Aktionen gelten weiterhin die Frist von 48 Stunden und der belegte Angebotszeitraum.
 Abgelaufene oder fehlgeschlagene Abrufe werden nicht als frische Preise verkauft.
 
 Der Schlüssel enthält Anbieter, Endpunkt und normalisierte Abfrageparameter.

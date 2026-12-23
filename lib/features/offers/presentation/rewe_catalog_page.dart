@@ -241,6 +241,10 @@ class _ReweCatalogPageState extends State<ReweCatalogPage> {
                   Text(
                     '${catalog.products.length} Produkte · Stand ${offerDate(catalog.fetchedAt)} · ${catalog.complete ? 'gewählter Importbereich durchlaufen' : 'teilweise eingelesen'}',
                   ),
+                if (catalog != null && catalog.products.isNotEmpty)
+                  Text(
+                    '${catalog.products.values.where((p) => p.scopeMatches && p.available && p.regularUsable(controller.clock(), controller.clock())).length} nutzbare Normalpreise · ${catalog.products.values.where((p) => p.reviewDue(controller.clock())).length} zur Prüfung fällig',
+                  ),
                 if (catalog == null && status?.pending != true)
                   const Text(
                     'Für diese Filiale und Einkaufsart ist noch kein Produktkatalog gespeichert.',
@@ -327,10 +331,14 @@ class _ReweCatalogPageState extends State<ReweCatalogPage> {
                     child: ExpansionTile(
                       title: Text(p.name),
                       subtitle: Text(
-                        '${p.packQuantity ?? '?'} ${p.packUnit ?? ''} · Normalpreis ${p.regularCents == null ? 'offen' : offerMoney(p.regularCents!)}${!p.scopeMatches ? ' · Referenz aus anderem Markt/Service' : ''}${p.staleAt(controller.clock()) ? ' · veraltet' : ''}',
+                        '${p.packQuantity ?? '?'} ${p.packUnit ?? ''} · Normalpreis ${p.regularCents == null ? 'offen' : offerMoney(p.regularCents!)} · ${p.priceStatus(controller.clock())}',
                       ),
                       childrenPadding: const EdgeInsets.all(16),
                       children: [
+                        if (p.regularCents != null)
+                          Text(
+                            'Normalpreis vom ${offerDate(p.regularObservedAt.toLocal())} · ${p.policy.label} · Prüfung nach ${p.policy.reviewDays} Tagen · Schätzung bis maximal ${p.policy.maxDays} Tage',
+                          ),
                         if (p.currentCents != null)
                           Text(
                             'Zuletzt beobachteter Preis: ${offerMoney(p.currentCents!)}',

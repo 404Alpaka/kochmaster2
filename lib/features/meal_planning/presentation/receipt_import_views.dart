@@ -87,6 +87,10 @@ extension _ReceiptImportViews on _PlanningPageState {
           ? product.amountFor(count)
           : null;
       final amount = printed ?? pack;
+      if (approved && product.ingredientId == id) {
+        item['retailProductId'] = product.id;
+        item['retailEan'] = product.ean;
+      }
       if (approved && !known) item['reviewed'] = true;
       if (printed == null && pack != null) {
         item['catalogPacks'] = count;
@@ -180,6 +184,8 @@ extension _ReceiptImportViews on _PlanningPageState {
         } else {
           item.remove('unlinked');
         }
+        item.remove('retailProductId');
+        item.remove('retailEan');
         item.remove('reviewed');
         if (item.containsKey('catalogPacks')) {
           item['amount'] = item.remove('catalogPacks');
@@ -360,6 +366,7 @@ extension _ReceiptImportViews on _PlanningPageState {
     updatePlanning(() {
       receiptDraft = parsed.items;
       receiptMerchant = parsed.merchant;
+      receiptMarketKey = null;
       final purchaseDate = receiptPurchaseDate(text, pantryToday);
       receiptDay = purchaseDate == null ? null : dateKey(purchaseDate);
       rememberBonPrices = true;
@@ -385,6 +392,7 @@ extension _ReceiptImportViews on _PlanningPageState {
   }
 
   Future<void> importReceiptFile({bool camera = false}) async {
+    if (promptGuest(AppSection.pantry)) return;
     try {
       final document = await pantryTask(
         () => readReceiptFile(camera: camera),

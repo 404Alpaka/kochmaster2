@@ -221,6 +221,7 @@ extension _CookingViews on _PlanningPageState {
     required int portions,
     int? day,
   }) async {
+    if (promptGuest(AppSection.recipes)) return;
     if (readOnlyShared) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

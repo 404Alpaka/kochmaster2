@@ -216,6 +216,35 @@ class MarketOffersController extends ChangeNotifier {
 
   Future<void> refreshAll() => Future.wait(markets.map(refresh)).then((_) {});
 
+  // Read only already-published snapshots. Never request a provider job.
+  final _catalogChecks = <String, DateTime>{};
+  Future<void> checkDueCatalogs() async {
+    final now = clock();
+    for (final market in markets.toList()) {
+      if (market.retailer != OfferRetailer.rewe) continue;
+      for (final service in ReweService.values) {
+        if (_disposed || !markets.any((m) => m.key == market.key)) return;
+        final key = catalogKey(market, service);
+        final catalog = catalogs[key]?.catalog;
+        if (catalog == null && service != planningOptions.service) continue;
+        final last = _catalogChecks[key];
+        if (last != null && now.difference(last) < const Duration(days: 1))
+          continue;
+        if (catalog != null &&
+            catalog.products.isNotEmpty &&
+            !catalog.products.values.any(
+              (p) =>
+                  p.reviewDue(now) ||
+                  p.offerTo != null ||
+                  p.currentCents != null && p.currentCents != p.regularCents,
+            ))
+          continue;
+        _catalogChecks[key] = now;
+        await refreshCatalog(market, service);
+      }
+    }
+  }
+
   Future<void> refreshCatalog(
     OfferMarket market,
     ReweService service, {
@@ -244,6 +273,8 @@ class MarketOffersController extends ChangeNotifier {
         requestImport: requestImport,
       );
       if (!_disposed && markets.any((m) => m.key == market.key)) {
+        _catalogChecks[key] = clock();
+        result.catalog?.retainNormalPrices(catalogs[key]?.catalog);
         catalogs[key] = result;
         _save();
       }

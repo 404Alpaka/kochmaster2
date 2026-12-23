@@ -76,7 +76,64 @@ class PlannerResult {
   final int repeatBlockedRecipes;
 }
 
+// Count a staple once per meal, even when it is both the main and the side.
+Set<String> _varietyGroups(Recipe r) {
+  final name = r.name.toLowerCase();
+  final type = r.dishType?.trim().toLowerCase() ?? '';
+  final main = r.mainIngredient?.split(',').first.trim().toLowerCase() ?? '';
+  final groups = <String>{};
+  if (r.categories.contains('soup') ||
+      type == 'soup' ||
+      RegExp(r'suppen?\b').hasMatch('$type $name'))
+    groups.add('soup');
+  if (r.categories.contains('casserole') ||
+      type == 'casserole' ||
+      RegExp(r'(auflauf|aufläufe|gratin)s?\b').hasMatch('$type $name')) {
+    groups.add('casserole');
+  }
+  String? staple(String value) {
+    if (RegExp(r'kartoffel|\bpotatoes?\b|\bpotato\b').hasMatch(value) &&
+        !value.contains('süßkartoffel'))
+      return 'potato';
+    if (RegExp(
+      r'\b(pasta|nudeln?|spaghetti|penne|fusilli|tagliatelle)\b|nudel(auflauf|pfanne|gericht)',
+    ).hasMatch(value))
+      return 'pasta';
+    if (RegExp(
+      r'\b(rice|risotto|(?:basmati|jasmin|vollkorn|natur)?reis(?:pfanne|topf|gericht)?)\b',
+    ).hasMatch(value))
+      return 'rice';
+    return null;
+  }
+
+  final primary = staple(main);
+  if (primary != null) {
+    groups.add(primary);
+  } else if (main.isNotEmpty && main != 'none') {
+    groups.add('main:$main');
+  }
+  final side = r.primarySide?.trim().toLowerCase() ?? '';
+  final sideGroup = staple(side);
+  if (sideGroup != null) groups.add(sideGroup);
+  if (side.isEmpty || side == 'none') {
+    groups.addAll(r.categories.intersection(const {'potato', 'rice', 'pasta'}));
+    final inferred = staple('$type $name');
+    if (inferred != null) groups.add(inferred);
+  }
+  return groups;
+}
+
 class WeeklyPlanner {
+  bool _fixedBudget(PlannerProfile profile) {
+    final budget = profile.resources.budget;
+    return budget != null && budget.isFinite && budget > 0;
+  }
+
+  int _offerWeight(PlannerProfile profile) {
+    if (profile.offers?.available != true) return 0;
+    return _fixedBudget(profile) ? 25 : 5;
+  }
+
   const WeeklyPlanner({this.beamWidth = 50}) : assert(beamWidth > 0);
   final int beamWidth;
 
@@ -207,7 +264,7 @@ class WeeklyPlanner {
         profile.resources.hasBudget && profile.offers?.usesCatalog != true
         ? 10
         : 0;
-    final offerWeight = profile.offers?.available == true ? 25 : 0;
+    final offerWeight = _offerWeight(profile);
     final stockFit =
         pantryScore ??
         profile.resources.pantryScores(
@@ -314,6 +371,32 @@ class WeeklyPlanner {
         budget > 0 &&
         profile.resources.bonRates.isNotEmpty &&
         profile.offers?.usesCatalog != true;
+    // Prefer a complete week, then relax staple limits before repeating
+    // soups or casseroles. Fixed meals count but are never replaced.
+    final groups = Expando<Set<String>>();
+    final varietyCache = Expando<({int dishes, int staples})>();
+    ({int dishes, int staples}) variety(Map<int, Recipe> meals) {
+      final cached = varietyCache[meals];
+      if (cached != null) return cached;
+      final counts = <String, int>{};
+      var dishes = 0, staples = 0;
+      for (final meal in meals.values) {
+        final keys = groups[meal] ??= _varietyGroups(meal);
+        for (final key in keys) {
+          final n = counts[key] = (counts[key] ?? 0) + 1;
+          if (key == 'soup' || key == 'casserole') {
+            if (n > 1) dishes++;
+          } else if (n > 2) {
+            staples++;
+          }
+        }
+      }
+      return varietyCache[meals] = (dishes: dishes, staples: staples);
+    }
+
+    final economical =
+        _fixedBudget(profile) &&
+        PlanningResources.costRank(profile.resources.costClass) == 0;
     final scoreCache = Expando<double>();
     double evaluate(Map<int, Recipe> meals) {
       var total = 0.0;
@@ -363,9 +446,7 @@ class WeeklyPlanner {
           for (final d in days.entries) d.key: (d.value.date, d.value.servings),
         });
         final denominator =
-            90 +
-            (profile.resources.hasBudget ? 10 : 0) +
-            (profile.offers?.available == true ? 25 : 0);
+            90 + (profile.resources.hasBudget ? 10 : 0) + _offerWeight(profile);
         total += stockScores.values.fold<double>(
           0,
           (sum, s) => sum + (s - 50) * 15 / denominator,
@@ -384,11 +465,13 @@ class WeeklyPlanner {
         final cart = profile.offers!.quote(meals, {
           for (final d in days.entries) d.key: (d.value.date, d.value.servings),
         });
-        total += cart.reuseScore;
+        final priceFactor = _fixedBudget(profile) ? 1.0 : 0.2;
+        total += cart.reuseScore * priceFactor;
         if (profile.offers!.usesCatalog) {
           total +=
               (cart.costScore(budget: profile.offers!.budget) - 50) *
               .2 *
+              priceFactor *
               meals.length;
         }
       }
@@ -421,7 +504,15 @@ class WeeklyPlanner {
       next.sort((a, b) {
         final count = b.length.compareTo(a.length);
         if (count != 0) return count;
-        final s = value(b).compareTo(value(a));
+        final va = variety(a), vb = variety(b);
+        final dishes = va.dishes.compareTo(vb.dishes);
+        if (dishes != 0) return dishes;
+        if (!economical && va.staples != vb.staples) {
+          return va.staples.compareTo(vb.staples);
+        }
+        final s = (value(b) - 25 * vb.staples).compareTo(
+          value(a) - 25 * va.staples,
+        );
         if (s != 0) return s;
         for (final day in days.keys.toList()..sort()) {
           if (a.containsKey(day) != b.containsKey(day)) {
@@ -447,6 +538,11 @@ class WeeklyPlanner {
                   recipe.id,
           }.length;
     final warnings = <String>[];
+    if (variety(best).dishes > 0) {
+      warnings.add(
+        'Diese Woche gibt es mehr als eine Suppe oder mehr als einen Auflauf. Du kannst einzelne Gerichte tauschen.',
+      );
+    }
     final offerCart = profile.offers?.quote(best, {
       for (final day in days.entries)
         day.key: (day.value.date, day.value.servings),

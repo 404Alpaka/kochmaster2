@@ -30,6 +30,7 @@ extension _PreparedMealViews on _PlanningPageState {
   }
 
   void openPreparedMeals() {
+    if (promptGuest(AppSection.pantry)) return;
     syncPreparedReservations(week, plan);
     updatePlanning(() {
       tab = AppSection.pantry;

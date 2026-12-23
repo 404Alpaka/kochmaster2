@@ -30,11 +30,14 @@ extension _HomeOverview on _PlanningPageState {
   );
 
   List<Recipe> get homeInspirationRecipes {
-    final unique = {for (final recipe in eligibleRecipes) recipe.id: recipe};
-    return [
-      ...unique.values.where((recipe) => recipeImageSource(recipe) != null),
-      ...unique.values.where((recipe) => recipeImageSource(recipe) == null),
-    ];
+    final catalog = eligibleRecipes;
+    return _tabs.inspiration.read(catalog, () {
+      final unique = {for (final recipe in catalog) recipe.id: recipe};
+      return [
+        ...unique.values.where((recipe) => recipeImageSource(recipe) != null),
+        ...unique.values.where((recipe) => recipeImageSource(recipe) == null),
+      ];
+    });
   }
 
   void nextHomeInspiration() {
@@ -99,45 +102,13 @@ extension _HomeOverview on _PlanningPageState {
     final todayMeal = dateKey(week) == dateKey(mondayOf(pantryToday))
         ? plan[pantryToday.weekday - 1]
         : null;
-    final suggestions = homeDataUnavailable || pantry.isEmpty
+    final matches = homeDataUnavailable || pantry.isEmpty
+        ? null
+        : pantryRecipeMatches(servings);
+    final suggestions = matches == null
         ? <HomeRecipeSuggestion>[]
-        : homeRecipeSuggestions(
-            recipes: eligibleRecipes,
-            pantry: pantry,
-            portions: servings,
-            today: pantryToday,
-          );
-    final personal = homeDataUnavailable
-        ? <PersonalRecipeRecommendation>[]
-        : personalRecipeRecommendations(
-            eligibleRecipes: recipes
-                .where(
-                  (recipe) =>
-                      recipeMatchesPlanning(
-                        recipe,
-                        includeLowRatingsForTraining: true,
-                      ) &&
-                      dislikeScore(recipe) == 0,
-                )
-                .toList(),
-            pantry: pantry,
-            portions: servings,
-            today: pantryToday,
-            ratings: recipeRatings,
-            favorites: favoriteRecipes,
-            deferred: deferredRecipes,
-            purchases: priceHistory,
-            cooked: cookingHistory,
-            rejections: dislikeFeedback,
-            habits: KitchenHabits.fromRecords(
-              today: pantryToday,
-              ingredients: planningIngredientOptions,
-              reviews: weeklyReviews,
-              manual: weeklyExpenses,
-              receipts: receiptExpenses.values,
-              budget: budget,
-            ),
-          );
+        : _tabs.suggestions.read(matches, () => rankHomeMatches(matches));
+    final ranking = homeDataUnavailable ? null : personalRanking;
     final suggestion = suggestions.firstOrNull;
     final urgentItems = {
       for (final s in suggestions)
@@ -262,23 +233,36 @@ extension _HomeOverview on _PlanningPageState {
           final more = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (personal.isNotEmpty) ...[
-                FilledButton.tonalIcon(
-                  key: const ValueKey('home-personal-recipes'),
-                  icon: const Icon(Icons.auto_awesome_outlined),
-                  label: const Text('Persönliche Rezeptideen'),
-                  onPressed: () => homeResults(
-                    'Persönliche Rezeptideen',
-                    'Dein Vorrat und deine Vorlieben zählen. Auch wiederholte Käufe und gekochte Gerichte der letzten 90 Tage fließen ein.',
-                    [for (final entry in personal) entry.recipe],
-                    reasons: {
-                      for (final entry in personal)
-                        entry.recipe.id: entry.reasons.join(' · '),
-                    },
-                  ),
+              if (ranking != null)
+                FutureBuilder<List<PersonalRecipeRecommendation>>(
+                  key: ObjectKey(ranking),
+                  future: ranking,
+                  builder: (context, snapshot) {
+                    final personal = snapshot.data;
+                    if (personal == null || personal.isEmpty)
+                      return const SizedBox.shrink();
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FilledButton.tonalIcon(
+                          key: const ValueKey('home-personal-recipes'),
+                          icon: const Icon(Icons.auto_awesome_outlined),
+                          label: const Text('Persönliche Rezeptideen'),
+                          onPressed: () => homeResults(
+                            'Persönliche Rezeptideen',
+                            'Dein Vorrat und deine Vorlieben zählen. Auch wiederholte Käufe und gekochte Gerichte der letzten 90 Tage fließen ein.',
+                            [for (final entry in personal) entry.recipe],
+                            reasons: {
+                              for (final entry in personal)
+                                entry.recipe.id: entry.reasons.join(' · '),
+                            },
+                          ),
+                        ),
+                        gap(16),
+                      ],
+                    );
+                  },
                 ),
-                gap(16),
-              ],
               if (alternatives.isNotEmpty) ...[
                 homeMatches(alternatives),
                 gap(16),

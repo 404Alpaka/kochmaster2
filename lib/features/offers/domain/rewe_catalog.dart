@@ -1,5 +1,6 @@
 import '../../recipes/domain/recipe.dart';
 import 'market_offer.dart';
+import 'price_policy.dart';
 
 enum ReweService {
   pickup('Abholservice'),
@@ -18,7 +19,7 @@ class CatalogPricedOffer extends MarketOffer {
     required this.estimated,
   }) : regularCents = product.regularCents,
        depositCents = product.depositCents,
-       observedAt = product.observedAt,
+       observedAt = promotion ? product.observedAt : product.regularObservedAt,
        service = product.service,
        super(
          id: product.id,
@@ -84,8 +85,46 @@ class CatalogProduct {
   final bool scopeMatches, available, appOnly;
   final DateTime? offerFrom, offerTo;
   final Set<String>? allergens, diets;
+  late final PricePolicy policy = PricePolicy.forProduct(
+    name,
+    data['categories'],
+  );
+  late final DateTime regularObservedAt =
+      DateTime.tryParse(data['regular_observed_at']?.toString() ?? '') ??
+      observedAt;
+  bool reviewDue(DateTime now) =>
+      !scopeMatches ||
+      !available ||
+      regularCents == null ||
+      policy.due(regularObservedAt, now);
+  bool regularUsable(DateTime now, DateTime purchase) =>
+      scopeMatches &&
+      available &&
+      packQuantity != null &&
+      packQuantity!.isFinite &&
+      packQuantity! > 0 &&
+      {'g', 'ml', 'Stück'}.contains(packUnit) &&
+      regularCents != null &&
+      !regularObservedAt.isAfter(observedAt) &&
+      policy.usable(regularObservedAt, now, purchase);
+  String priceStatus(DateTime now) {
+    if (!scopeMatches) return 'Referenz aus anderem Markt/Service';
+    if (!available) return 'Nicht verfügbar';
+    if (regularCents == null) return 'Normalpreis fehlt';
+    if (packQuantity == null ||
+        packQuantity! <= 0 ||
+        !{'g', 'ml', 'Stück'}.contains(packUnit))
+      return 'Packungsgröße offen';
+    if (!regularUsable(now, now)) return 'Zu alt für die Planung';
+    return reviewDue(now)
+        ? 'Schätzung · Prüfung fällig'
+        : staleAt(now)
+        ? 'Schätzung'
+        : 'Kürzlich geprüft';
+  }
+
   bool staleAt(DateTime now) =>
-      now.difference(observedAt) > const Duration(hours: 48) ||
+      now.difference(regularObservedAt) > const Duration(hours: 48) ||
       observedAt.isAfter(now.add(const Duration(minutes: 5)));
   bool allows(String diet, Set<String> exclusions) =>
       planningAllergens.toSet().containsAll(exclusions) &&
@@ -101,7 +140,7 @@ class CatalogProduct {
   }) {
     if (!scopeMatches ||
         !available ||
-        staleAt(now) ||
+        observedAt.isAfter(now.add(const Duration(minutes: 5))) ||
         _day(purchase) < _day(now) ||
         packQuantity == null ||
         !packQuantity!.isFinite ||
@@ -110,6 +149,7 @@ class CatalogProduct {
       return null;
     }
     final promotion =
+        now.difference(observedAt) <= const Duration(hours: 48) &&
         currentCents != null &&
         regularCents != null &&
         currentCents! < regularCents! &&
@@ -118,6 +158,7 @@ class CatalogProduct {
         _day(purchase) >= _day(offerFrom!) &&
         _day(purchase) <= _day(offerTo!) &&
         (!appOnly || includeAppOffers);
+    if (!promotion && !regularUsable(now, purchase)) return null;
     final price = promotion ? currentCents : regularCents;
     if (price == null) return null;
     return CatalogPricedOffer(
@@ -125,7 +166,7 @@ class CatalogProduct {
       date: purchase,
       price: price,
       promotion: promotion,
-      estimated: _day(purchase) > _day(now),
+      estimated: _day(purchase) > _day(now) || (!promotion && staleAt(now)),
     );
   }
 }
@@ -183,6 +224,32 @@ class ReweCatalog {
   final products = <String, CatalogProduct>{};
   final candidates = <String, Set<String>>{},
       approved = <String, Set<String>>{};
+  // Preserve evidence only for an identical, still listed SKU in this scope.
+  void retainNormalPrices(ReweCatalog? previous) {
+    if (previous == null ||
+        previous.market.key != market.key ||
+        previous.service != service)
+      return;
+    products.updateAll((id, p) {
+      final old = previous.products[id];
+      if (old == null ||
+          !old.scopeMatches ||
+          !p.scopeMatches ||
+          old.fingerprint != p.fingerprint ||
+          old.data['gtin'] != p.data['gtin'] ||
+          old.regularCents == null ||
+          p.regularCents != null ||
+          old.regularObservedAt.isAfter(p.observedAt) ||
+          (p.currentCents != null && p.currentCents! > old.regularCents!))
+        return p;
+      return CatalogProduct.fromJson({
+        ...p.data,
+        'regular_cents': old.regularCents,
+        'regular_observed_at': old.regularObservedAt.toUtc().toIso8601String(),
+      });
+    });
+  }
+
   List<CatalogPricedOffer> matches(
     IngredientAmount item,
     DateTime purchase,

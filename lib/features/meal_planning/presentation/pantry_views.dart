@@ -94,15 +94,20 @@ extension _PantryViews on _PlanningPageState {
     ),
   );
 
-  List<PantryRecipeMatch> pantryRecipeMatches(int portions) =>
-      const PantryRecipeMatcher().match(
-        recipes: {for (final recipe in eligibleRecipes) recipe.id: recipe}
-            .values
+  List<PantryRecipeMatch> pantryRecipeMatches(int portions) {
+    final catalog = eligibleRecipes;
+    final today = pantryToday;
+    return _tabs.matches.read(
+      (catalog, today, portions, jsonEncode(pantry)),
+      () => const PantryRecipeMatcher().match(
+        recipes: {for (final recipe in catalog) recipe.id: recipe}.values
             .toList(),
         pantry: pantry,
         portions: portions,
-        today: pantryToday,
-      );
+        today: today,
+      ),
+    );
+  }
 
   SnackBarAction? pantryCookingAction() {
     if (readOnlyPlanEdits || pantry.isEmpty) return null;
@@ -110,6 +115,7 @@ extension _PantryViews on _PlanningPageState {
   }
 
   Future<void> addMissingIngredients(PantryRecipeMatch match) async {
+    if (promptGuest(AppSection.shopping)) return;
     if (saving ||
         loading ||
         readOnlyShared ||
@@ -204,6 +210,7 @@ extension _PantryViews on _PlanningPageState {
     bool receipt = false,
     Map<String, dynamic>? initial,
   }) async {
+    if (promptGuest(AppSection.pantry)) return;
     if (!receipt && pantryActionsBlocked) return;
     var name = (item ?? initial)?['name'] as String? ?? '';
     var ingredientId = (item ?? initial)?['ingredientId'] as String?;
@@ -659,6 +666,34 @@ extension _PantryViews on _PlanningPageState {
           value: rememberBonPrices,
           onChanged: (value) => updateUi(() => rememberBonPrices = value),
         ),
+        if (rememberBonPrices &&
+            offersController.markets.any(
+              (m) => m.retailer.label == receiptMerchant,
+            ))
+          DropdownButtonFormField<String>(
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Bon-Filiale (optional)',
+            ),
+            initialValue: receiptMarketKey ?? '',
+            items: [
+              const DropdownMenuItem(
+                value: '',
+                child: Text('Keine Filiale zuordnen'),
+              ),
+              for (final market in offersController.markets)
+                if (market.retailer.label == receiptMerchant)
+                  DropdownMenuItem(
+                    value: market.key,
+                    child: Text(
+                      '${market.name} · ${market.address}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+            ],
+            onChanged: (key) =>
+                updateUi(() => receiptMarketKey = key == '' ? null : key),
+          ),
       ],
       CheckboxListTile(
         contentPadding: EdgeInsets.zero,
@@ -725,6 +760,8 @@ extension _PantryViews on _PlanningPageState {
             (key, _) => [
               'reviewed',
               'catalogPacks',
+              'retailProductId',
+              'retailEan',
               'mappingKey',
               'candidate',
               'mappingChanged',
@@ -825,6 +862,7 @@ extension _PantryViews on _PlanningPageState {
           selectedReceiptItems,
           receiptMerchant,
           receiptDay,
+          marketKey: receiptMarketKey,
         );
         if (prices.isNotEmpty) {
           LocalStore.instance.writeLater(

@@ -15,6 +15,15 @@ extension _FoodPreferencesOnboarding on _FoodPreferencesPageState {
   }
 
   Widget onboardingView() {
+    final choosing =
+        onboardingStep == 0 &&
+        supermarkets.contains('REWE') &&
+        widget.offersController != null;
+    final picker = choosing ? branchPicker.currentState : null;
+    final busy = picker?.busy ?? false;
+    final query = picker?.hasQuery ?? false;
+    final results = picker?.hasResults ?? false;
+    final needsBranch = choosing && (!offerPlanning.enabled || query);
     final section = switch (onboardingStep) {
       0 => 'Deine Märkte',
       1 => 'Personen & Portionen',
@@ -166,24 +175,61 @@ extension _FoodPreferencesOnboarding on _FoodPreferencesPageState {
                     decoration: BoxDecoration(
                       border: Border(top: BorderSide(color: onboardingLine)),
                     ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        key: const ValueKey('onboarding-next'),
-                        onPressed: onboardingStep < 6
-                            ? () => changeOnboardingStep(onboardingStep + 1)
-                            : acceptPreferences,
-                        icon: Icon(
-                          onboardingStep < 6
-                              ? Icons.arrow_forward
-                              : Icons.check,
-                          size: 18,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        FilledButton.icon(
+                          key: const ValueKey('onboarding-next'),
+                          onPressed: busy
+                              ? null
+                              : () {
+                                  if (needsBranch) {
+                                    if (results) {
+                                      branchPicker.currentState?.showResults();
+                                    } else {
+                                      branchPicker.currentState?.search();
+                                    }
+                                  } else if (onboardingStep < 6) {
+                                    changeOnboardingStep(onboardingStep + 1);
+                                  } else {
+                                    acceptPreferences();
+                                  }
+                                },
+                          icon: Icon(
+                            needsBranch
+                                ? (results
+                                      ? Icons.storefront_outlined
+                                      : Icons.search)
+                                : onboardingStep < 6
+                                ? Icons.arrow_forward
+                                : Icons.check,
+                            size: 18,
+                          ),
+                          label: Text(
+                            busy
+                                ? 'Märkte werden gesucht …'
+                                : needsBranch
+                                ? (results
+                                      ? 'Filiale auswählen'
+                                      : 'Märkte suchen')
+                                : onboardingStep < 6
+                                ? 'Weiter'
+                                : 'Vorschlag ansehen',
+                            textAlign: TextAlign.center,
+                          ),
                         ),
-                        label: Text(
-                          onboardingStep < 6 ? 'Weiter' : 'Vorschlag ansehen',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                        if (choosing)
+                          TextButton(
+                            onPressed: () {
+                              offerPlanning = offerPlanning.copyWith(
+                                enabled: false,
+                              );
+                              changeOnboardingStep(1);
+                            },
+                            child: const Text('Ohne Filiale fortfahren'),
+                          ),
+                      ],
                     ),
                   ),
                 ],

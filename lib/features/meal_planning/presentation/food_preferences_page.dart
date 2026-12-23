@@ -77,6 +77,7 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
         widget.initial.offerPlanning.enabled)
       'REWE',
   };
+  final branchPicker = GlobalKey<ReweMarketPickerState>();
   final onboardingScroll = ScrollController();
   int onboardingStep = 0;
   String exclusionSearch = '';
@@ -129,6 +130,8 @@ class _FoodPreferencesPageState extends State<FoodPreferencesPage> {
             'Die Marktauswahl ist gerade nicht verfügbar. Du kannst deine Filiale später ergänzen.',
           )
         : ReweMarketPicker(
+            key: branchPicker,
+            onSearchChanged: widget.creatingPlan ? () => setState(() {}) : null,
             controller: widget.offersController!,
             selectedKey: offerPlanning.enabled ? offerPlanning.marketKey : null,
             onSelected: (market) => setState(() => setReweBranch(market)),

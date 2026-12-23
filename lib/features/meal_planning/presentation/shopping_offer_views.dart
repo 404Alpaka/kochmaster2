@@ -47,6 +47,7 @@ extension _ShoppingOfferViews on _PlanningPageState {
         icon: const Icon(Icons.inventory_2_outlined),
         label: const Text('REWE-Produktkatalog & Normalpreise'),
         onPressed: () async {
+          if (promptGuest(AppSection.shopping)) return;
           final result = await Navigator.of(context).push<OfferPlanningOptions>(
             MaterialPageRoute(
               builder: (_) => ReweCatalogPage(
@@ -97,6 +98,7 @@ extension _ShoppingOfferViews on _PlanningPageState {
     IngredientAmount item,
     MarketOffer offer,
   ) async {
+    if (promptGuest(AppSection.shopping)) return false;
     if (readOnlyPlanning || cloudOffline || saving || loading) return false;
     final scope = offerSelectionScope;
     final accepted = await showDialog<bool>(

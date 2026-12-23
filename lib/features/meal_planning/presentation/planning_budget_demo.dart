@@ -304,7 +304,6 @@ extension _PlanningBudgetDemo on _PlanningPageState {
       acceptedDays.clear();
       changedProposalDays.clear();
       swappingDay = null;
-      selectedReplacement = null;
       draft = {
         for (var i = 0; i < meals.length; i++) i: PlannedMeal(meals[i], 2),
       };

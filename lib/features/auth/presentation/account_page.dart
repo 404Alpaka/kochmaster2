@@ -130,6 +130,66 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
+  void _switchMode() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      register = !register;
+      message = null;
+      confirmationPending = false;
+      visible = false;
+      password.clear();
+      confirmation.clear();
+      form.currentState?.reset();
+    });
+  }
+
+  Widget _accountSwitch(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return TextButton(
+      onPressed: busy ? null : _switchMode,
+      style: TextButton.styleFrom(
+        backgroundColor: colors.primary.withValues(alpha: 0.07),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            register ? Icons.login_rounded : Icons.person_add_alt_1_rounded,
+            size: 24,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  register
+                      ? 'Ich habe bereits ein Konto'
+                      : 'Neues Konto erstellen',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  register ? 'Jetzt anmelden' : 'Jetzt registrieren',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Icon(Icons.arrow_forward_rounded, size: 20),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(register ? 'Konto erstellen' : 'Anmelden')),
@@ -165,6 +225,7 @@ class _AccountPageState extends State<AccountPage> {
                     decoration: const InputDecoration(labelText: 'Vorname'),
                     validator: (value) => validateName(value, 'Vornamen'),
                   ),
+                  const SizedBox(height: 16),
                   TextFormField(
                     key: const ValueKey('registration-last-name'),
                     controller: lastName,
@@ -174,6 +235,7 @@ class _AccountPageState extends State<AccountPage> {
                     decoration: const InputDecoration(labelText: 'Nachname'),
                     validator: (value) => validateName(value, 'Nachnamen'),
                   ),
+                  const SizedBox(height: 16),
                 ],
                 TextFormField(
                   controller: email,
@@ -197,6 +259,7 @@ class _AccountPageState extends State<AccountPage> {
                   ],
                   decoration: InputDecoration(
                     labelText: 'Passwort',
+                    helperMaxLines: 4,
                     helperText: register
                         ? 'Mindestens 8 Zeichen, Groß- und Kleinbuchstabe sowie eine Zahl'
                         : null,
@@ -215,7 +278,8 @@ class _AccountPageState extends State<AccountPage> {
                     if (!busy && !register) submit();
                   },
                 ),
-                if (register)
+                if (register) ...[
+                  const SizedBox(height: 16),
                   TextFormField(
                     controller: confirmation,
                     enabled: !busy,
@@ -231,6 +295,7 @@ class _AccountPageState extends State<AccountPage> {
                         ? null
                         : 'Die Passwörter stimmen nicht überein.',
                   ),
+                ],
                 const SizedBox(height: 20),
                 if (message != null)
                   Padding(
@@ -265,23 +330,8 @@ class _AccountPageState extends State<AccountPage> {
                     onPressed: busy ? null : resendConfirmation,
                     child: const Text('Bestätigungsmail erneut senden'),
                   ),
-                TextButton(
-                  onPressed: busy
-                      ? null
-                      : () => setState(() {
-                          register = !register;
-                          message = null;
-                          confirmationPending = false;
-                          password.clear();
-                          confirmation.clear();
-                          form.currentState?.reset();
-                        }),
-                  child: Text(
-                    register
-                        ? 'Ich habe bereits ein Konto'
-                        : 'Neues Konto erstellen',
-                  ),
-                ),
+                const SizedBox(height: 12),
+                _accountSwitch(context),
               ],
             ),
           ),

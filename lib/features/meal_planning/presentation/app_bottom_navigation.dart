@@ -93,7 +93,7 @@ class AppBottomNavigation extends StatelessWidget {
                                   onTap: () => onSelect(tab),
                                   borderRadius: BorderRadius.circular(32),
                                   child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
+                                    duration: const Duration(milliseconds: 150),
                                     curve: Curves.easeOutCubic,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 2,
@@ -112,7 +112,7 @@ class AppBottomNavigation extends StatelessWidget {
                                           height: 24,
                                           child: AnimatedSwitcher(
                                             duration: const Duration(
-                                              milliseconds: 220,
+                                              milliseconds: 150,
                                             ),
                                             switchInCurve: Curves.easeOutBack,
                                             switchOutCurve: Curves.easeInCubic,
@@ -143,7 +143,7 @@ class AppBottomNavigation extends StatelessWidget {
                                         const SizedBox(height: 3),
                                         AnimatedDefaultTextStyle(
                                           duration: const Duration(
-                                            milliseconds: 180,
+                                            milliseconds: 150,
                                           ),
                                           curve: Curves.easeOutCubic,
                                           style: TextStyle(

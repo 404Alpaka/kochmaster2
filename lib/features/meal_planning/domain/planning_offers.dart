@@ -73,10 +73,12 @@ class PlanningOfferLine {
     required this.offer,
     required this.packs,
     required this.mealCount,
+    this.mealDays = const {},
   });
   final IngredientAmount item;
   final MarketOffer offer;
   final int packs, mealCount;
+  final Set<int> mealDays;
   int get costCents => packs * offer.priceCents;
   double get purchased => packs * offer.packageFor(item)!;
   double get remainder =>
@@ -409,6 +411,7 @@ class PlanningOffers {
             offer: best,
             packs: bestPacks,
             mealCount: mealCount,
+            mealDays: contributions[(item.ingredientId, item.unit)] ?? const {},
           ),
         );
       }
@@ -434,6 +437,7 @@ class PlanningOffers {
           offer: line.offer,
           packs: line.offer.packsFor(item)!,
           mealCount: previous.mealCount + line.mealCount,
+          mealDays: {...previous.mealDays, ...line.mealDays},
         );
       }
     }

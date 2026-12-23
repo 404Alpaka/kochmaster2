@@ -147,6 +147,7 @@ class PlanningResources {
     Map<int, Recipe> meals,
     Map<int, (DateTime, int)> schedule, {
     void Function((String, String)?, double)? onMissing,
+    void Function(int day, String ingredientId)? onStockUsed,
   }) {
     final lots =
         stock
@@ -207,6 +208,7 @@ class PlanningResources {
           used += amount;
         }
         if (wanted > 0.000001) onMissing?.call(ingredient.key, wanted);
+        if (used > 0) onStockUsed?.call(day, ingredient.key.$1);
         covered += used / ingredient.value;
       }
       // No usable metadata is neutral; a known usable stock match adds benefit.

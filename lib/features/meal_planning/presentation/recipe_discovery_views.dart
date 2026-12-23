@@ -213,11 +213,13 @@ extension _RecipeDiscovery on _PlanningPageState {
       onCreate: admin
           ? (adminActionBusy ? null : () => adminRecipeAction('create'))
           : () => editPersonalRecipe(),
-      onImport: () => updateUi(() {
-        collectionImportReturnPage = CollectionScreen.discovery;
-        collectionPage = CollectionScreen.importRecipe;
-        personalRecipeError = null;
-      }),
+      onImport: isGuest
+          ? () => loginFor(AppSection.recipes)
+          : () => updateUi(() {
+              collectionImportReturnPage = CollectionScreen.discovery;
+              collectionPage = CollectionScreen.importRecipe;
+              personalRecipeError = null;
+            }),
     );
   }
 
@@ -273,13 +275,19 @@ extension _RecipeDiscovery on _PlanningPageState {
         ? recipeFilter == filter && recipeCategory == null
         : recipeFilter == 0 && (recipeCategory ?? 'all') == key;
     final colors = Theme.of(context).colorScheme;
-    void select() => updateUi(() {
-      recipeFilter = filter == null || selected ? 0 : filter;
-      discoveryVisibleLimit = 12;
-      recipeCategory = filter != null || key == 'all' || recipeCategory == key
-          ? null
-          : key;
-    });
+    void select() {
+      if (filter != null &&
+          promptGuest(filter == 3 ? AppSection.pantry : AppSection.recipes))
+        return;
+      updateUi(() {
+        recipeFilter = filter == null || selected ? 0 : filter;
+        discoveryVisibleLimit = 12;
+        recipeCategory = filter != null || key == 'all' || recipeCategory == key
+            ? null
+            : key;
+      });
+    }
+
     return Semantics(
       button: true,
       selected: selected,

@@ -220,91 +220,115 @@ extension _ShoppingListViews on _PlanningPageState {
   );
 
   Widget shoppingForecast(List<ShoppingPurchase> open) {
-    final forecast = ShoppingForecast.calculate(
-      open.map(
-        (e) => IngredientAmount(
-          e.item.ingredientId,
-          e.item.name,
-          purchaseQuantity(e),
-          e.item.unit,
-        ),
-      ),
-      priceHistory,
-    );
+    final items = open
+        .map(
+          (e) => IngredientAmount(
+            e.item.ingredientId,
+            e.item.name,
+            purchaseQuantity(e),
+            e.item.unit,
+          ),
+        )
+        .toList();
+    final prices = priceHistory;
+    final needs = jsonEncode([
+      for (final item in items)
+        [item.ingredientId, item.name, item.quantity, item.unit],
+    ]);
+    final forecast = _tabs.forecast.read((
+      prices,
+      needs,
+    ), () => ShoppingForecast.calculate(items, prices));
     final complete = forecast.complete;
     final total = forecast.lines.length;
     final priced = forecast.covered;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: ExpansionTile(
-        key: const ValueKey('shopping-forecast'),
-        title: Text(
-          priced == 0
-              ? 'Einkaufsprognose'
-              : '${priced == total ? 'Geschätzt' : 'Teilsumme'} · ${formatEuroCents(forecast.cents)}',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _PriceCoverage(
+          key: ValueKey(marketOffersStorageKey),
+          cache: _tabs.regional,
+          client: widget.isDemo || cloudOffline ? null : widget.client,
+          controller: offersController,
+          items: items,
+          receipts: prices,
+          options: planningOfferOptions,
+          pricing: pricingSnapshot,
         ),
-        subtitle: Text(
-          priced == 0
-              ? 'Bonpreise für die Schätzung fehlen'
-              : '$priced von $total Positionen mit Bonpreis',
-        ),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Für jede offene Zutat zählt der letzte bekannte Preis pro kg oder Liter. Eingestellte Packungsgrößen sind berücksichtigt. Tagespreise und separate Rabatte können abweichen.',
-            style: muted,
-          ),
-          if (priced == 0)
-            const Text(
-              'Importiere im Vorrat einen Bon mit Kaufdatum und ordne den Zutaten Gewicht oder Volumen zu.',
+        gap(10),
+        Card(
+          margin: EdgeInsets.zero,
+          child: ExpansionTile(
+            key: const ValueKey('shopping-forecast'),
+            title: Text(
+              priced == 0
+                  ? 'Persönliche Bonprognose'
+                  : 'Bonpreise · ${priced == total ? 'Geschätzt' : 'Teilsumme'} · ${formatEuroCents(forecast.cents)}',
             ),
-          if (forecast.markets.isNotEmpty) ...[
-            gap(12),
-            Text(
-              'Einkauf je Supermarkt',
-              style: Theme.of(context).textTheme.titleMedium,
+            subtitle: Text(
+              priced == 0
+                  ? 'Bonpreise für die Schätzung fehlen'
+                  : '$priced von $total Positionen mit Bonpreis',
             ),
-            for (final market in forecast.markets)
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                '${market.merchant} · ${formatEuroCents(market.cents)}${market.count == total ? '' : ' (Teilsumme für ${market.count}/$total)'}',
-              ),
-            if (complete.length < 2)
-              Text(
-                'Für einen Preisvergleich fehlen vollständige Bonpreise von mindestens zwei Märkten.',
+                'Für jede offene Zutat zählt der letzte bekannte Preis pro kg oder Liter. Eingestellte Packungsgrößen sind berücksichtigt. Tagespreise und separate Rabatte können abweichen.',
                 style: muted,
-              )
-            else if (complete.first.cents == complete[1].cents)
-              const Text('Mehrere Märkte sind gleich günstig.')
-            else
-              Text(
-                'Bei ${complete.first.merchant} voraussichtlich ${formatEuroCents(complete[1].cents - complete.first.cents)} günstiger als bei ${complete[1].merchant}.',
-                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-          ],
-          gap(12),
-          Text(
-            'Offene Artikel',
-            style: Theme.of(context).textTheme.titleMedium,
+              if (priced == 0)
+                const Text(
+                  'Importiere im Vorrat einen Bon mit Kaufdatum und ordne den Zutaten Gewicht oder Volumen zu.',
+                ),
+              if (forecast.markets.isNotEmpty) ...[
+                gap(12),
+                Text(
+                  'Einkauf je Supermarkt',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                for (final market in forecast.markets)
+                  Text(
+                    '${market.merchant} · ${formatEuroCents(market.cents)}${market.count == total ? '' : ' (Teilsumme für ${market.count}/$total)'}',
+                  ),
+                if (complete.length < 2)
+                  Text(
+                    'Für einen Preisvergleich fehlen vollständige Bonpreise von mindestens zwei Märkten.',
+                    style: muted,
+                  )
+                else if (complete.first.cents == complete[1].cents)
+                  const Text('Mehrere Märkte sind gleich günstig.')
+                else
+                  Text(
+                    'Bei ${complete.first.merchant} voraussichtlich ${formatEuroCents(complete[1].cents - complete.first.cents)} günstiger als bei ${complete[1].merchant}.',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+              ],
+              gap(12),
+              Text(
+                'Offene Artikel',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              for (final line in forecast.lines) ...[
+                gap(6),
+                Text(
+                  '${line.item.name} · ${amountLabel(line.item.quantity, line.item.unit)}',
+                ),
+                Text(
+                  line.rate == null
+                      ? 'Preis offen'
+                      : '${formatEuroCents(line.cents!)} · ${line.rate!.merchant} · ${displayDate(DateTime.parse(line.rate!.day))}',
+                  style: muted,
+                ),
+              ],
+              TextButton(
+                onPressed: showPriceHistory,
+                child: const Text('Meine Bonpreise'),
+              ),
+            ],
           ),
-          for (final line in forecast.lines) ...[
-            gap(6),
-            Text(
-              '${line.item.name} · ${amountLabel(line.item.quantity, line.item.unit)}',
-            ),
-            Text(
-              line.rate == null
-                  ? 'Preis offen'
-                  : '${formatEuroCents(line.cents!)} · ${line.rate!.merchant} · ${displayDate(DateTime.parse(line.rate!.day))}',
-              style: muted,
-            ),
-          ],
-          TextButton(
-            onPressed: showPriceHistory,
-            child: const Text('Meine Bonpreise'),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -316,29 +340,31 @@ extension _ShoppingListViews on _PlanningPageState {
         shoppingWeekPicker(),
         gap(16),
         shoppingOffersControls(),
-        shoppingMarketComparisonButton(),
+        if (!isGuest) shoppingMarketComparisonButton(),
         gap(16),
         shoppingOfferPlanningAction(),
         OfferBrowser(
           controller: offersController,
-          items: currentShoppingPurchases
-              .where(
-                (entry) =>
-                    entry.quantity > 0 &&
-                    !checked.contains((
-                      entry.item.ingredientId,
-                      entry.item.unit,
-                    )),
-              )
-              .map(
-                (entry) => IngredientAmount(
-                  entry.item.ingredientId,
-                  entry.item.name,
-                  entry.quantity,
-                  entry.item.unit,
-                ),
-              )
-              .toList(),
+          items: isGuest
+              ? const <IngredientAmount>[]
+              : currentShoppingPurchases
+                    .where(
+                      (entry) =>
+                          entry.quantity > 0 &&
+                          !checked.contains((
+                            entry.item.ingredientId,
+                            entry.item.unit,
+                          )),
+                    )
+                    .map(
+                      (entry) => IngredientAmount(
+                        entry.item.ingredientId,
+                        entry.item.name,
+                        entry.quantity,
+                        entry.item.unit,
+                      ),
+                    )
+                    .toList(),
           readOnly: readOnlyPlanning || cloudOffline,
           onChoose: (item, offer) async {
             await chooseOfferForIngredient(item, offer);
@@ -353,12 +379,23 @@ extension _ShoppingListViews on _PlanningPageState {
         .where((entry) => !done(entry) && entry.quantity > 0)
         .toList();
     final completed = entries.where(done).toList();
-    final refills = suggestRefills(
-      ledger: shoppingPurchaseLedger,
-      catalog: planningIngredientOptions,
-      pantry: pantry,
-      basket: shoppingBasketItems,
-      today: pantryToday,
+    final basket = shoppingBasketItems;
+    final catalog = planningIngredientOptions;
+    final today = pantryToday;
+    final history = jsonEncode([
+      shoppingPurchaseLedger,
+      pantry,
+      basket.map((i) => i.ingredientId).toList(),
+    ]);
+    final refills = _tabs.refills.read(
+      (catalog, today, history),
+      () => suggestRefills(
+        ledger: shoppingPurchaseLedger,
+        catalog: catalog,
+        pantry: pantry,
+        basket: basket,
+        today: today,
+      ),
     );
     final covered = entries
         .where((entry) => !done(entry) && entry.quantity == 0)

@@ -39,7 +39,9 @@ class RetailProductRepository {
           _cacheKey,
           jsonEncode({
             'time': DateTime.now().millisecondsSinceEpoch,
-            'rows': rows,
+            'rows': [
+              for (final p in rows) {...p.toJson(), 'id': p.id},
+            ],
           }),
         );
         return rows;

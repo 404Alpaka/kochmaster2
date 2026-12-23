@@ -5,6 +5,8 @@ extension _HomeViews on _PlanningPageState {
     bool creatingPlan = false,
     bool preferReweOffers = false,
   }) async {
+    if (promptGuest(creatingPlan ? AppSection.plan : AppSection.profile))
+      return false;
     if (cloudOffline) {
       offlineEditMessage();
       return false;
@@ -96,6 +98,7 @@ extension _HomeViews on _PlanningPageState {
   }
 
   Future<void> openTodayCooking() async {
+    if (promptGuest(AppSection.plan)) return;
     if (loading || saving) return;
     if (cookingSession.recipe != null &&
         !cookingSession.cookedEntries.contains(cookingSession.key)) {

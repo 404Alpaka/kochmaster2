@@ -10,20 +10,38 @@ class ReweMarketPicker extends StatefulWidget {
     required this.controller,
     required this.selectedKey,
     required this.onSelected,
+    this.onSearchChanged,
   });
 
+  final VoidCallback? onSearchChanged;
   final MarketOffersController controller;
   final String? selectedKey;
   final ValueChanged<OfferMarket> onSelected;
 
   @override
-  State<ReweMarketPicker> createState() => _ReweMarketPickerState();
+  State<ReweMarketPicker> createState() => ReweMarketPickerState();
 }
 
-class _ReweMarketPickerState extends State<ReweMarketPicker> {
+class ReweMarketPickerState extends State<ReweMarketPicker> {
+  final searchFocus = FocusNode();
   final query = TextEditingController();
   List<OfferMarket> results = [];
   bool busy = false, searched = false;
+  final firstResult = GlobalKey();
+  bool get hasQuery => query.text.trim().isNotEmpty;
+  bool get hasResults => searched && results.isNotEmpty;
+
+  void showResults() {
+    final target = firstResult.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 200),
+        alignment: 0.2,
+      );
+    }
+  }
+
   int generation = 0;
   int? nextPage;
   String? error, notice;
@@ -31,15 +49,25 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
   @override
   void dispose() {
     generation++;
+    searchFocus.dispose();
     query.dispose();
     super.dispose();
   }
 
   Future<void> search({int page = 1}) async {
-    if (query.text.trim().length < 2) {
+    if (busy) return;
+    final term = query.text.trim();
+    if (RegExp(r'^[0-9]+$').hasMatch(term) && term.length != 5) {
+      searchFocus.requestFocus();
+      setState(() => error = 'Bitte gib eine fünfstellige PLZ ein.');
+      return;
+    }
+    if (term.length < 2) {
+      searchFocus.requestFocus();
       setState(() => error = 'Bitte eine PLZ oder einen Ort eingeben.');
       return;
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     final request = ++generation;
     setState(() {
       busy = true;
@@ -48,6 +76,7 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
       notice = null;
       if (page == 1) results = [];
     });
+    widget.onSearchChanged?.call();
     try {
       final found = await widget.controller.repository.search(
         OfferRetailer.rewe,
@@ -72,7 +101,15 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
         nextPage = null;
       });
     } finally {
-      if (mounted && request == generation) setState(() => busy = false);
+      if (mounted && request == generation) {
+        setState(() => busy = false);
+        widget.onSearchChanged?.call();
+        if (page == 1 && hasResults) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && generation == request) showResults();
+          });
+        }
+      }
     }
   }
 
@@ -124,6 +161,7 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
           TextField(
             key: const ValueKey('rewe-market-search'),
             controller: query,
+            focusNode: searchFocus,
             textInputAction: TextInputAction.search,
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             decoration: InputDecoration(
@@ -136,7 +174,7 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
               ),
             ),
             onSubmitted: (_) => search(),
-            onChanged: (_) {
+            onChanged: (value) {
               generation++;
               setState(() {
                 busy = false;
@@ -146,6 +184,11 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
                 error = null;
                 notice = null;
               });
+              if (RegExp(r'^[0-9]{5}$').hasMatch(value.trim())) {
+                search();
+              } else {
+                widget.onSearchChanged?.call();
+              }
             },
           ),
           if (busy) ...[
@@ -164,6 +207,9 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
           if (notice != null) ...[const SizedBox(height: 12), Text(notice!)],
           for (final market in markets)
             Padding(
+              key: searched && market.key == markets.first.key
+                  ? firstResult
+                  : null,
               padding: const EdgeInsets.only(top: 10),
               child: Semantics(
                 selected: market.key == widget.selectedKey,
@@ -182,10 +228,16 @@ class _ReweMarketPickerState extends State<ReweMarketPicker> {
                           : Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
+                  selected: market.key == widget.selectedKey,
+                  selectedTileColor: Theme.of(context).colorScheme.primary
+                      .withValues(alpha: 0.07),
                   leading: Icon(
                     market.key == widget.selectedKey
-                        ? Icons.radio_button_checked
+                        ? Icons.check_circle_rounded
                         : Icons.radio_button_unchecked,
+                    color: market.key == widget.selectedKey
+                        ? Theme.of(context).colorScheme.primary
+                        : null,
                   ),
                   title: Text(market.name),
                   subtitle: market.address.isEmpty

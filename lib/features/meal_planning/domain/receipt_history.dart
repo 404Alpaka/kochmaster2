@@ -10,8 +10,12 @@ class ReceiptPrice {
     this.day,
     this.cents,
     this.amount,
-    this.ingredient,
-  );
+    this.ingredient, {
+    this.marketKey,
+    this.productId,
+    this.ean,
+  });
+  final String? marketKey, productId, ean;
   final String name, merchant, amount;
   final String? day, ingredient;
   final int cents;
@@ -25,6 +29,9 @@ class ReceiptPrice {
     'cents': cents,
     'amount': amount,
     'ingredient': ingredient,
+    if (marketKey != null) 'marketKey': marketKey,
+    if (productId != null) 'productId': productId,
+    if (ean != null) 'ean': ean,
   };
 
   static List<ReceiptPrice> read(String? raw) {
@@ -45,7 +52,21 @@ class ReceiptPrice {
             if (cents > 0 &&
                 name.isNotEmpty &&
                 (day == null || DateTime.tryParse(day) != null))
-              ReceiptPrice(name, merchant, day, cents, amount, ingredient),
+              ReceiptPrice(
+                name,
+                merchant,
+                day,
+                cents,
+                amount,
+                ingredient,
+                marketKey: row['marketKey'] is String
+                    ? row['marketKey'] as String
+                    : null,
+                productId: row['productId'] is String
+                    ? row['productId'] as String
+                    : null,
+                ean: row['ean'] is String ? row['ean'] as String : null,
+              ),
       ];
     } on FormatException {
       return [];
@@ -55,8 +76,9 @@ class ReceiptPrice {
   static List<ReceiptPrice> record(
     Iterable<Map<String, dynamic>> items,
     String merchant,
-    String? day,
-  ) {
+    String? day, {
+    String? marketKey,
+  }) {
     final result = <ReceiptPrice>[];
     for (final item in items) {
       final price = item['price'];
@@ -82,6 +104,9 @@ class ReceiptPrice {
           (price * 100).round(),
           amount,
           item['ingredientId'] as String?,
+          marketKey: marketKey,
+          productId: item['retailProductId'] as String?,
+          ean: item['retailEan'] as String?,
         ),
       );
     }

@@ -1,0 +1,1 @@
+- Vorrat/Einkauf auch lokal nutzen können?

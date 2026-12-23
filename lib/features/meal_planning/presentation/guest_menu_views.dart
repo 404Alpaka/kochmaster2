@@ -147,6 +147,7 @@ extension _GuestMenuViews on _PlanningPageState {
   }
 
   Future<void> openMenus() async {
+    if (promptGuest(AppSection.plan)) return;
     if (menuBusy || loading || saving || accountLoading) return;
     if (activeHouseholdId != null && !cloudOffline && !sharedMenusReady) {
       await loadSharedMenuEvents();

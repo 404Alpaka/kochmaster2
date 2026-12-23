@@ -127,7 +127,6 @@ extension _PlanningSurvey on _PlanningPageState {
       if (!accepted || !mounted) return;
     }
     if (saving || loading) return;
-    deferredRecipes.clear();
     createProposal();
   }
 
@@ -508,6 +507,7 @@ extension _PlanningSurvey on _PlanningPageState {
   bool recipeMatchesPlanning(
     Recipe recipe, {
     bool includeLowRatingsForTraining = false,
+    List<PlanningDiner>? diners,
     bool includePersonal = true,
     int? minutesLimit,
   }) {
@@ -524,18 +524,23 @@ extension _PlanningSurvey on _PlanningPageState {
     if (limit > 0 && recipe.minutes > limit) return false;
     if (recipe.ingredients.isEmpty) return false;
     return matchesVerifiedRestrictions(recipe, diet, activeExclusions) &&
-        planningDiners
+        (diners ?? planningDiners)
             .where((d) => d.participates)
             .every((d) => d.allows(recipe));
   }
 
-  List<Recipe> get eligibleRecipes =>
-      recipes.where((r) => recipeMatchesPlanning(r)).toList();
+  List<Recipe> get eligibleRecipes => cachedEligibleRecipes;
 
-  Map<String, String> get planningIngredientOptions => {
-    for (final r in recipes)
-      for (final i in r.ingredients) i.ingredientId: i.name,
-  };
+  Map<String, String> get planningIngredientOptions {
+    final catalog = recipes;
+    return _tabs.ingredients.read(
+      catalog,
+      () => {
+        for (final r in catalog)
+          for (final i in r.ingredients) i.ingredientId: i.name,
+      },
+    );
+  }
 
   PlanningResources get planningResources {
     final stock = <PlanningStock>[];
@@ -592,6 +597,7 @@ extension _PlanningSurvey on _PlanningPageState {
       for (final r in recipes)
         r.id:
             -dislikeScore(r) * 12.0 -
+            (lessOften.contains(r.id) ? 20.0 : 0.0) -
             ((dislikeFeedback[r.id] ?? 0) * 10).clamp(0, 40) +
             (selfChosenRecipes.contains(r.id)
                 ? ((recipeRatings[r.id] ?? 0) >= 4 ? 4 : 2)
@@ -610,7 +616,9 @@ extension _PlanningSurvey on _PlanningPageState {
     },
   );
 
-  List<PlanningOccurrence> get plannerHistory {
+  List<PlanningOccurrence> get plannerHistory =>
+      planningHistoryWithoutSlots(const {});
+  List<PlanningOccurrence> planningHistoryWithoutSlots(Set<int> replacedDays) {
     final result = <PlanningOccurrence>[];
     for (final key in cookingSession.cookedEntries) {
       if (key.length > 11 && key[10] == ':') {
@@ -637,6 +645,8 @@ extension _PlanningSurvey on _PlanningPageState {
       final monday = DateTime.parse(entry.key);
       final statuses = weeklyReviews[entry.key]?['statuses'] as Map? ?? {};
       for (final meal in entry.value.meals.entries) {
+        if (entry.key == dateKey(week) && replacedDays.contains(meal.key))
+          continue;
         if (meal.value.preparedMealId != null) continue;
         for (final origin in meal.value.recipe.originIds) {
           result.add(
@@ -657,7 +667,6 @@ extension _PlanningSurvey on _PlanningPageState {
     final scope = activeHouseholdId;
     if (scope == null || householdRepository == null) return;
     final seed = plannerSeed;
-    final deferred = {...deferredRecipes};
     final households = await householdRepository!.list();
     if (!mounted || activeHouseholdId != scope) {
       throw StateError('Planungsbereich geändert');
@@ -674,9 +683,6 @@ extension _PlanningSurvey on _PlanningPageState {
     lastSharedData = {...sharedAccountData(defaultAccountData), ...state.data};
     applyPreferences({...personalCloudData, ...lastSharedData});
     plannerSeed = seed;
-    deferredRecipes
-      ..clear()
-      ..addAll(deferred);
   }
 
   Future<void> createProposal({bool allowRepeats = false}) async {
@@ -775,7 +781,6 @@ extension _PlanningSurvey on _PlanningPageState {
       acceptedDays.removeWhere((day) => !result.recipes.containsKey(day));
       changedProposalDays.clear();
       swappingDay = null;
-      selectedReplacement = null;
       proposalConfirmed = false;
       draft = {
         for (final e in result.recipes.entries)
@@ -804,11 +809,9 @@ extension _PlanningSurvey on _PlanningPageState {
       surveyStep = 0;
       editingPlan = true;
       allowPlanRepeats = false;
-      deferredRecipes.clear();
       plannerResult = null;
       changedProposalDays.clear();
       swappingDay = null;
-      selectedReplacement = null;
       draft = Map<int, PlannedMeal>.from(plan);
       proposalExpandedDays.clear();
       acceptedDays

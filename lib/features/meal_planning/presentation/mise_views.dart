@@ -116,6 +116,25 @@ extension _MiseViews on _PlanningPageState {
   bool get profileOverviewActive =>
       tab == AppSection.profile && householdPage == HouseholdScreen.profile;
 
+  Key get _pageKey {
+    if (openedRecipe == null &&
+        cookingSession.page == 0 &&
+        (tab == AppSection.home ||
+            recipeDiscoveryActive ||
+            weekOverviewActive ||
+            realShoppingActive ||
+            pantryOverviewActive ||
+            profileOverviewActive)) {
+      final period = weekOverviewActive || realShoppingActive
+          ? dateKey(week)
+          : '';
+      return PageStorageKey('mise-$offlineScope-${tab.index}-$period');
+    }
+    return ValueKey(
+      'mise-page-$offlineScope-${tab.index}-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-${shoppingPage.index}-$shoppingExample-$shoppingOffersVisible-${pantryPage.index}-${householdPage.index}-${cookingSession.page}-${cookingSession.step}-${collectionPage.index}-$openRecipeFolder',
+    );
+  }
+
   Widget misePageList({
     required Key key,
     required ScrollController? controller,
@@ -152,7 +171,10 @@ extension _MiseViews on _PlanningPageState {
     alignment: Alignment.centerLeft,
     child: Text(
       label,
-      style: homeText(31, weight: FontWeight.w700).copyWith(letterSpacing: -1.6),
+      style: homeText(
+        31,
+        weight: FontWeight.w700,
+      ).copyWith(letterSpacing: -1.6),
     ),
   );
 
@@ -269,16 +291,9 @@ extension _MiseViews on _PlanningPageState {
               Expanded(
                 child: Builder(
                   builder: (contentContext) => AnimatedSwitcher(
-                    // „Fade through“: Die alte Ansicht blendet schnell aus,
-                    // die neue gleitet danach ruhig ein. Keine Skalierung und
-                    // kein langes Überlagern zweier Listen mehr.
-                    duration: const Duration(milliseconds: 280),
-                    reverseDuration: const Duration(milliseconds: 120),
-                    switchInCurve: const Interval(
-                      .25,
-                      1,
-                      curve: Curves.easeOutCubic,
-                    ),
+                    duration: const Duration(milliseconds: 150),
+                    reverseDuration: const Duration(milliseconds: 75),
+                    switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeInCubic,
                     layoutBuilder: (currentChild, previousChildren) => Stack(
                       fit: StackFit.expand,
@@ -301,9 +316,7 @@ extension _MiseViews on _PlanningPageState {
                           : tab == AppSection.recipes
                           ? recipeDiscoveryScrollController
                           : null,
-                      key: ValueKey(
-                        'mise-page-${tab.index}-${dateKey(week)}-$surveyStep-${draft != null}-$swappingDay-${shoppingPage.index}-$shoppingExample-$shoppingOffersVisible-${pantryPage.index}-${householdPage.index}-${cookingSession.page}-${cookingSession.step}-${collectionPage.index}-$openRecipeFolder',
-                      ),
+                      key: _pageKey,
                       padding: EdgeInsets.fromLTRB(
                         weekOverviewActive ||
                                 realShoppingActive ||
@@ -330,6 +343,9 @@ extension _MiseViews on _PlanningPageState {
                         if (accountConnected &&
                             tab != AppSection.home &&
                             tab != AppSection.recipes &&
+                            !(tab == AppSection.plan &&
+                                draft != null &&
+                                (!editingPlan || swappingDay != null)) &&
                             !weekOverviewActive &&
                             !pantryOverviewActive &&
                             !realShoppingActive)
@@ -365,7 +381,10 @@ extension _MiseViews on _PlanningPageState {
                               tab.isPlanningOrPantry)
                             ...offlinePlanningFlow(),
                           if (!readOnlyPlanEdits && tab == AppSection.plan) ...[
-                            if (!weekOverviewActive) ...[weekPicker(), gap(16)],
+                            if (!weekOverviewActive && draft == null) ...[
+                              weekPicker(),
+                              gap(16),
+                            ],
                             ...planningFlow(),
                           ],
                           if (tab == AppSection.pantry &&
@@ -427,7 +446,7 @@ extension _MiseViews on _PlanningPageState {
         mainAxisSize: MainAxisSize.min,
         children: [
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
+            duration: const Duration(milliseconds: 150),
             transitionBuilder: (child, animation) => FadeTransition(
               opacity: animation,
               child: SizeTransition(
@@ -496,13 +515,17 @@ extension _MiseViews on _PlanningPageState {
 
   List<Widget> recipeView() => recipeDiscoveryView();
 
-  void showRecipeCollection() => updatePlanning(() {
-    collectionPage = CollectionScreen.folders;
-    openRecipeFolder = null;
-    openedRecipe = null;
-  });
+  void showRecipeCollection() {
+    if (promptGuest(AppSection.recipes)) return;
+    updatePlanning(() {
+      collectionPage = CollectionScreen.folders;
+      openRecipeFolder = null;
+      openedRecipe = null;
+    });
+  }
 
   void stopSuggestingRecipe(Recipe recipe) {
+    if (promptGuest(AppSection.recipes)) return;
     if (cloudOffline) {
       offlineEditMessage();
       return;
@@ -602,6 +625,7 @@ extension _MiseViews on _PlanningPageState {
   /// Ein Tipp merkt das Rezept sofort; ein Tipp auf ein gemerktes Rezept
   /// öffnet die Ordnerauswahl.
   void toggleRecipeSaved(Recipe recipe) {
+    if (promptGuest(AppSection.recipes)) return;
     if (cloudOffline) {
       offlineEditMessage();
       return;
@@ -1002,11 +1026,58 @@ extension _MiseViews on _PlanningPageState {
             updatePlanning(() => recipeShowPreparation = value.single),
       ),
       gap(14),
+      if (!recipeShowPreparation &&
+          widget.client != null &&
+          !widget.isDemo &&
+          !cloudOffline &&
+          recipe.servings > 0)
+        FutureBuilder<_OpenEstimates>(
+          future: _tabs.regional.estimates(widget.client!),
+          builder: (context, snapshot) {
+            final prices = snapshot.data;
+            if (prices == null) return const SizedBox.shrink();
+            var cents = 0.0;
+            final missing = <String>[];
+            final sources = <String>{};
+            for (final item in recipe.ingredients) {
+              final quote = prices.quote(item, shopping: false);
+              if (quote == null) {
+                missing.add(item.name);
+                continue;
+              }
+              cents += quote.cents;
+              sources.add(quote.pack.source);
+            }
+            if (sources.isEmpty) return const SizedBox.shrink();
+            final per = cents / recipe.servings;
+            return ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(
+                '${missing.isEmpty ? 'Geschätzt' : 'Teilsumme'} ≈ ${formatEuroCents(per.round())} pro Portion',
+              ),
+              subtitle: Text(
+                '${recipe.ingredients.length - missing.length}/${recipe.ingredients.length} Zutaten · ≈ ${formatEuroCents((per * detailServings).round())} für $detailServings Pers.',
+              ),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (missing.isNotEmpty)
+                  Text('Ohne Preis für ${missing.join(', ')}', style: muted),
+                Text(
+                  'Anteilige Zutatenkosten · ${sources.join(', ')}',
+                  style: muted,
+                ),
+                Text(_openCredit, style: muted),
+              ],
+            );
+          },
+        ),
       if (!recipeShowPreparation) RecipeNutritionFacts(recipe: recipe),
       if (!recipeShowPreparation) ...[
         OutlinedButton.icon(
           key: const ValueKey('replace-recipe-ingredient'),
-          onPressed: () => replaceMealIngredient(recipe: recipe),
+          onPressed: isGuest
+              ? () => loginFor(AppSection.recipes)
+              : () => replaceMealIngredient(recipe: recipe),
           icon: const Icon(Icons.swap_horiz),
           label: const Text('Zutat sinnvoll ersetzen'),
         ),
@@ -1160,114 +1231,124 @@ extension _MiseViews on _PlanningPageState {
         title: const Text('Notizen & weitere Aktionen'),
         tilePadding: EdgeInsets.zero,
         children: [
-          Wrap(
-            spacing: 16,
-            runSpacing: 8,
-            children: [
-              action(
-                'Ausblenden',
-                Icons.visibility_off_outlined,
-                () => stopSuggestingRecipe(recipe),
-              ),
-            ],
-          ),
-          gap(12),
-          Text('Deine Bewertung', style: muted),
-          Wrap(
-            children: [
-              for (var stars = 1; stars <= 5; stars++)
-                IconButton(
-                  tooltip: '$stars Sterne',
-                  onPressed: cloudOffline
-                      ? null
-                      : () {
-                          updatePlanning(
-                            () => recipeRatings[recipe.id] = stars,
-                          );
-                          savePreferences();
-                        },
-                  icon: Icon(
-                    (recipeRatings[recipe.id] ?? 0) >= stars
-                        ? Icons.star
-                        : Icons.star_border,
-                  ),
+          if (isGuest)
+            TextButton.icon(
+              onPressed: () => loginFor(AppSection.recipes),
+              icon: const Icon(Icons.login),
+              label: const Text('Für Notizen und Bewertungen anmelden'),
+            )
+          else ...[
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                action(
+                  'Ausblenden',
+                  Icons.visibility_off_outlined,
+                  () => stopSuggestingRecipe(recipe),
                 ),
-              if (recipeRatings.containsKey(recipe.id))
-                TextButton(
-                  onPressed: cloudOffline
-                      ? null
-                      : () {
-                          updatePlanning(() => recipeRatings.remove(recipe.id));
-                          savePreferences();
-                        },
-                  child: const Text('Zurücksetzen'),
-                ),
-            ],
-          ),
-          TextFormField(
-            key: ValueKey('recipe-note-${recipe.id}'),
-            enabled: !cloudOffline,
-            initialValue: recipeNotes[recipe.id] ?? '',
-            decoration: const InputDecoration(labelText: 'Private Notiz'),
-            maxLines: 2,
-            onChanged: (value) {
-              recipeNotes[recipe.id] = value;
-              savePreferences();
-            },
-          ),
-          TextButton.icon(
-            onPressed: readOnlyPlanning ? null : () => editRecipeCost(recipe),
-            icon: const Icon(Icons.euro_outlined),
-            label: Text(
-              recipeCostEstimates.containsKey(recipe.id)
-                  ? 'Eigene Kostenschätzung: ${euro(recipeCostEstimates[recipe.id]!)} pro Portion'
-                  : 'Kosten pro Portion schätzen',
+              ],
             ),
-          ),
-          if (canManageRecipe(recipe))
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => recipeMenu(recipe),
-                icon: const Icon(Icons.admin_panel_settings_outlined),
-                label: const Text('Admin-Aktionen'),
-              ),
-            ),
-          if (personalRecipeRecord(recipe.id) != null) ...[
             gap(12),
-            if ((personalRecipeRecord(recipe.id)!['source'] as String? ?? '')
-                .isNotEmpty)
-              SelectableText(
-                'Quelle: ${personalRecipeRecord(recipe.id)!['source']}',
-                style: muted,
-              ),
-            if ((personalRecipeRecord(recipe.id)!['notes'] as String? ?? '')
-                .isNotEmpty)
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: const Text('Private Notizen'),
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: SelectableText(
-                      personalRecipeRecord(recipe.id)!['notes'] as String,
-                      style: muted,
+            Text('Deine Bewertung', style: muted),
+            Wrap(
+              children: [
+                for (var stars = 1; stars <= 5; stars++)
+                  IconButton(
+                    tooltip: '$stars Sterne',
+                    onPressed: cloudOffline
+                        ? null
+                        : () {
+                            updatePlanning(
+                              () => recipeRatings[recipe.id] = stars,
+                            );
+                            savePreferences();
+                          },
+                    icon: Icon(
+                      (recipeRatings[recipe.id] ?? 0) >= stars
+                          ? Icons.star
+                          : Icons.star_border,
                     ),
                   ),
-                ],
+                if (recipeRatings.containsKey(recipe.id))
+                  TextButton(
+                    onPressed: cloudOffline
+                        ? null
+                        : () {
+                            updatePlanning(
+                              () => recipeRatings.remove(recipe.id),
+                            );
+                            savePreferences();
+                          },
+                    child: const Text('Zurücksetzen'),
+                  ),
+              ],
+            ),
+            TextFormField(
+              key: ValueKey('recipe-note-${recipe.id}'),
+              enabled: !cloudOffline,
+              initialValue: recipeNotes[recipe.id] ?? '',
+              decoration: const InputDecoration(labelText: 'Private Notiz'),
+              maxLines: 2,
+              onChanged: (value) {
+                recipeNotes[recipe.id] = value;
+                savePreferences();
+              },
+            ),
+            TextButton.icon(
+              onPressed: readOnlyPlanning ? null : () => editRecipeCost(recipe),
+              icon: const Icon(Icons.euro_outlined),
+              label: Text(
+                recipeCostEstimates.containsKey(recipe.id)
+                    ? 'Eigene Kostenschätzung: ${euro(recipeCostEstimates[recipe.id]!)} pro Portion'
+                    : 'Kosten pro Portion schätzen',
               ),
-          ],
-          if (personalRecipes.any(
-            (r) => (r['recipe'] as Map)['id'] == recipe.id,
-          ))
-            TextButton(
-              onPressed: () => editPersonalRecipe(
-                personalRecipes.firstWhere(
-                  (r) => (r['recipe'] as Map)['id'] == recipe.id,
+            ),
+            if (canManageRecipe(recipe))
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => recipeMenu(recipe),
+                  icon: const Icon(Icons.admin_panel_settings_outlined),
+                  label: const Text('Admin-Aktionen'),
                 ),
               ),
-              child: const Text('Eigenes Rezept bearbeiten'),
-            ),
+            if (personalRecipeRecord(recipe.id) != null) ...[
+              gap(12),
+              if ((personalRecipeRecord(recipe.id)!['source'] as String? ?? '')
+                  .isNotEmpty)
+                SelectableText(
+                  'Quelle: ${personalRecipeRecord(recipe.id)!['source']}',
+                  style: muted,
+                ),
+              if ((personalRecipeRecord(recipe.id)!['notes'] as String? ?? '')
+                  .isNotEmpty)
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: const Text('Private Notizen'),
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: SelectableText(
+                        personalRecipeRecord(recipe.id)!['notes'] as String,
+                        style: muted,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+            if (personalRecipes.any(
+              (r) => (r['recipe'] as Map)['id'] == recipe.id,
+            ))
+              TextButton(
+                onPressed: () => editPersonalRecipe(
+                  personalRecipes.firstWhere(
+                    (r) => (r['recipe'] as Map)['id'] == recipe.id,
+                  ),
+                ),
+                child: const Text('Eigenes Rezept bearbeiten'),
+              ),
+          ],
         ],
       ),
     ];
@@ -1807,6 +1888,7 @@ extension _MiseViews on _PlanningPageState {
   }
 
   Future<void> editBudget() async {
+    if (promptGuest(AppSection.plan)) return;
     final target = TextEditingController(
       text: budget.toStringAsFixed(2).replaceAll('.', ','),
     );

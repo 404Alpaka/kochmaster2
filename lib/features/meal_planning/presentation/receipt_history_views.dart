@@ -2,8 +2,11 @@ part of 'planning_page.dart';
 
 extension _ReceiptHistoryViews on _PlanningPageState {
   String get priceHistoryKey => 'receipt-prices-v1:$marketOffersStorageKey';
-  List<ReceiptPrice> get priceHistory =>
-      ReceiptPrice.read(LocalStore.instance.read(priceHistoryKey));
+  List<ReceiptPrice> get priceHistory {
+    final key = priceHistoryKey;
+    final raw = LocalStore.instance.read(key);
+    return _tabs.prices.read((key, raw), () => ReceiptPrice.read(raw));
+  }
 
   String? previousBonPrice(
     Map<String, dynamic> item,

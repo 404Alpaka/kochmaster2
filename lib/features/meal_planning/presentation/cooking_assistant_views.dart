@@ -51,6 +51,7 @@ extension _CookingAssistantViews on _PlanningPageState {
   }
 
   Future<void> openCookingAssistant() async {
+    if (promptGuest(AppSection.home)) return;
     final scope = offlineScope;
     final owner = widget.user?.id;
     final route = MaterialPageRoute<CookingAssistantSelection>(

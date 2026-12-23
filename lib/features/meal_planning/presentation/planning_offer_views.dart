@@ -109,24 +109,23 @@ extension _PlanningOfferViews on _PlanningPageState {
     ),
   );
 
-  Widget rewePlanningSummary() {
-    final pricing = planningOffers;
-    final cart = draft == null
-        ? null
-        : pricing?.quote(
-            {for (final entry in draft!.entries) entry.key: entry.value.recipe},
-            {
-              for (final entry in draft!.entries)
-                entry.key: (
-                  week.add(Duration(days: entry.key)),
-                  entry.value.servings,
-                ),
-            },
-            amounts: {
-              for (final entry in draft!.entries)
-                entry.key: entry.value.shoppingIngredients.toList(),
-            },
-          );
+  PlanningOfferCart? proposalCart(PlanningOffers? pricing) => draft == null
+      ? null
+      : pricing?.quote(
+          {for (final entry in draft!.entries) entry.key: entry.value.recipe},
+          {
+            for (final entry in draft!.entries)
+              entry.key: (
+                week.add(Duration(days: entry.key)),
+                entry.value.servings,
+              ),
+          },
+          amounts: {
+            for (final entry in draft!.entries)
+              entry.key: entry.value.shoppingIngredients.toList(),
+          },
+        );
+  Widget rewePlanningSummary(PlanningOffers? pricing, PlanningOfferCart? cart) {
     final valid = pricing?.available == true;
     if (pricing?.usesCatalog == true && cart != null) {
       return catalogPriceSummary(cart);
@@ -223,7 +222,7 @@ extension _PlanningOfferViews on _PlanningPageState {
           ),
           gap(8),
           Text(
-            '${offerMoney(cart.totalCents)} Warenwert für ${cart.pricedItems} von ${cart.neededItems} benötigten Zutaten.',
+            '${cart.estimated ? 'ca. ' : ''}${offerMoney(cart.totalCents)} Warenwert für ${cart.pricedItems} von ${cart.neededItems} benötigten Zutaten.',
           ),
           Text(
             '${offerMoney(cart.depositCents)} bekanntes Pfand · ${offerMoney(cart.checkoutCents)} bekannte Einkaufskosten.',
@@ -242,14 +241,14 @@ extension _PlanningOfferViews on _PlanningPageState {
             ),
           if (cart.estimated)
             const Text(
-              'Schätzung für einen zukünftigen Einkauf. Preise vor dem Einkauf aktualisieren.',
+              'Enthält ältere Normalpreise oder Preise für einen künftigen Einkauf. Bitte vor dem Einkauf prüfen.',
             ),
           if (planBudget != null)
             Text(
               cart.checkoutCents > planBudget! * 100
-                  ? 'Schon die bekannten Kosten überschreiten dein Budget von ${offerMoney((planBudget! * 100).round())}.'
+                  ? '${cart.estimated ? 'Die geschätzten Kosten' : 'Die bekannten Kosten'} überschreiten dein Budget von ${offerMoney((planBudget! * 100).round())}.'
                   : cart.completePricing && !cart.unknownDeposits
-                  ? 'Bekannte Produkte liegen innerhalb deines Planbudgets.'
+                  ? '${cart.estimated ? 'Die Schätzung liegt' : 'Der Warenkorb liegt'} innerhalb deines Planbudgets.'
                   : 'Das Budget ist wegen offener Preise noch nicht vollständig prüfbar.',
             ),
           if (cart.excludedMeals > 0)
@@ -270,7 +269,7 @@ extension _PlanningOfferViews on _PlanningPageState {
                   title: Text(line.offer.title),
                   subtitle: Text(
                     '${line.packs} Packungen · ${offerMoney(line.costCents)} · ${amountLabel(line.remainder, line.item.unit)} Rest'
-                    '${line.offer is CatalogPricedOffer ? '\n${(line.offer as CatalogPricedOffer).promotion ? 'Angebot' : 'Normalpreis'} · beobachtet ${offerDate((line.offer as CatalogPricedOffer).observedAt)}' : ''}',
+                    '${line.offer is CatalogPricedOffer ? '\n${(line.offer as CatalogPricedOffer).promotion ? 'Angebot' : 'Normalpreis'}  ${(line.offer as CatalogPricedOffer).estimated ? '· geschätzt ' : ''}· beobachtet ${offerDate((line.offer as CatalogPricedOffer).observedAt.toLocal())}' : ''}',
                   ),
                   onTap: () => openOfferLink(
                     context,

@@ -254,6 +254,7 @@ extension _PantryOverviewViews on _PlanningPageState {
   }
 
   void openPantryRecipes({bool urgent = false}) {
+    if (promptGuest(AppSection.pantry)) return;
     if (!mounted || readOnlyPlanEdits) return;
     if (tab != AppSection.pantry) selectTab(AppSection.pantry);
     updateUi(() {
@@ -378,9 +379,10 @@ extension _PantryOverviewViews on _PlanningPageState {
   List<Widget> pantryView() {
     final colors = Theme.of(context).colorScheme;
     final empty = pantry.isEmpty && preparedMeals.isEmpty;
-    final ideas = pantry.isEmpty
+    final matches = pantry.isEmpty ? null : pantryRecipeMatches(servings);
+    final ideas = matches == null
         ? <PantryCookingIdea>[]
-        : pantryCookingIdeas(pantryRecipeMatches(servings));
+        : _tabs.ideas.read(matches, () => pantryCookingIdeas(matches));
     final ready = ideas.where((i) => i.match.immediatelyCookable).length;
     final best = ideas
         .where((i) => i.match.availableCount > 0 || i.match.withAlternatives)

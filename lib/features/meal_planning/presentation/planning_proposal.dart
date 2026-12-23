@@ -1,5 +1,7 @@
 part of 'planning_page.dart';
 
+enum _SuggestionChoice { week, less, never }
+
 extension _PlanningProposal on _PlanningPageState {
   Future<void> reusePreviousWeek() async {
     if (loading || saving || readOnlyPlanning || draft != null) return;
@@ -226,7 +228,10 @@ extension _PlanningProposal on _PlanningPageState {
   }
 
   bool get showProposalAction =>
-      tab == AppSection.plan && surveyStep == 0 && draft != null;
+      tab == AppSection.plan &&
+      surveyStep == 0 &&
+      draft != null &&
+      swappingDay == null;
   String recipeOrigin(Recipe recipe) => favoriteRecipes.contains(recipe.id)
       ? 'Favorit · magst du besonders'
       : rememberedRecipes.contains(recipe.id)
@@ -255,58 +260,22 @@ extension _PlanningProposal on _PlanningPageState {
   );
 
   Widget proposalActionBar() {
-    final replacing = swappingDay != null && draft != null;
-    final adding = replacing && !draft!.containsKey(swappingDay);
-    final confirmed = draft == null && plan.isNotEmpty;
-    if (confirmed) return const SizedBox.shrink();
-    final label = adding
-        ? 'Gericht hinzufügen'
-        : replacing
-        ? 'Dieses Gericht übernehmen'
-        : 'Wochenplan übernehmen';
-    final hint = adding
-        ? 'Das Gericht wird deinem Entwurf hinzugefügt.'
-        : replacing
-        ? 'Heute keine Lust ≠ grundsätzlich nicht mögen.'
-        : 'Alle angezeigten Gerichte werden übernommen. Freie Tage bleiben frei.';
+    const label = 'Wochenplan übernehmen';
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1100),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                  onPressed:
-                      saving ||
-                          loading ||
-                          loadError != null ||
-                          (replacing && selectedReplacement == null)
-                      ? null
-                      : () {
-                          if (replacing) {
-                            applyReplacement();
-                          } else {
-                            confirmProposal();
-                          }
-                        },
-                  icon: const Icon(Icons.arrow_forward, size: 18),
-                  label: Text(label, textAlign: TextAlign.center),
-                ),
-              ),
-              if (!confirmed) ...[
-                gap(8),
-                Text(
-                  hint,
-                  textAlign: TextAlign.center,
-                  style: muted.copyWith(fontSize: 12),
-                ),
-              ],
-            ],
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+              onPressed: saving || loading || loadError != null
+                  ? null
+                  : confirmProposal,
+              icon: const Icon(Icons.arrow_forward, size: 18),
+              label: Text(label, textAlign: TextAlign.center),
+            ),
           ),
         ),
       ),
@@ -382,8 +351,49 @@ extension _PlanningProposal on _PlanningPageState {
     final days = editingPlan ? List.generate(7, (i) => i) : planningDayIndices;
     final plannedCount = days.where(draft!.containsKey).length;
     final incomplete = !editingPlan && plannedCount < days.length;
+    final pricing = planningOffers;
+    final cart = proposalCart(pricing);
+    final stock = <int, Set<String>>{};
+    final resources = planningResources;
+    final meals = draft!;
+    resources.pantryScores(
+      {
+        for (final e in meals.entries)
+          if (e.value.preparedMealId == null) e.key: e.value.recipe,
+      },
+      {
+        for (final e in meals.entries)
+          e.key: (week.add(Duration(days: e.key)), e.value.servings),
+      },
+      onStockUsed: (day, id) =>
+          stock.putIfAbsent(day, () => <String>{}).add(id),
+    );
+    final stockCount = stock.values.expand((ids) => ids).toSet().length;
+    final offers = pricing?.available == true && pricing?.usesCatalog == false
+        ? cart?.lines ?? const <PlanningOfferLine>[]
+        : const <PlanningOfferLine>[];
+    final offerCount = offers.map((l) => l.offer.id).toSet().length;
+    final costs = meals.values
+        .map((m) => resources.estimatedCost(m.recipe, m.servings))
+        .whereType<double>()
+        .toList();
+    String? cost;
+    if (pricing?.available == true && cart != null && cart.lines.isNotEmpty) {
+      cost =
+          '${cart.completePricing ? 'Warenwert' : 'Teilsumme'} ${cart.estimated ? 'ca. ' : ''}${offerMoney(cart.totalCents)}';
+    } else if (costs.isNotEmpty && costs.length == meals.length) {
+      cost = 'ca. ${euro(costs.reduce((a, b) => a + b))}';
+    }
+    final average = meals.isEmpty
+        ? null
+        : (meals.values.fold<int>(0, (n, m) => n + m.recipe.minutes) /
+                  meals.length)
+              .round();
+    final portions = meals.values
+        .map((m) => m.eatLeftoversNextDay ? m.servings ~/ 2 : m.servings)
+        .toSet();
+    final count = portions.firstOrNull ?? servings;
     return [
-      proposalBack('Präferenzen ändern', adjustProposalPreferences),
       if (editingPlan)
         proposalBack(
           'Bearbeiten abbrechen',
@@ -392,43 +402,92 @@ extension _PlanningProposal on _PlanningPageState {
             swappingDay = null;
           }),
         ),
-      gap(8),
-      title(editingPlan ? 'Deinen Plan bearbeiten' : 'Dein Wochenvorschlag'),
-      gap(6),
-      Text(
-        '${displayDate(week)} – ${displayDate(week.add(const Duration(days: 6)))}',
-        style: muted,
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              editingPlan ? 'Deinen Plan bearbeiten' : 'Dein Wochenvorschlag',
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontSize: 28, height: 1.12, letterSpacing: -.7),
+            ),
+          ),
+          IconButton.outlined(
+            tooltip: 'Präferenzen ändern',
+            onPressed: saving || loading ? null : adjustProposalPreferences,
+            icon: const Icon(Icons.tune_rounded),
+          ),
+        ],
       ),
-      if (!editingPlan) ...[
-        gap(4),
-        Text(
-          '$plannedCount von ${days.length} Abenden geplant',
-          key: const ValueKey('proposal-coverage'),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      ],
+      gap(4),
+      weekPicker(compact: true, borderless: true),
       gap(12),
-      surveyCard(
-        '$servings Personen · ${diet == 'Ohne Einschränkung' ? 'Alles' : diet} · ${maxMinutes == 0 ? 'flexible Kochzeit' : 'bis $maxMinutes Min.'}',
-        exclusions.isEmpty
-            ? 'Tausche einzelne Gerichte oder übernimm deinen Vorschlag direkt.'
-            : '${exclusions.join(', ')} ausgeschlossen. Nur Rezepte mit passenden geprüften Angaben.',
-        color: AppColors.softGreen,
+      proposalStats(
+        plannedCount,
+        days.length,
+        [
+          (
+            Icons.people_outline,
+            portions.length > 1
+                ? 'Variable Portionen'
+                : '$count ${count == 1 ? 'Person' : 'Personen'}',
+          ),
+          if (average != null) (Icons.schedule_rounded, 'Ø $average Min.'),
+          if (cost != null) (Icons.payments_outlined, cost),
+        ],
+        stockCount,
+        offerCount,
       ),
-      gap(14),
+      gap(16),
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Deine Gerichte',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+          TextButton.icon(
+            onPressed: saving || loading || readOnlyPlanning
+                ? null
+                : () {
+                    plannerSeed++;
+                    createProposal(allowRepeats: allowPlanRepeats);
+                  },
+            icon: const Icon(Icons.refresh_rounded, size: 19),
+            label: const Text('Neu planen'),
+          ),
+        ],
+      ),
+      gap(6),
       for (final day in days) ...[
         KeyedSubtree(
           key: ValueKey('proposal-day-$day'),
-          child: proposalDay(day),
+          child: mealDropZone(
+            day,
+            proposalDay(
+              day,
+              stock.containsKey(day),
+              offers.any((l) => l.mealDays.contains(day)),
+            ),
+          ),
         ),
         gap(12),
       ],
       if (incomplete) ...[incompleteProposalRecovery(), gap(12)],
-      if (!editingPlan && planningOfferOptions.enabled) rewePlanningSummary(),
+      if (!editingPlan && planningOfferOptions.enabled)
+        rewePlanningSummary(pricing, cart),
       ExpansionTile(
         title: const Text('Weitere Einstellungen'),
         tilePadding: EdgeInsets.zero,
         children: [
+          ListTile(
+            title: Text(
+              '${diet == 'Ohne Einschränkung' ? 'Alle Ernährungsweisen' : diet} · ${maxMinutes == 0 ? 'Flexible Kochzeit' : 'Bis $maxMinutes Min.'}',
+            ),
+            subtitle: exclusions.isEmpty
+                ? null
+                : Text('Ausgeschlossen: ${exclusions.join(', ')}'),
+          ),
           for (final warning in plannerResult?.warnings ?? <String>[]) ...[
             surveyCard('Hinweis zur Auswahl', warning, color: AppColors.cream),
             gap(10),
@@ -461,13 +520,6 @@ extension _PlanningProposal on _PlanningPageState {
                   },
             child: const Text('Vorräte & Budgetpassung'),
           ),
-          TextButton(
-            onPressed: () {
-              plannerSeed++;
-              createProposal(allowRepeats: allowPlanRepeats);
-            },
-            child: const Text('Neue Kombination · passende Tage behalten'),
-          ),
           Text(
             'Mit „Beibehalten“ bleibt ein Gericht bei einer neuen Kombination erhalten.',
             style: muted,
@@ -477,124 +529,273 @@ extension _PlanningProposal on _PlanningPageState {
     ];
   }
 
-  Widget proposalDay(int day) {
+  Widget proposalStats(
+    int planned,
+    int total,
+    List<(IconData, String)> stats,
+    int stock,
+    int offers,
+  ) {
+    final theme = Theme.of(context);
+    final green = theme.colorScheme.primary;
+    Widget fact(IconData icon, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 17, color: green),
+        const SizedBox(width: 6),
+        Flexible(child: Text(label, style: theme.textTheme.labelLarge)),
+      ],
+    );
+    return panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 16,
+            runSpacing: 10,
+            children: [for (final stat in stats) fact(stat.$1, stat.$2)],
+          ),
+          gap(10),
+          LinearProgressIndicator(
+            value: total == 0 ? 0 : planned / total,
+            minHeight: 4,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          gap(7),
+          Text(
+            '$planned von $total Abenden geplant',
+            key: const ValueKey('proposal-coverage'),
+            style: muted,
+          ),
+          if (stock > 0 || offers > 0) ...[
+            gap(10),
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                if (stock > 0)
+                  fact(
+                    Icons.kitchen_outlined,
+                    '$stock ${stock == 1 ? 'Zutat' : 'Zutaten'} aus dem Vorrat',
+                  ),
+                if (offers > 0)
+                  fact(
+                    Icons.local_offer_outlined,
+                    '$offers ${offers == 1 ? 'Angebot' : 'Angebote'} berücksichtigt',
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+      color: green.withValues(alpha: .085),
+      padding: const EdgeInsets.all(16),
+    );
+  }
+
+  Widget proposalDay(int day, bool stock, bool offer) {
     final meal = draft![day];
-    final accepted = acceptedDays.contains(day);
+    final accepted = meal != null && acceptedDays.contains(day);
+    final expanded = proposalExpandedDays.contains(day);
+    final theme = Theme.of(context);
+    final green = theme.colorScheme.primary;
+    final date = week.add(Duration(days: day));
+    final weekday = _PlanningPageState.days[day];
+    final small = MediaQuery.sizeOf(context).width < 370;
+    final size = small ? 72.0 : 94.0;
+    void preview() {
+      if (meal == null) return;
+      final match = const PantryRecipeMatcher()
+          .match(
+            recipes: [meal.recipe],
+            pantry: pantry,
+            portions: meal.servings,
+            today: date,
+          )
+          .first;
+      previewSwap(day, match, viewOnly: true);
+    }
+
     return panel(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  '${_PlanningPageState.days[day]} · ${displayDate(week.add(Duration(days: day)))}',
-                  style: muted,
-                ),
-              ),
-              if (accepted)
-                const Tooltip(
-                  message: 'Bei neuer Kombination beibehalten',
-                  child: Icon(Icons.push_pin_outlined, size: 18),
-                ),
-              IconButton(
-                key: ValueKey('proposal-options-$day'),
-                tooltip: 'Weitere Optionen für ${_PlanningPageState.days[day]}',
-                onPressed: () => updatePlanning(() {
-                  if (!proposalExpandedDays.add(day)) {
-                    proposalExpandedDays.remove(day);
-                  }
-                }),
-                icon: Icon(
-                  proposalExpandedDays.contains(day)
-                      ? Icons.expand_less
-                      : Icons.more_horiz,
-                ),
-              ),
-            ],
-          ),
-          gap(4),
-          if (meal != null)
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: recipePhoto(meal.recipe, height: 64),
+              if (meal != null) ...[
+                Semantics(
+                  button: true,
+                  label: 'Vorschau für ${meal.recipe.name}',
+                  child: GestureDetector(
+                    onTap: preview,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(17),
+                      child: SizedBox(
+                        width: size,
+                        child: recipePhoto(meal.recipe, height: size),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
+                SizedBox(width: small ? 10 : 14),
+              ],
+              Expanded(
+                child: GestureDetector(
+                  onTap: meal == null ? null : preview,
+                  behavior: HitTestBehavior.opaque,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        meal.recipe.name,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        '$weekday, ${compactWeekDate(date)}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: green,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       gap(4),
                       Text(
-                        mealDescription(meal.recipe, meal.servings),
-                        style: muted,
+                        meal?.recipe.name ?? 'Tag bleibt frei',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
                       ),
+                      if (meal != null) ...[
+                        gap(6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Text('${meal.recipe.minutes} Min.', style: muted),
+                            Text('${meal.servings} Port.', style: muted),
+                            if (accepted)
+                              Tooltip(
+                                message: 'Bei neuer Kombination beibehalten',
+                                child: Icon(
+                                  Icons.push_pin_rounded,
+                                  size: 16,
+                                  color: green,
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (stock || offer) ...[
+                          gap(4),
+                          Text(
+                            [
+                              if (stock) 'Aus dem Vorrat',
+                              if (offer) 'Im Angebot',
+                            ].join(' · '),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: green,
+                            ),
+                          ),
+                        ],
+                      ],
                     ],
                   ),
                 ),
-              ],
-            )
-          else
-            Text(
-              'Tag bleibt frei',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          if (planningDiners.isNotEmpty) ...[
-            gap(8),
-            Text(
-              'Mitessend: ${planningDiners.where((d) => dinerIdsOnDay(day)?.contains(d.id) ?? d.participates).map((d) => d.name).join(', ')}',
-              style: muted,
-            ),
-            TextButton(
-              onPressed: saving
-                  ? null
-                  : () async {
-                      await editHouseholdMealSettings();
-                      if (mounted && !readOnlyPlanning) {
-                        createProposal(allowRepeats: allowPlanRepeats);
-                      }
-                    },
-              child: const Text('Mitessende ändern'),
-            ),
-          ],
-          if (meal != null)
-            for (final v in meal.recipe.householdVariants) ...[
-              gap(6),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    key: ValueKey('proposal-options-$day'),
+                    tooltip: 'Weitere Optionen für $weekday',
+                    onPressed: () => updatePlanning(() {
+                      if (!proposalExpandedDays.add(day))
+                        proposalExpandedDays.remove(day);
+                    }),
+                    icon: Icon(expanded ? Icons.expand_less : Icons.more_horiz),
+                  ),
+                  IconButton.filledTonal(
+                    key: ValueKey('proposal-choose-$day'),
+                    tooltip: meal == null ? 'Gericht hinzufügen' : 'Tauschen',
+                    style: IconButton.styleFrom(
+                      backgroundColor: green.withValues(alpha: .09),
+                      foregroundColor: green,
+                    ),
+                    onPressed: saving || loading
+                        ? null
+                        : () => swapProposal(day),
+                    icon: Icon(
+                      meal == null ? Icons.add : Icons.swap_horiz_rounded,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          if (expanded) ...[
+            const Divider(height: 24),
+            if (meal != null && meal.preparedMealId == null) ...[
+              Row(
+                children: [
+                  const Expanded(child: Text('Portionen')),
+                  for (final delta in [-1, 1]) ...[
+                    if (delta == 1) Text('${meal.servings}'),
+                    IconButton(
+                      tooltip: delta < 0
+                          ? 'Weniger Portionen'
+                          : 'Mehr Portionen',
+                      onPressed:
+                          saving ||
+                              loading ||
+                              meal.eatLeftoversNextDay ||
+                              meal.servings + delta < 1 ||
+                              meal.servings + delta > 99
+                          ? null
+                          : () => updatePlanning(() {
+                              draft![day] = meal.withServings(
+                                meal.servings + delta,
+                              );
+                              changedProposalDays.add(day);
+                            }),
+                      icon: Icon(delta < 0 ? Icons.remove : Icons.add),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+            if (planningDiners.isNotEmpty) ...[
+              gap(8),
               Text(
-                '${householdVariantPortions(meal.recipe, v, meal.servings)} Portionen · ${v.dinerNames.join(', ')}: ${v.recipe.name}',
+                'Mitessend: ${planningDiners.where((d) => dinerIdsOnDay(day)?.contains(d.id) ?? d.participates).map((d) => d.name).join(', ')}',
                 style: muted,
               ),
-              if (v.note.isNotEmpty) Text(v.note, style: muted),
+              TextButton(
+                onPressed: saving
+                    ? null
+                    : () async {
+                        await editHouseholdMealSettings();
+                        if (mounted && !readOnlyPlanning) {
+                          createProposal(allowRepeats: allowPlanRepeats);
+                        }
+                      },
+                child: const Text('Mitessende ändern'),
+              ),
             ],
-          gap(12),
-          if (meal != null) rewePlanningReason(day, meal),
-          OutlinedButton.icon(
-            key: ValueKey('proposal-choose-$day'),
-            onPressed: saving ? null : () => swapProposal(day),
-            icon: Icon(meal == null ? Icons.add : Icons.swap_horiz, size: 18),
-            label: Text(meal == null ? 'Gericht hinzufügen' : 'Tauschen'),
-          ),
-          if (proposalExpandedDays.contains(day)) ...[
-            gap(10),
-            if (meal?.preparedMealId == null)
+            if (meal != null)
+              for (final v in meal.recipe.householdVariants) ...[
+                gap(6),
+                Text(
+                  '${householdVariantPortions(meal.recipe, v, meal.servings)} Portionen · ${v.dinerNames.join(', ')}: ${v.recipe.name}',
+                  style: muted,
+                ),
+                if (v.note.isNotEmpty) Text(v.note, style: muted),
+              ],
+            gap(12),
+            if (meal != null) rewePlanningReason(day, meal),
+            if (meal != null && meal.preparedMealId == null)
               SwitchListTile(
                 key: ValueKey('leftovers-$day'),
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Für 2 kochen, einen Tag länger essen'),
+                title: const Text('Für morgen mitkochen'),
                 subtitle: const Text(
                   'Portionen werden verdoppelt, damit am nächsten Tag Reste bleiben.',
                 ),
-                value: meal?.eatLeftoversNextDay ?? false,
+                value: meal.eatLeftoversNextDay,
                 onChanged: saving
                     ? null
                     : (value) => toggleLeftoversNextDay(day, value),
@@ -665,7 +866,7 @@ extension _PlanningProposal on _PlanningPageState {
           ],
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
     );
   }
 
@@ -688,6 +889,9 @@ extension _PlanningProposal on _PlanningPageState {
         ),
       );
 
+  int replacementPortions(int day) =>
+      draft?[day]?.servings ?? dinerPortionsOnDay(day).clamp(1, 99);
+
   List<Recipe> get replacementRecipes =>
       replacementRecipesFor(allowRepeats: allowPlanRepeats);
 
@@ -706,7 +910,7 @@ extension _PlanningProposal on _PlanningPageState {
     final day = PlannerDay(
       week.add(Duration(days: target)),
       dinerIds: dinerIdsOnDay(target),
-      servings: draft?[target]?.servings ?? servings,
+      servings: replacementPortions(target),
       maxMinutes:
           dayTimeLimits[dateKey(week.add(Duration(days: target)))] ??
           maxMinutes,
@@ -770,18 +974,13 @@ extension _PlanningProposal on _PlanningPageState {
     if (saving || draft == null) return;
     updatePlanning(() {
       swappingDay = day;
-      selectedReplacement = null;
-      replacementReason = 'Diese Woche nicht';
     });
-    final alternatives = replacementRecipes;
-    if (alternatives.isNotEmpty) {
-      updatePlanning(() => selectedReplacement = alternatives.first);
-    }
   }
 
   List<Widget> replacementView() {
     final day = swappingDay!;
     final current = draft![day];
+    final portions = replacementPortions(day);
     final alternatives = replacementRecipes;
     final paused = alternatives.isEmpty && !allowPlanRepeats
         ? replacementRecipesFor(allowRepeats: true)
@@ -791,65 +990,83 @@ extension _PlanningProposal on _PlanningPageState {
         'Zurück zum Wochenvorschlag',
         () => updatePlanning(() {
           swappingDay = null;
-          selectedReplacement = null;
         }),
       ),
       gap(14),
-      title(
-        current == null ? 'Gericht auswählen' : 'Heute lieber etwas anderes.',
-      ),
+      title(current == null ? 'Gericht auswählen' : 'Gericht tauschen'),
       gap(8),
       Text(
-        '${_PlanningPageState.days[day]}, ${displayDate(week.add(Duration(days: day)))} · ${current?.servings ?? servings} Personen',
+        '${_PlanningPageState.days[day]}, ${displayDate(week.add(Duration(days: day)))} · $portions ${portions == 1 ? 'Person' : 'Personen'}',
         style: muted,
       ),
       gap(14),
       if (current != null) ...[
-        surveyCard(
-          'BISHER VORGESCHLAGEN',
-          '${current.recipe.name} · ${current.recipe.minutes} Min.',
-        ),
-        gap(14),
         panel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              const Text(
-                'Was passt gerade nicht?',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              if (MediaQuery.sizeOf(context).width >= 350) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 64,
+                    child: recipePhoto(current.recipe, height: 64),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Bisher vorgeschlagen',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    gap(7),
+                    Text(
+                      '${current.recipe.name} · ${current.recipe.minutes} Min.',
+                      style: muted,
+                    ),
+                  ],
+                ),
               ),
-              gap(8),
-              DropdownButtonFormField<String>(
-                borderRadius: BorderRadius.circular(18),
-                initialValue: replacementReason,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Austauschgrund'),
-                items: [
-                  for (final reason in [
-                    'Diese Woche nicht',
-                    'Zu aufwendig',
-                    'Mag ich nicht',
-                  ])
-                    DropdownMenuItem(value: reason, child: Text(reason)),
+              PopupMenuButton<_SuggestionChoice>(
+                tooltip: 'Vorschläge für dieses Gericht anpassen',
+                icon: const Icon(Icons.more_horiz_rounded),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                onSelected: (choice) =>
+                    changeSuggestion(current.recipe, choice),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: _SuggestionChoice.week,
+                    child: Text('Diese Woche ausblenden'),
+                  ),
+                  PopupMenuItem(
+                    value: _SuggestionChoice.less,
+                    child: Text(
+                      current.recipe.originIds.every(lessOften.contains)
+                          ? 'Wieder normal vorschlagen'
+                          : 'Seltener vorschlagen',
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem(
+                    value: _SuggestionChoice.never,
+                    child: Text('Nie wieder vorschlagen'),
+                  ),
                 ],
-                onChanged: (v) => updatePlanning(() => replacementReason = v!),
-              ),
-              gap(8),
-              Text(
-                '„Diese Woche nicht“ gilt nur für diesen Entwurf. „Zu aufwendig“ beeinflusst nur die Aufwandspassung. „Mag ich nicht“ wertet das Rezept ab. Erst beim Übernehmen speichern wir den Grund.',
-                style: muted,
-              ),
-              TextButton(
-                onPressed: () => excludeCurrentProposal(current.recipe),
-                child: const Text('Nicht mehr vorschlagen →'),
               ),
             ],
           ),
-          padding: const EdgeInsets.all(16),
         ),
         gap(18),
       ],
-      section(current == null ? 'Passende Gerichte' : 'Passende Alternativen'),
+
       if (alternatives.isEmpty) ...[
         surveyCard(
           paused.isNotEmpty
@@ -868,7 +1085,6 @@ extension _PlanningProposal on _PlanningPageState {
                 ? null
                 : () => updatePlanning(() {
                     allowPlanRepeats = true;
-                    selectedReplacement = paused.first;
                   }),
             child: const Text('30-Tage-Pause nur für diesen Plan aufheben'),
           ),
@@ -889,27 +1105,76 @@ extension _PlanningProposal on _PlanningPageState {
                       swappingDay != day) {
                     return;
                   }
-                  final updated = replacementRecipes;
-                  updatePlanning(
-                    () => selectedReplacement = updated.isEmpty
-                        ? null
-                        : updated.first,
-                  );
+                  updatePlanning(() {});
                 },
           child: const Text('Kochzeit und Vorgaben ändern'),
         ),
       ],
-      for (final recipe in alternatives) ...[
-        surveyChoice(
-          recipe.name,
-          selectedReplacement?.id == recipe.id,
-          () => updatePlanning(() => selectedReplacement = recipe),
-          subtitle:
-              '${mealDescription(recipe, current?.servings ?? servings)}\n${recipeOrigin(recipe)}',
+      if (alternatives.isNotEmpty)
+        _SwapGallery(
+          key: ValueKey('swap-$weeklyHiddenKey-$day'),
+          recipes: alternatives,
+          favorites: favoriteRecipes,
+          matches: {
+            for (final match in const PantryRecipeMatcher().match(
+              recipes: alternatives,
+              pantry: pantry,
+              portions: portions,
+              today: week.add(Duration(days: day)),
+            ))
+              match.recipe.id: match,
+          },
+          onPreview: (match) => previewSwap(day, match),
+          onFavorite: (recipe) {
+            updatePlanning(() {
+              if (!favoriteRecipes.remove(recipe.id)) {
+                favoriteRecipes.add(recipe.id);
+                rememberedRecipes.add(recipe.id);
+              }
+            });
+            savePreferences();
+          },
         ),
-        gap(14),
-      ],
     ];
+  }
+
+  void changeSuggestion(Recipe recipe, _SuggestionChoice choice) {
+    final day = swappingDay;
+    if (day == null || draft?[day]?.recipe.id != recipe.id) return;
+    if (choice == _SuggestionChoice.never) {
+      excludeCurrentProposal(recipe);
+      return;
+    }
+    final ids = recipe.originIds;
+    final restore = ids.every(lessOften.contains);
+    updatePlanning(() {
+      if (choice == _SuggestionChoice.week) {
+        (weeklyHidden[weeklyHiddenKey] ??= <String>{}).addAll(ids);
+        removeSuggestedMeal(day);
+      } else if (restore) {
+        lessOften.removeAll(ids);
+      } else {
+        lessOften.addAll(ids);
+      }
+    });
+    savePreferences();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          choice == _SuggestionChoice.week
+              ? 'Für diese Planwoche ausgeblendet.'
+              : restore
+              ? 'Das Gericht wird wieder normal vorgeschlagen.'
+              : 'Das Gericht wird künftig seltener vorgeschlagen.',
+        ),
+      ),
+    );
+  }
+
+  void removeSuggestedMeal(int day) {
+    draft!.remove(day);
+    acceptedDays.remove(day);
+    changedProposalDays.add(day);
   }
 
   Future<void> excludeCurrentProposal(Recipe recipe) async {
@@ -932,44 +1197,147 @@ extension _PlanningProposal on _PlanningPageState {
         ],
       ),
     );
-    if (excluded != true || !mounted || swappingDay == null || draft == null) {
+    final day = swappingDay;
+    if (excluded != true ||
+        !mounted ||
+        day == null ||
+        draft?[day]?.recipe.id != recipe.id) {
       return;
     }
     updatePlanning(() {
-      hiddenRecipes.add(recipe.id);
-      draft!.remove(swappingDay!);
-      acceptedDays.remove(swappingDay!);
-      changedProposalDays.add(swappingDay!);
+      hiddenRecipes.addAll(recipe.originIds);
+      removeSuggestedMeal(day);
     });
     savePreferences();
   }
 
-  void applyReplacement() {
-    if (draft == null || swappingDay == null || selectedReplacement == null) {
+  Future<void> previewSwap(
+    int day,
+    PantryRecipeMatch match, {
+    bool viewOnly = false,
+  }) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final scope = weeklyHiddenKey;
+    final original = draft?[day];
+    final recipe = match.recipe;
+    final cost = planningResources.estimatedCost(recipe, match.portions);
+    final accepted = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(22),
+                        child: recipePhoto(recipe, height: 185),
+                      ),
+                      gap(14),
+                      Text(
+                        recipe.name,
+                        style: Theme.of(sheet).textTheme.headlineSmall,
+                      ),
+                      gap(6),
+                      Text(
+                        mealDescription(recipe, match.portions),
+                        style: muted,
+                      ),
+                      if (cost != null)
+                        Text('Geschätzt ${euro(cost)} insgesamt', style: muted),
+                      gap(18),
+                      section('Zutaten'),
+                      Text(
+                        'Der Vorratscheck berücksichtigt die Haltbarkeit. Andere geplante Mahlzeiten sind noch nicht abgezogen.',
+                        style: muted,
+                      ),
+                      gap(10),
+                      for (final item in match.matches)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              Icon(
+                                item.state == PantryIngredientState.full
+                                    ? Icons.check_circle_rounded
+                                    : Icons.circle_outlined,
+                                color: item.state == PantryIngredientState.full
+                                    ? Theme.of(sheet).colorScheme.primary
+                                    : Theme.of(sheet).colorScheme.outline,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '${amountLabel(item.requiredQuantity, item.unit)} ${item.ingredient.name}',
+                                    ),
+                                    Text(switch (item.state) {
+                                      PantryIngredientState.full => 'Im Vorrat',
+                                      PantryIngredientState.partial =>
+                                        '${amountLabel(item.availableQuantity, item.unit)} vorhanden',
+                                      PantryIngredientState.missing =>
+                                        'Nicht im Vorrat',
+                                    }, style: muted),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              gap(12),
+              FilledButton(
+                onPressed: () => Navigator.pop(sheet, true),
+                child: Text(
+                  viewOnly
+                      ? 'Zurück zum Vorschlag'
+                      : 'Für ${_PlanningPageState.days[day]} übernehmen',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (viewOnly ||
+        accepted != true ||
+        !mounted ||
+        readOnlyPlanEdits ||
+        saving ||
+        loading ||
+        loadError != null ||
+        swappingDay != day ||
+        scope != weeklyHiddenKey ||
+        draft == null ||
+        draft![day] != original ||
+        replacementPortions(day) != match.portions)
       return;
-    }
-    if (!replacementRecipes.any((r) => r.id == selectedReplacement!.id)) return;
-    final day = swappingDay!;
-    final previous = draft![day]?.recipe;
-    if (previous != null) {
-      deferredRecipes.add(previous.id);
-      if (replacementReason == 'Zu aufwendig') {
-        effortFeedback[previous.id] = (effortFeedback[previous.id] ?? 0) + 1;
-      }
-      if (replacementReason == 'Mag ich nicht') {
-        dislikeFeedback[previous.id] = (dislikeFeedback[previous.id] ?? 0) + 1;
-      }
-    }
-    selfChosenRecipes.add(selectedReplacement!.id);
+    final selectedReplacement = replacementRecipes
+        .where((r) => r.id == recipe.id)
+        .firstOrNull;
+    if (selectedReplacement == null) return;
+    selfChosenRecipes.add(selectedReplacement.id);
     updatePlanning(() {
-      draft![day] = PlannedMeal(
-        selectedReplacement!,
-        draft![day]?.servings ?? servings,
-      );
+      draft![day] = PlannedMeal(selectedReplacement, match.portions);
       changedProposalDays.add(day);
       acceptedDays.add(day);
       swappingDay = null;
-      selectedReplacement = null;
     });
     savePreferences();
   }
@@ -1006,7 +1374,9 @@ extension _PlanningProposal on _PlanningPageState {
       return;
     }
     final profile = plannerProfile;
-    final history = plannerHistory;
+    final history = editingPlan
+        ? planningHistoryWithoutSlots(changedProposalDays)
+        : plannerHistory;
     final conflicts = <String>[];
     for (final entry in next.entries) {
       if (editingPlan && !changedProposalDays.contains(entry.key)) continue;
@@ -1054,7 +1424,6 @@ extension _PlanningProposal on _PlanningPageState {
     updatePlanning(() {
       draft = null;
       swappingDay = null;
-      selectedReplacement = null;
       proposalConfirmed = true;
     });
     savePreferences();

@@ -44,8 +44,12 @@ extension _HouseholdViews on _PlanningPageState {
     };
   }
 
-  void householdGo(HouseholdScreen page) =>
-      updatePlanning(() => householdPage = page);
+  void householdGo(HouseholdScreen page) {
+    if (page != HouseholdScreen.profile && promptGuest(AppSection.profile))
+      return;
+    updatePlanning(() => householdPage = page);
+  }
+
   Widget householdBack([
     HouseholdScreen page = HouseholdScreen.members,
     String label = 'Mitglieder',
