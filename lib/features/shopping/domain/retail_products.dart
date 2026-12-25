@@ -70,8 +70,9 @@ class RetailProduct {
 class RetailIndex {
   RetailIndex(
     Iterable<RetailProduct> products,
-    Map<String, String> ingredients,
-  ) {
+    Map<String, String> ingredients, {
+    this.aliases = const {},
+  }) {
     for (final p in products.where((p) => p.approved)) {
       final key = (p.retailer, productKey(p.label));
       _labels[key] = _labels.containsKey(key) ? null : p;
@@ -85,11 +86,15 @@ class RetailIndex {
             : p;
       }
       if (ingredients.containsKey(p.ingredientId)) {
-        _train(p.label, p.ingredientId);
+        _train(p.label, p.ingredientId, retailer: p.retailer);
       }
     }
     ingredients.forEach((id, name) => _train(name, id));
+    aliases.forEach((name, id) {
+      if (ingredients.containsKey(id)) _train(name, id);
+    });
   }
+  final Map<String, String> aliases;
   final _labels = <(String, String), RetailProduct?>{};
   final _codes = <String, RetailProduct?>{};
   RetailProduct? byLabel(String retailer, String label) =>
@@ -98,22 +103,22 @@ class RetailIndex {
 
   // Character trigram nearest neighbours, trained locally on reviewed names.
   // Never apply approximate matches without an explicit user choice.
-  final _examples = <(String, Set<String>)>[];
+  final _examples = <(String, Set<String>, String?)>[];
   final _postings = <String, List<int>>{};
   Set<String> _grams(String key) {
     final s = ' $key ';
     return {for (var i = 0; i + 2 < s.length; i++) s.substring(i, i + 3)};
   }
 
-  void _train(String name, String id) {
+  void _train(String name, String id, {String? retailer}) {
     final grams = _grams(productKey(name));
     for (final g in grams) {
       _postings.putIfAbsent(g, () => []).add(_examples.length);
     }
-    _examples.add((id, grams));
+    _examples.add((id, grams, retailer));
   }
 
-  String? suggest(String label) {
+  String? suggest(String label, {String? retailer}) {
     final key = productKey(label);
     if (key.length < 7 || key.length > 120) return null;
     final grams = _grams(key);
@@ -125,7 +130,8 @@ class RetailIndex {
     }
     final scores = <String, double>{};
     for (final e in hits.entries) {
-      final (id, example) = _examples[e.key];
+      final (id, example, store) = _examples[e.key];
+      if (store != null && retailer != null && store != retailer) continue;
       final score = 2 * e.value / (grams.length + example.length);
       if (score > (scores[id] ?? 0)) scores[id] = score;
     }

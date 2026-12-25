@@ -5,8 +5,9 @@ extension _HomeViews on _PlanningPageState {
     bool creatingPlan = false,
     bool preferReweOffers = false,
   }) async {
-    if (promptGuest(creatingPlan ? AppSection.plan : AppSection.profile))
+    if (promptGuest(creatingPlan ? AppSection.plan : AppSection.profile)) {
       return false;
+    }
     if (cloudOffline) {
       offlineEditMessage();
       return false;
@@ -128,7 +129,7 @@ extension _HomeViews on _PlanningPageState {
           '${dateKey(today)}:${meal.recipe.id}',
         ) ||
         meal.preparedConsumed) {
-      details(meal.recipe);
+      details(meal.recipe, portions: meal.servings);
     } else if (meal.preparedMealId != null) {
       // Prepared portions are handled in the plan instead of cooked again.
       return;

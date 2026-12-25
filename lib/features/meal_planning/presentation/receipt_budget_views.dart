@@ -22,7 +22,7 @@ extension _ReceiptBudgetViews on _PlanningPageState {
     return (amount * 100).round();
   }
 
-  Widget receiptBudgetReview() => Card(
+  Widget receiptBudgetReview(StateSetter change) => Card(
     child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -42,9 +42,8 @@ extension _ReceiptBudgetViews on _PlanningPageState {
                 lastDate: DateTime(2100),
               );
               if (picked != null && mounted) {
-                updateUi(() {
+                change(() {
                   receiptExpenseWeek = mondayOf(picked);
-                  receiptResolved = false;
                 });
               }
             },
@@ -56,9 +55,8 @@ extension _ReceiptBudgetViews on _PlanningPageState {
               'Betrag und Woche prüfen. Rabatte, Pfand oder nicht erkannte Artikel bei Bedarf im Betrag korrigieren.',
             ),
             value: receiptRecordExpense,
-            onChanged: (value) => updateUi(() {
+            onChanged: (value) => change(() {
               receiptRecordExpense = value;
-              receiptResolved = false;
             }),
           ),
           if (receiptRecordExpense) ...[
@@ -74,9 +72,8 @@ extension _ReceiptBudgetViews on _PlanningPageState {
                     ? 'Bitte einen positiven Betrag mit höchstens zwei Nachkommastellen eingeben.'
                     : null,
               ),
-              onChanged: (value) => updateUi(() {
+              onChanged: (value) => change(() {
                 receiptExpenseAmount = value;
-                receiptResolved = false;
               }),
             ),
             Text(

@@ -48,13 +48,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Vorrat'));
       await tester.pumpAndSettle();
-      expect(find.text('Dein Vorrat ist noch leer'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('pantry-add-item')).hitTestable(),
-        findsOneWidget,
-      );
-      expect(find.text('Bon scannen oder importieren'), findsOneWidget);
-      expect(find.byTooltip('Vorrat hinzufügen'), findsOneWidget);
+      expect(find.text('Was hast du zu Hause?'), findsOneWidget);
+      expect(find.byKey(const ValueKey('pantry-add-item')), findsNothing);
+      expect(find.text('Kassenbon scannen'), findsOneWidget);
+      expect(find.byTooltip('Weitere Vorratsoptionen'), findsOneWidget);
       Future<void> snapshot(String state) async {
         if (!capture || width != 390) return;
         await tester.runAsync(() async {
@@ -70,32 +67,26 @@ void main() {
       }
 
       await snapshot('empty');
-      await tester.scrollUntilVisible(
-        find.text('Beispiel-Bon ausprobieren'),
-        140,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.tap(find.byTooltip('Weitere Vorratsoptionen'));
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Beispiel-Bon ausprobieren'));
       await tester.tap(find.text('Beispiel-Bon ausprobieren'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Zuordnung bestätigen'),
-        180,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await Scrollable.ensureVisible(
-        tester.element(find.text('Zuordnung bestätigen')),
-        alignment: .5,
-      );
+      expect(find.text('Einkauf überprüfen'), findsOneWidget);
+      expect(find.text('Zu prüfen 1'), findsOneWidget);
+      await tester.tap(find.text('7 Artikel übernehmen'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Zuordnung bestätigen'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('7 Produkte zum Vorrat hinzufügen'));
-      await tester.pumpAndSettle();
-      expect(find.text('Dein Vorrat ist noch leer'), findsNothing);
+      expect(find.text('Was hast du zu Hause?'), findsNothing);
       expect(find.text('Bald verbrauchen'), findsOneWidget);
-      expect(find.text('Babyspinat'), findsOneWidget);
-      expect(find.text('Morgen'), findsOneWidget);
+      final urgent = find.byKey(const ValueKey('pantry-urgent'));
+      expect(
+        find.descendant(of: urgent, matching: find.text('Babyspinat')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: urgent, matching: find.text('Morgen')),
+        findsOneWidget,
+      );
       expect(find.byTooltip('Vorrat hinzufügen'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 4));

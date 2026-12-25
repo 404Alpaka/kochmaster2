@@ -7,6 +7,7 @@ import '../application/planning_draft_store.dart';
 import '../application/pantry_state.dart';
 import '../domain/prepared_meal.dart';
 import '../domain/pantry_item.dart';
+import '../domain/pantry_inventory.dart';
 import 'app_navigation.dart';
 import '../../recipes/presentation/recipe_summary.dart';
 import '../../../core/formatters.dart';
@@ -51,7 +52,9 @@ import '../../auth/presentation/auth_messages.dart';
 import '../data/weekly_plan_repository.dart';
 import '../data/receipt_reader.dart';
 import '../domain/receipt_parser.dart';
+import '../domain/receipt_packs.dart';
 import '../domain/receipt_history.dart';
+import '../domain/receipt_archive.dart';
 import '../domain/shopping_forecast.dart';
 import '../domain/pantry_cooking.dart';
 import '../domain/meal_plan.dart';
@@ -150,8 +153,12 @@ part 'shopping_offer_views.dart';
 part 'planning_offer_views.dart';
 part 'pantry_views.dart';
 part 'pantry_overview_views.dart';
+part 'pantry_inventory_views.dart';
+part 'pantry_product_views.dart';
 part 'pantry_expiry_views.dart';
 part 'receipt_import_views.dart';
+part 'receipt_review.dart';
+part 'receipt_pack_views.dart';
 part 'receipt_history_views.dart';
 part 'price_coverage.dart';
 part 'open_estimates.dart';
@@ -379,6 +386,15 @@ class _PlanningPageState extends State<PlanningPage>
   String reviewReasonDraft = '';
   final weeklyExpenses = <String, double>{};
   final productMappings = <String, String>{};
+  final receiptPackHints = <String, String>{};
+  _ReceiptFilter receiptFilter = _ReceiptFilter.all;
+  final receiptArchive = <ArchivedReceipt>[];
+  final receiptScanIds = <String, String>{};
+  String? pendingScanKey;
+  bool receiptReplay = false;
+  bool saveReceiptArticles = true;
+  (String?, String)? receiptDraftScope;
+  String? receiptAcknowledgedStock;
   final receiptExpenses = <String, Map<String, dynamic>>{};
   final weekTemplates = <Map<String, dynamic>>[];
   bool receiptRecordExpense = false;
@@ -428,7 +444,13 @@ class _PlanningPageState extends State<PlanningPage>
   String householdName = 'Zuhause';
   String preferences = 'Noch keine Vorlieben hinterlegt';
   String pantryFilter = 'Alle';
-  bool pantryShowAllUrgent = false;
+  final pantrySearch = TextEditingController();
+  final collapsedStorage = <String>{};
+  final selectedStock = <StockRow>{};
+  StockOrder stockOrder = StockOrder.original;
+  String? recentReceiptId;
+  (String?, String)? inventoryScope;
+  ({String name, String? id})? pantryRecipeTarget;
   final localWeekCache = <String, WeeklyPlan>{};
   bool preparedBusy = false;
   String? selectedPreparedId;
@@ -465,14 +487,12 @@ class _PlanningPageState extends State<PlanningPage>
   Set<String> get importedReceiptIds => shoppingState.importedReceiptIds;
   bool shoppingTransferBusy = false;
   List<Map<String, dynamic>> receiptDraft = [];
-  bool receiptResolved = false;
   bool receiptIsDemo = true;
   String receiptSource = 'Beispiel-Bon';
   String? receiptFingerprint;
   String? receiptDay, receiptMarketKey;
   String receiptMerchant = 'Kassenbon';
   bool rememberBonPrices = true;
-  bool showAllReceiptItems = false;
   int leftoverRecipeIndex = 0;
   List<Map<String, dynamic>> get pantry => pantryState.items;
   set pantry(List<Map<String, dynamic>> value) => pantryState.items = value;
@@ -551,7 +571,12 @@ class _PlanningPageState extends State<PlanningPage>
     'planBudgetInitialized': planBudgetInitialized,
     'budget': budget,
     'weeklyExpenses': weeklyExpenses,
+    if (receiptPackHints.isNotEmpty)
+      'receiptPackHints': Map.of(receiptPackHints),
     if (productMappings.isNotEmpty) 'productMappings': Map.of(productMappings),
+    if (receiptScanIds.isNotEmpty) 'receiptScanIds': Map.of(receiptScanIds),
+    if (receiptArchive.isNotEmpty)
+      'receiptArchive': receiptArchive.map((entry) => entry.toJson()).toList(),
     'receiptExpenses': receiptExpenses,
     'weekTemplates': weekTemplates,
     'weeklyReviews': weeklyReviews,
@@ -620,6 +645,16 @@ class _PlanningPageState extends State<PlanningPage>
   }
 
   void applyPreferences(Map<String, dynamic> data) {
+    if (receiptDraftScope != null && receiptDraftScope != receiptScope) {
+      receiptDraft = [];
+      receiptDraftScope = null;
+      receiptAcknowledgedStock = null;
+      receiptFingerprint = null;
+      receiptReplay = false;
+      if (pantryPage == PantryScreen.receipt) {
+        pantryPage = PantryScreen.overview;
+      }
+    }
     weekTemplates
       ..clear()
       ..addAll(
@@ -627,9 +662,20 @@ class _PlanningPageState extends State<PlanningPage>
           (row) => Map<String, dynamic>.from(row as Map),
         ),
       );
+    receiptPackHints
+      ..clear()
+      ..addAll(
+        Map<String, String>.from(data['receiptPackHints'] as Map? ?? {}),
+      );
     productMappings
       ..clear()
       ..addAll(Map<String, String>.from(data['productMappings'] as Map? ?? {}));
+    receiptScanIds
+      ..clear()
+      ..addAll(Map<String, String>.from(data['receiptScanIds'] as Map? ?? {}));
+    receiptArchive
+      ..clear()
+      ..addAll(ArchivedReceipt.read(data['receiptArchive']));
     receiptExpenses
       ..clear()
       ..addAll({
@@ -799,6 +845,13 @@ class _PlanningPageState extends State<PlanningPage>
         (r) => Map<String, dynamic>.from(r as Map),
       ),
     );
+    selectedStock.clear();
+    if (inventoryScope != receiptScope) {
+      inventoryScope = receiptScope;
+      recentReceiptId = null;
+      pantryRecipeTarget = null;
+      resetPantryView();
+    }
     pantryState.restore(data);
     shoppingState.restore(data);
   }
@@ -813,6 +866,7 @@ class _PlanningPageState extends State<PlanningPage>
     unawaited(PantryReminders.sync(reminderScope, const [], false));
     cookingSession.dispose();
     unawaited(CookingRuntime.disableKeepScreenOn());
+    pantrySearch.dispose();
     recipeSearchInput.dispose();
     recipeSearchFocus.dispose();
     weekOverviewScrollController.dispose();
@@ -1294,7 +1348,7 @@ class _PlanningPageState extends State<PlanningPage>
   Recipe? openedRecipe;
   int detailServings = 2;
 
-  void details(Recipe recipe) {
+  void details(Recipe recipe, {int? portions}) {
     if (recipeDiscoveryActive && recipeSearchOpen) {
       rememberRecipeSearch(query);
       recipeSearchFocus.unfocus();
@@ -1316,7 +1370,7 @@ class _PlanningPageState extends State<PlanningPage>
     updateUi(() {
       tab = AppSection.recipes;
       openedRecipe = recipe;
-      detailServings = recipe.servings;
+      detailServings = portions ?? recipe.servings;
       recipeShowPreparation = false;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1407,6 +1461,8 @@ class _PlanningPageState extends State<PlanningPage>
         selectTab(AppSection.home);
       } else if (openedRecipe != null) {
         closeRecipeDetails();
+      } else if (pantryOverviewActive && selectedStock.isNotEmpty) {
+        updateUi(selectedStock.clear);
       } else if (tab == AppSection.pantry &&
           pantryPage != PantryScreen.overview) {
         updatePlanning(() => pantryPage = PantryScreen.overview);

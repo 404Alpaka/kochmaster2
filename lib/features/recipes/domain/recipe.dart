@@ -1,5 +1,7 @@
 import 'dart:async';
 
+part 'recipe_sides.dart';
+
 class IngredientAmount {
   const IngredientAmount(
     this.ingredientId,
@@ -97,6 +99,9 @@ class Recipe {
     this.verifiedAllergens,
     this.verifiedDiets,
     this.categories = const {},
+    this.sideDishIds,
+    this.sideOptions,
+    this.searchTerms = const [],
     this.favoriteCount = 0,
     this.primarySide,
     this.dishType,
@@ -127,6 +132,11 @@ class Recipe {
   final Set<String>? verifiedAllergens;
   final Set<String>? verifiedDiets;
   final Set<String> categories;
+
+  /// Null for fixed recipes, empty when all optional sides were removed.
+  final List<String>? sideDishIds;
+  final RecipeSideOptions? sideOptions;
+  final List<String> searchTerms;
   final int favoriteCount;
   final String? primarySide,
       dishType,
@@ -243,6 +253,10 @@ Map<String, dynamic> recipeSnapshot(Recipe recipe) => {
   'verified_allergens': recipe.verifiedAllergens?.toList(),
   'verified_diets': recipe.verifiedDiets?.toList(),
   'categories': recipe.categories.toList(),
+  if (recipe.sideDishIds != null) 'side_dish_ids': recipe.sideDishIds,
+  if (recipe.sideOptions != null) 'side_options': recipe.sideOptions!.toJson(),
+  if (recipe.searchTerms.isNotEmpty) 'search_terms': recipe.searchTerms,
+  if (recipe.favoriteCount > 0) 'favorite_count': recipe.favoriteCount,
   'ingredients': [
     for (final item in recipe.ingredients)
       {
@@ -301,6 +315,12 @@ Recipe recipeFromSnapshot(Map<String, dynamic> data) => Recipe(
       .toSet(),
   verifiedDiets: (data['verified_diets'] as List?)?.cast<String>().toSet(),
   categories: (data['categories'] as List?)?.cast<String>().toSet() ?? {},
+  sideDishIds: (data['side_dish_ids'] as List?)?.cast<String>(),
+  sideOptions: data['side_options'] == null
+      ? null
+      : RecipeSideOptions.fromJson(data['side_options'] as Map),
+  searchTerms: (data['search_terms'] as List?)?.cast<String>() ?? const [],
+  favoriteCount: (data['favorite_count'] as num?)?.toInt() ?? 0,
   ingredients: (data['ingredients'] as List)
       .map(
         (item) => IngredientAmount(

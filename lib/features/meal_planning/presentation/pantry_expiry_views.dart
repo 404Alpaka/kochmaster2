@@ -6,7 +6,12 @@ extension _PantryExpiryViews on _PlanningPageState {
     final scope = reminderScope;
     final previous = item['expires'];
     final today = pantryToday;
-    final initial = DateTime.tryParse(previous as String? ?? '') ?? today;
+    final suggestion = suggestedStockDate(
+      item,
+      receiptArchive.where((r) => r.scope == offlineScope),
+    );
+    final initial =
+        DateTime.tryParse(previous as String? ?? '') ?? suggestion ?? today;
     final value = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -17,7 +22,11 @@ extension _PantryExpiryViews on _PlanningPageState {
             children: [
               ListTile(
                 title: Text(PantryItem.fromJson(item).name),
-                subtitle: const Text('Übernimm das Datum von der Verpackung.'),
+                subtitle: Text(
+                  suggestion == null
+                      ? 'Übernimm das Datum von der Verpackung.'
+                      : 'Schätzung aus früheren Einkäufen · ${displayDate(suggestion)}. Bitte mit der Verpackung abgleichen.',
+                ),
               ),
               for (final days in [0, 1, 2, 3, 7])
                 ListTile(

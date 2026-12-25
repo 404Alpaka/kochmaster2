@@ -47,6 +47,8 @@ extension _WeekTemplateViews on _PlanningPageState {
             {
               'day': entry.key,
               'recipeId': entry.value.recipe.id,
+              if (entry.value.recipe.sideDishIds != null)
+                'sideDishIds': entry.value.recipe.sideDishIds,
               'name': entry.value.recipe.name,
               'servings': entry.value.servings,
             },
@@ -178,12 +180,22 @@ extension _WeekTemplateViews on _PlanningPageState {
     final meals = <int, PlannedMeal>{};
     final missing = <String>[];
     for (final row in (template['meals'] as List).cast<Map>()) {
-      final recipe = recipes
+      var recipe = recipes
           .where((recipe) => recipe.id == row['recipeId'])
           .firstOrNull;
       if (recipe == null) {
         missing.add(row['name'] as String);
         continue;
+      }
+      if (row['sideDishIds'] is List) {
+        final ids = (row['sideDishIds'] as List).cast<String>();
+        final options = recipe.sideOptions;
+        if (options == null ||
+            !options.sides.map((s) => s.id).toSet().containsAll(ids)) {
+          missing.add(row['name'] as String);
+          continue;
+        }
+        recipe = options.compose(ids);
       }
       final day = (row['day'] as num).toInt();
       if (day >= 0 && day < 7) meals[day] = PlannedMeal(recipe, count);

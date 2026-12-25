@@ -28,7 +28,7 @@ extension _WeekActionCard on _PlanningPageState {
       } else if (meal == null) {
         selectTab(AppSection.recipes);
       } else if (cooked) {
-        details(meal.recipe);
+        details(meal.recipe, portions: meal.servings);
       } else if (meal.preparedMealId != null) {
         consumePreparedMeal(selectedDay);
       } else {
@@ -45,7 +45,7 @@ extension _WeekActionCard on _PlanningPageState {
           // Bild randlos oben in der Karte, wie auf der Startseite.
           if (meal != null)
             InkWell(
-              onTap: () => details(meal.recipe),
+              onTap: () => details(meal.recipe, portions: meal.servings),
               child: Stack(
                 children: [
                   recipePhoto(meal.recipe, height: 190),

@@ -20,11 +20,11 @@ class _TabCache {
   List<Map<String, dynamic>> personalRecords = const [];
   final catalog = _Latest<List<Recipe>>();
   final ingredients = _Latest<Map<String, String>>();
+  final stockKeys = _Latest<Map<String, String>>();
   final eligible = _Latest<List<Recipe>>();
   final inspiration = _Latest<List<Recipe>>();
   final matches = _Latest<List<PantryRecipeMatch>>();
   final suggestions = _Latest<List<HomeRecipeSuggestion>>();
-  final ideas = _Latest<List<PantryCookingIdea>>();
   final prices = _Latest<List<ReceiptPrice>>();
   final forecast = _Latest<ShoppingForecast>();
   final refills = _Latest<List<RefillSuggestion>>();
@@ -133,8 +133,9 @@ extension _TabCalculations on _PlanningPageState {
             budget: budget,
           ),
         );
-        if (data.recipes.length < 60 || kIsWeb)
+        if (data.recipes.length < 60 || kIsWeb) {
           return SynchronousFuture(_rankPersonal(data));
+        }
         return compute(_rankPersonal, data, debugLabel: 'Zutio Rezeptideen');
       },
     );

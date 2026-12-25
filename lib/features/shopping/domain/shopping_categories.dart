@@ -1,3 +1,5 @@
+import 'ingredient_dictionary.dart';
+
 const shoppingCategories = [
   'Gemüse & Obst',
   'Kühlregal',
@@ -12,6 +14,25 @@ const shoppingCategories = [
 const shoppingCategoryLabels = shoppingCategories;
 
 String suggestedShoppingCategory(String name) {
+  final product = foodProduct(name);
+  if (product != null) {
+    return switch (product.category) {
+      'Obst' || 'Gemüse' || 'Kräuter & Gemüse' || 'Kräuter' => 'Gemüse & Obst',
+      'Fleisch' ||
+      'Fisch & Meeresfrüchte' ||
+      'Wurst & Aufschnitt' ||
+      'Geflügel' => 'Fleisch & Fisch',
+      'Eis' || 'Tiefkühlkost' => 'Tiefkühl',
+      'Milchprodukte' ||
+      'Käse' ||
+      'Eier' ||
+      'Frische Gerichte' ||
+      'Pflanzliche Proteine' => 'Kühlregal',
+      'Brot & Backwaren' || 'Backzutaten' => 'Backwaren',
+      'Getränke' || 'Pflanzendrinks' => 'Getränke',
+      _ => 'Vorratsschrank',
+    };
+  }
   final value = name.trim().toLowerCase();
   if (RegExp(
     r'paprika|tomat|gurk|zucchin|brokkoli|karott|möhre|zwiebel|knoblauch|salat|spinat|kartoff|apfel|äpfel|aepfel|banane|zitrone|beere|obst|gemüse|kohl|pilz|kräuter|petersilie|basilikum',

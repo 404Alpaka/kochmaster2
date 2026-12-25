@@ -2,6 +2,7 @@ import '../../shopping/domain/ingredient_dictionary.dart';
 import '../../recipes/domain/recipe.dart';
 import '../../recipes/domain/ingredient_amounts.dart';
 import '../../../core/quantities.dart';
+import 'receipt_packs.dart';
 
 enum PantryIngredientState { full, partial, missing }
 
@@ -13,6 +14,8 @@ class PantryIngredientMatch {
     required this.unit,
     required this.state,
     this.alternative,
+    this.pendingPack,
+    this.otherStock,
   });
 
   final IngredientAmount ingredient;
@@ -21,6 +24,8 @@ class PantryIngredientMatch {
   final String unit;
   final PantryIngredientState state;
   final String? alternative;
+  final Map<String, dynamic>? pendingPack;
+  final String? otherStock;
 
   double get missingQuantity =>
       sameQuantity(requiredQuantity, availableQuantity)
@@ -43,6 +48,7 @@ class PantryRecipeMatch {
   final Recipe recipe;
   final int portions;
   final List<PantryIngredientMatch> matches;
+  bool get needsPackSize => matches.any((i) => i.pendingPack != null);
 
   final Set<String> stockNames;
   final Map<String, int> dueSoon;
@@ -87,6 +93,7 @@ class PantryRecipeMatcher {
     DateTime? today,
   }) {
     final stock = <String, Map<String, double>>{};
+    final packs = <String, Map<String, dynamic>>{};
     final dictionary = IngredientDictionary({
       for (final recipe in recipes)
         for (final ingredient in recipe.ingredients)
@@ -113,14 +120,28 @@ class PantryRecipeMatcher {
       final name = item['name'] as String? ?? '';
       final id = item['ingredientId'] as String? ?? dictionary.resolve(name);
       final label = dictionary.ingredients[id] ?? name;
-      final source = id ?? 'product:${productKey(label)}';
+      final source = stockIngredientKey(
+        id ?? 'product:${productKey(label)}',
+        label,
+      );
       if (isSpecificMince(label)) {
         specific[source] = productFamily(label)!;
       } else if (id == null) {
         continue;
       }
-      final parsed = parseQuantity(item['amount'] as String?);
+      final parsed = stockQuantity(item);
       if (parsed == null) continue;
+      if (parsed.$2 == 'Packung') {
+        final proposal = ReceiptPackProposal.forItem(
+          item,
+          linkedName: dictionary.ingredients[id],
+        );
+        if (proposal != null) {
+          packs.putIfAbsent(source, () => item);
+          lots.putIfAbsent((source, 'Packung'), () => {})[name] = due;
+        }
+        continue;
+      }
       final converted = normalizeQuantity(parsed.$1, parsed.$2);
       if (converted == null) continue;
       final names = lots.putIfAbsent((source, converted.$2), () => {});
@@ -135,6 +156,7 @@ class PantryRecipeMatcher {
     final results = <PantryRecipeMatch>[];
     for (final recipe in recipes) {
       final matches = <PantryIngredientMatch>[];
+      final allocated = <(String, String), double>{};
       final used = <String, int>{};
       void include(String id, String unit) {
         lots[(id, unit)]?.forEach((name, days) {
@@ -173,8 +195,18 @@ class PantryRecipeMatcher {
           );
           continue;
         }
-        var available = stock[ingredient.ingredientId]?[scaled.$2] ?? 0.0;
-        include(ingredient.ingredientId, scaled.$2);
+        final source = stockIngredientKey(
+          ingredient.ingredientId,
+          ingredient.name,
+        );
+        final key = (source, scaled.$2);
+        final prior = allocated[key] ?? 0.0;
+        var available = (stock[source]?[scaled.$2] ?? 0.0) - prior;
+        if (available > 0) {
+          include(source, scaled.$2);
+          allocated[key] =
+              prior + (available < scaled.$1 ? available : scaled.$1);
+        }
         String? alternative;
         if (isGenericMince(ingredient.name)) {
           for (final id in specific.keys) {
@@ -196,10 +228,18 @@ class PantryRecipeMatcher {
             }
           }
         }
-        final state =
-            available >= scaled.$1 || sameQuantity(available, scaled.$1)
+        final full =
+            available >= scaled.$1 || sameQuantity(available, scaled.$1);
+        final pending = full ? null : packs[source];
+        if (pending != null) include(source, 'Packung');
+        final other = full
+            ? null
+            : stock[source]?.entries
+                  .where((e) => e.key != scaled.$2)
+                  .firstOrNull;
+        final state = full
             ? PantryIngredientState.full
-            : available > 0
+            : available > 0 || pending != null
             ? PantryIngredientState.partial
             : PantryIngredientState.missing;
         matches.add(
@@ -209,6 +249,10 @@ class PantryRecipeMatcher {
             availableQuantity: available,
             unit: scaled.$2,
             state: state,
+            pendingPack: pending,
+            otherStock: other == null
+                ? null
+                : quantityLabel(other.value, other.key),
             alternative: alternative,
           ),
         );

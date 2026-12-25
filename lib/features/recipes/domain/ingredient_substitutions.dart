@@ -85,7 +85,7 @@ class IngredientSubstitutions {
     required IngredientAmount ingredient,
     Iterable<IngredientAmount> knownIngredients = const [],
   }) {
-    if(recipe.householdVariants.isNotEmpty) return [];
+    if (recipe.householdVariants.isNotEmpty) return [];
     final normalized = normalizeQuantity(
       ingredient.quantity,
       ingredient.unit,
@@ -182,6 +182,9 @@ class IngredientSubstitutions {
         ): change,
     };
     final snapshot = recipeSnapshot(recipe);
+    // A substitution freezes the configured meal. Rebuilding it from the
+    // unmodified catalog base would silently undo the user's replacement.
+    snapshot.remove('side_options');
     for (final field in recipeNutritionFields) {
       snapshot[field] = null;
     }

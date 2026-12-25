@@ -25,6 +25,7 @@ extension _RecipeDiscovery on _PlanningPageState {
 
   List<Recipe> filterDiscovery(String term) {
     final search = term.trim().toLowerCase();
+    final normalizedSearch = productKey(search);
     final dictionary = search.isNotEmpty || recipeFilter == 3
         ? IngredientDictionary(planningIngredientOptions)
         : null;
@@ -39,7 +40,11 @@ extension _RecipeDiscovery on _PlanningPageState {
         }
         final name = item['name'] as String? ?? '';
         final id = item['ingredientId'] as String? ?? dictionary!.resolve(name);
-        if (id != null) stock.add(id);
+        if (id != null) {
+          stock.add(
+            stockIngredientKey(id, dictionary!.ingredients[id] ?? name),
+          );
+        }
         hasMince =
             hasMince || isSpecificMince(dictionary!.ingredients[id] ?? name);
       }
@@ -49,15 +54,20 @@ extension _RecipeDiscovery on _PlanningPageState {
           recipeFilter == 3 &&
           recipe.ingredients.any(
             (i) =>
-                stock.contains(i.ingredientId) ||
+                stock.contains(stockIngredientKey(i.ingredientId, i.name)) ||
                 (hasMince && isGenericMince(i.name)),
           );
       return !hiddenRecipes.contains(recipe.id) &&
           (search.isEmpty ||
               recipe.name.toLowerCase().contains(search) ||
+              (normalizedSearch.isNotEmpty &&
+                  recipe.searchTerms.any(
+                    (term) => productKey(term).contains(normalizedSearch),
+                  )) ||
               recipe.ingredients.any(
                 (ingredient) =>
                     ingredient.ingredientId == searchId ||
+                    foodSearchMatch(ingredient.name, search) ||
                     ingredient.name.toLowerCase().contains(search),
               )) &&
           (recipeCategory == null ||
@@ -224,6 +234,7 @@ extension _RecipeDiscovery on _PlanningPageState {
   }
 
   IconData categoryIcon(String key) => switch (key) {
+    'christmas' => Icons.park_outlined,
     'meat' => Icons.outdoor_grill_outlined,
     'fish' => Icons.set_meal_outlined,
     'vegetarian' => Icons.eco_outlined,
@@ -249,6 +260,8 @@ extension _RecipeDiscovery on _PlanningPageState {
 
   Map<String, String> get discoveryCategories => {
     'all': 'Alle',
+    if (recipes.any((r) => r.categories.contains('christmas')))
+      'christmas': 'Weihnachten',
     for (final entry in recipeCategoryLabels.entries)
       if (entry.key != 'breakfast') entry.key: entry.value,
   };
@@ -266,6 +279,7 @@ extension _RecipeDiscovery on _PlanningPageState {
     // Filter-Pillen ersetzen das frühere Herz-Menü.
     const filters = {'remembered': 1, 'favorites': 2, 'pantry': 3};
     const filterIcons = {
+      'christmas': Icons.park_outlined,
       'remembered': Icons.bookmark_border,
       'favorites': Icons.favorite_border,
       'pantry': Icons.kitchen_outlined,
@@ -277,8 +291,9 @@ extension _RecipeDiscovery on _PlanningPageState {
     final colors = Theme.of(context).colorScheme;
     void select() {
       if (filter != null &&
-          promptGuest(filter == 3 ? AppSection.pantry : AppSection.recipes))
+          promptGuest(filter == 3 ? AppSection.pantry : AppSection.recipes)) {
         return;
+      }
       updateUi(() {
         recipeFilter = filter == null || selected ? 0 : filter;
         discoveryVisibleLimit = 12;

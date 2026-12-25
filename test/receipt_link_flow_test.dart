@@ -51,14 +51,21 @@ void main() {
       }
 
       Future<void> preview(String retailer, String price) async {
-        await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+        final add = find.byTooltip('Vorrat hinzufügen');
+        await tester.tap(
+          add.evaluate().isEmpty
+              ? find.byTooltip('Weitere Vorratsoptionen')
+              : add,
+        );
         await tester.pumpAndSettle();
         await tap('Bontext einfügen');
         await tester.enterText(
-          find.byType(TextField),
-          '$retailer\nRinderhackflrisch $price B\n2 Stk x 2,49\nSUMME $price',
+          find.byKey(const ValueKey('receipt-paste-text')),
+          '$retailer\nRinderhackflrisch $price B\n2 Stk x ${price == '4,98' ? '2,49' : '2,99'}\nSUMME $price',
         );
         await tester.tap(find.text('Artikel erkennen'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Rinderhackflrisch'));
         await tester.pumpAndSettle();
       }
 
@@ -78,17 +85,16 @@ void main() {
       );
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
-      await reveal(tester, find.textContaining('500 g'));
-      expect(find.textContaining('500 g'), findsWidgets);
+      await tap('Fertig');
+      expect(find.text('500 g'), findsOneWidget);
       expect(jsonDecode(readSession(key)!)['productMappings'], isNull);
-      await tap('Auswahl, Mengen und Lagerorte geprüft');
-      await tester.tap(find.text('1 Produkt zum Vorrat hinzufügen'));
+      await tester.tap(find.text('1 Artikel übernehmen'));
       await tester.pumpAndSettle();
       final saved = jsonDecode(readSession(key)!);
       expect(saved['pantry'].single['ingredientId'], 'beef');
       expect(saved['pantry'].single['amount'], '500 g');
       expect(saved['productMappings'].values.single, 'beef');
-      await tester.tap(find.text('Kochideen'));
+      await tester.tap(find.text('Was kann ich kochen?'));
       await tester.pumpAndSettle();
       await reveal(tester, find.text('Alle Zutaten vorhanden'));
       expect(find.text('Alle Zutaten vorhanden'), findsOneWidget);

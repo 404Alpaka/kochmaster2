@@ -102,6 +102,10 @@ extension _MiseViews on _PlanningPageState {
         shoppingExample = false;
         shoppingPage = ShoppingScreen.basket;
       }
+      if (tab == AppSection.pantry && tab != value) {
+        selectedStock.clear();
+        FocusScope.of(context).unfocus();
+      }
       tab = value;
       cookingSession.page = 0;
       openedRecipe = null;
@@ -141,6 +145,28 @@ extension _MiseViews on _PlanningPageState {
     required EdgeInsets padding,
     required List<Widget> children,
   }) {
+    if (receiptReviewActive) {
+      final compact =
+          MediaQuery.sizeOf(context).height < 550 ||
+          MediaQuery.textScalerOf(context).scale(16) > 23;
+      final header = receiptHeader();
+      return KeyedSubtree(
+        key: key,
+        child: CustomScrollView(
+          key: ValueKey(receiptFilter),
+          slivers: [
+            if (compact)
+              SliverToBoxAdapter(child: header)
+            else
+              PinnedHeaderSliver(child: header),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
+              sliver: SliverList.list(children: children),
+            ),
+          ],
+        ),
+      );
+    }
     if (!recipeDiscoveryActive) {
       return ListView(
         key: key,
@@ -254,7 +280,7 @@ extension _MiseViews on _PlanningPageState {
         ? recipeDiscoveryControls()
         : null,
     // The list reserves the dock height via MediaQuery padding.
-    extendBody: true,
+    extendBody: !receiptReviewActive,
     body: SafeArea(
       bottom: false,
       child: Center(
@@ -348,6 +374,7 @@ extension _MiseViews on _PlanningPageState {
                                 (!editingPlan || swappingDay != null)) &&
                             !weekOverviewActive &&
                             !pantryOverviewActive &&
+                            !receiptReviewActive &&
                             !realShoppingActive)
                           Align(
                             alignment: Alignment.centerRight,
@@ -465,7 +492,9 @@ extension _MiseViews on _PlanningPageState {
                 if (cookingSession.page == 0) ...[
                   if (pantryOverviewActive &&
                       (pantry.isNotEmpty || preparedMeals.isNotEmpty))
-                    pantryListDock(),
+                    selectedStock.isEmpty
+                        ? pantryListDock()
+                        : stockSelectionDock(),
                   if (realShoppingActive && !readOnlyPlanning)
                     shoppingListDock(),
                   if (openedRecipe != null) recipeDetailActionBar(),
@@ -810,6 +839,77 @@ extension _MiseViews on _PlanningPageState {
     semanticLabel: 'Rezeptbild für ${recipe.name}',
   );
 
+  Widget sideDishPicker(Recipe recipe) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final options = recipe.sideOptions!;
+    final selected = recipe.sideDishIds!.toSet();
+    void toggle(RecipeSide side) {
+      final next = {...selected};
+      if (!next.remove(side.id)) next.add(side.id);
+      updateUi(() => openedRecipe = options.compose(next));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            homeIconBadge(
+              recipe.categories.contains('christmas')
+                  ? Icons.park_outlined
+                  : Icons.dinner_dining_outlined,
+              size: 32,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Deine Beilagen', style: theme.textTheme.titleLarge),
+            ),
+          ],
+        ),
+        gap(4),
+        Text('Kombiniere deine Beilagen oder wähle alle ab.', style: muted),
+        for (final side in options.sides) ...[
+          gap(8),
+          Material(
+            color: selected.contains(side.id)
+                ? colors.primaryContainer
+                : colors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              side: BorderSide(
+                color: selected.contains(side.id)
+                    ? colors.primary.withValues(alpha: .35)
+                    : colors.outlineVariant,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: CheckboxListTile(
+              key: ValueKey('recipe-side-${side.id}'),
+              value: selected.contains(side.id),
+              onChanged: (_) => toggle(side),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 2,
+              ),
+              checkboxShape: const CircleBorder(),
+              title: Text(side.label, style: theme.textTheme.titleMedium),
+              subtitle: Text(
+                '${amountLabel(side.ingredients.first.quantity * detailServings / recipe.servings, side.ingredients.first.unit)}'
+                '${side.activeMinutes > 0 ? ' · +${side.activeMinutes} Min. aktiv' : ''}',
+                style: muted,
+              ),
+            ),
+          ),
+        ],
+        if (options.hint?.isNotEmpty == true) ...[
+          gap(10),
+          Text(options.hint!, style: muted),
+        ],
+      ],
+    );
+  }
+
   List<Widget> recipeDetail(Recipe recipe) {
     Widget action(
       String label,
@@ -916,7 +1016,7 @@ extension _MiseViews on _PlanningPageState {
         gap(6),
       ],
       Text(
-        recipe.name,
+        recipe.sideOptions?.base.name ?? recipe.name,
         style: Theme.of(context).textTheme.headlineMedium
             ?.copyWith(fontSize: 30, height: 1.15, letterSpacing: -0.6),
       ),
@@ -1015,6 +1115,10 @@ extension _MiseViews on _PlanningPageState {
         ),
       ),
       gap(20),
+      if (recipe.sideOptions != null && recipe.sideDishIds != null) ...[
+        sideDishPicker(recipe),
+        gap(20),
+      ],
       SegmentedButton<bool>(
         showSelectedIcon: false,
         segments: const [
@@ -1121,7 +1225,14 @@ extension _MiseViews on _PlanningPageState {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                if (ingredientMatch.availableQuantity > 0)
+                                if (ingredientMatch.pendingPack != null)
+                                  checkRecipePack(ingredientMatch)
+                                else if (ingredientMatch.otherStock != null)
+                                  Text(
+                                    '${ingredientMatch.otherStock} im Vorrat · Rezept benötigt ${ingredientMatch.unit}. Bitte die Einheit prüfen.',
+                                    style: muted,
+                                  )
+                                else if (ingredientMatch.availableQuantity > 0)
                                   Text(
                                     ingredientMatch.missingQuantity <= 0
                                         ? 'Im Vorrat vorhanden'
@@ -1150,7 +1261,11 @@ extension _MiseViews on _PlanningPageState {
                         ],
                       ),
                     ),
-                  if (match.missingCount > 0) ...[
+                  if (match.matches.any(
+                    (i) =>
+                        i.state != PantryIngredientState.full &&
+                        i.pendingPack == null,
+                  )) ...[
                     gap(12),
                     SizedBox(
                       width: double.infinity,

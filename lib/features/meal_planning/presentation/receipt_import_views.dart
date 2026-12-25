@@ -48,51 +48,142 @@ extension _ReceiptImportViews on _PlanningPageState {
       );
   }
 
+  (String?, String) get receiptScope => (widget.user?.id, offlineScope);
+
+  List<Map<String, dynamic>> stockFromReceipt(String id) => pantry
+      .where((item) => (item['sourceReceiptIds'] as List? ?? []).contains(id))
+      .toList();
+
   bool receiptAlreadyImported(String id) =>
       importedReceiptIds.contains(id) ||
-      pantry.any(
-        (item) => (item['sourceReceiptIds'] as List? ?? []).contains(id),
-      );
+      receiptExpenses.containsKey(id) ||
+      receiptArchive.any((entry) => entry.id == id) ||
+      stockFromReceipt(id).isNotEmpty;
+
+  bool hasArchivedReceipt(String id) => receiptArchive.any(
+    (entry) => entry.id == id && entry.scope == offlineScope,
+  );
+
+  Future<bool> confirmReceiptRepeat(List<Map<String, dynamic>> stock) async {
+    final names = stock.take(3).map((item) => item['name']).join(', ');
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: const Text('Bon bereits übernommen'),
+            scrollable: true,
+            content: Text(
+              'Noch im Vorrat: $names${stock.length > 3 ? ' und weitere' : ''}. '
+              'Wenn du diese Artikel erneut auswählst, werden die Mengen addiert. '
+              'Ausgaben und Bonpreise bleiben unverändert.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: const Text('Abbrechen'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: const Text('Erneut importieren'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
 
   String productMappingKey(String retailer, String label) =>
       sha256.convert(utf8.encode('$retailer|${productKey(label)}')).toString();
 
-  Future<RetailIndex> retailIndex() async {
-    final products = widget.client == null
-        ? <RetailProduct>[]
-        : await RetailProductRepository(widget.client!)
-              .published(offline: cloudOffline);
-    return RetailIndex(products, mounted ? planningIngredientOptions : {});
+  Future<RetailIndex> retailIndex({bool barcode = false}) async {
+    if (widget.client == null) return RetailIndex([], planningIngredientOptions);
+    final repository = RetailProductRepository(widget.client!);
+    final (products, aliases) = await (
+      repository.published(offline: cloudOffline),
+      barcode ? Future.value(const <String,String>{}) : repository.receiptAliases(offline: cloudOffline),
+    ).wait;
+    return RetailIndex(products, mounted ? planningIngredientOptions : {}, aliases: aliases);
   }
 
-  void linkReceiptProducts(ParsedReceipt receipt, RetailIndex index) {
+  void linkReceiptProducts(
+    ParsedReceipt receipt,
+    RetailIndex index, {
+    bool archived = false,
+  }) {
     final catalog = planningIngredientOptions;
-    final dictionary = IngredientDictionary(catalog);
+    final dictionary = IngredientDictionary(catalog, aliases: index.aliases);
     for (final item in receipt.items) {
       final label = item['name'] as String;
+      if (archived && item['unlinked'] == true) continue;
+      final priorId = archived ? item.remove('ingredientId') as String? : null;
       final key = productMappingKey(receipt.merchant, label);
       final saved = productMappings[key];
-      final known = saved != null && catalog.containsKey(saved);
       final product = index.byLabel(receipt.merchant, label);
       final approved =
           product != null && catalog.containsKey(product.ingredientId);
+      final exact = dictionary.resolve(label);
+      final family = productFamily(label);
+      // A receipt that explicitly identifies the meat must never inherit
+      // another species from a remembered, archived or retailer mapping.
+      bool incompatible(String? other) {
+        if (other == null || !catalog.containsKey(other) || other == exact) {
+          return false;
+        }
+        final otherFamily = productFamily(catalog[other]!);
+        if (isSpecificMince(label) || foodProduct(label)?.parent == 'Ente') {
+          return otherFamily != family;
+        }
+        return exact != null &&
+            family != null &&
+            otherFamily != null &&
+            otherFamily != family;
+      }
+
+      final known =
+          saved != null && catalog.containsKey(saved) && !incompatible(saved);
       final id = known
           ? saved
-          : approved
+          : approved && !incompatible(product.ingredientId)
           ? product.ingredientId
-          : dictionary.resolve(label);
+          : exact ??
+                (catalog.containsKey(priorId) && !incompatible(priorId)
+                    ? priorId
+                    : null);
+      if (incompatible(saved) ||
+          incompatible(priorId) ||
+          (approved && incompatible(product.ingredientId))) {
+        item['correctedFrom'] =
+            catalog[incompatible(saved)
+                ? saved
+                : incompatible(priorId)
+                ? priorId
+                : product?.ingredientId];
+        if (incompatible(saved)) item['mappingChanged'] = true;
+      }
       final count = item['amount'] as String;
+      // Old receipts may still store counts for labels such as "Eier 6er".
+      // Already converted rows are never multiplied a second time.
       final printed = receiptWeight(label, count);
-      final pack = approved && product.ingredientId == id
+      final pack = !archived && approved && product.ingredientId == id
           ? product.amountFor(count)
           : null;
-      final amount = printed ?? pack;
-      if (approved && product.ingredientId == id) {
+      if (printed != null &&
+          pack != null &&
+          parseQuantity(printed) != parseQuantity(pack)) {
+        item['quantityConflict'] = true;
+        item['selected'] = false;
+        item['reviewNote'] =
+            'Aufdruck und Katalog unterscheiden sich ($printed oder $pack). Bitte die Gesamtmenge prüfen.';
+      }
+      final conflict = item['quantityConflict'] == true;
+      final amount = conflict ? null : printed ?? pack;
+      if (!conflict && approved && product.ingredientId == id) {
         item['retailProductId'] = product.id;
         item['retailEan'] = product.ean;
       }
-      if (approved && !known) item['reviewed'] = true;
-      if (printed == null && pack != null) {
+      if (approved && !known && product.ingredientId == id) {
+        item['reviewed'] = true;
+      }
+      if (!conflict && printed == null && pack != null) {
         item['catalogPacks'] = count;
       }
       if (amount != null) {
@@ -105,8 +196,11 @@ extension _ReceiptImportViews on _PlanningPageState {
         item['ingredientId'] = id;
         item['remembered'] = known;
       } else {
-        if (item['selected'] == true) {
-          item['candidate'] = dictionary.suggest(label) ?? index.suggest(label);
+        if (item['selected'] == true && !conflict && item['unclearLabel'] != true) {
+          final candidate = dictionary.suggestReceipt(
+            label, nearest: (key) => index.suggest(key, retailer: receipt.merchant),
+          );
+          if (candidate != null) item['candidate'] = candidate;
         }
       }
     }
@@ -178,6 +272,7 @@ extension _ReceiptImportViews on _PlanningPageState {
 
   void assignReceiptIngredient(Map<String, dynamic> item, String id) =>
       updateUi(() {
+        clearReceiptPackDecision(item);
         item['ingredientId'] = id.isEmpty ? null : id;
         if (id.isEmpty) {
           item['unlinked'] = true;
@@ -187,6 +282,8 @@ extension _ReceiptImportViews on _PlanningPageState {
         item.remove('retailProductId');
         item.remove('retailEan');
         item.remove('reviewed');
+        item.remove('correctedFrom');
+        item.remove('uncertain');
         if (item.containsKey('catalogPacks')) {
           item['amount'] = item.remove('catalogPacks');
         }
@@ -194,16 +291,99 @@ extension _ReceiptImportViews on _PlanningPageState {
         item.remove('candidate');
         item.remove('remembered');
         if (id.isNotEmpty) item['selected'] = true;
-        receiptResolved = false;
       });
 
-  Future<void> receiptPackSize(Map<String, dynamic> item) async {
-    final count = pantryAmount(item)?.$1;
-    if (count == null) return;
-    String value = '';
-    String unit = 'g';
+  // The key includes merchant, original receipt label and recipe ID.
+  // Never apply a historical package size without another confirmation.
+  String? packHintKey(Map<String, dynamic> item) {
+    final key = item['mappingKey'];
+    final name = foodProduct(item['name'] as String)?.name;
+    // Keep existing keys valid. Recognized groceries without a recipe ID
+    // can still learn their own retailer-specific package size.
+    final id = item['ingredientId'] ?? (name == null ? null : 'food:$name');
+    if (key is! String ||
+        id is! String ||
+        item['unclearLabel'] == true ||
+        item['quantityConflict'] == true) {
+      return null;
+    }
+    return sha256.convert(utf8.encode('$key|$id')).toString();
+  }
+
+  void clearReceiptPackDecision(Map<String, dynamic> item) {
+    item.remove('manualPacks');
+    item.remove('manualSize');
+    item.remove('rememberSize');
+  }
+
+  void setReceiptSize(
+    Map<String, dynamic> item,
+    (double, String) size, {
+    required bool remember,
+  }) {
+    final packs = pantryAmount(item);
+    if (packs == null || packs.$2 != 'Packung' || packs.$1 % 1 != 0) return;
+    item['manualPacks'] = item['amount'];
+    item['manualSize'] = quantityLabel(size.$1, size.$2);
+    item['rememberSize'] = remember;
+    item['amount'] = quantityLabel(packs.$1 * size.$1, size.$2);
+    item['quantityMissing'] = false;
+  }
+
+  Future<void> receiptPackSize(
+    Map<String, dynamic> item, {
+    bool inStock = false,
+  }) async {
+    final original = pantryAmount(item);
+    final scope = receiptScope;
+    final proposal = packProposal(item, inStock: inStock);
+    final answer = await askPackSize(
+      item,
+      proposal: proposal,
+      canRemember: !inStock,
+    );
+    final amount = answer?.size;
+    if (!mounted ||
+        amount == null ||
+        scope != receiptScope ||
+        original == null ||
+        original != pantryAmount(item)) {
+      return;
+    }
+    if (inStock) {
+      if (pantryActionsBlocked ||
+          !pantry.contains(item) ||
+          original.$2 != 'Packung') {
+        return;
+      }
+      updateUi(
+        () =>
+            item['amount'] = quantityLabel(original.$1 * amount.$1, amount.$2),
+      );
+      savePreferences();
+      return;
+    }
+    if (!receiptDraft.contains(item)) return;
+    updateUi(() => setReceiptSize(item, amount, remember: answer!.remember));
+  }
+
+  Future<({(double, String) size, bool remember})?> askPackSize(
+    StockRow item, {
+    required ReceiptPackProposal? proposal,
+    required bool canRemember,
+  }) async {
+    final hintKey = canRemember ? packHintKey(item) : null;
+    bool remember = hintKey != null;
+    String value = proposal == null ? '' : formatDecimal(proposal.size.$1);
+    final food = foodProduct(item['name'] as String);
+    final eggs = food?.name == 'Eier';
+    final count = pantryAmount(item)?.$1 ?? 1;
+    var revision = 0;
+    String unit =
+        proposal?.size.$2 ??
+        (const {'Stück', 'ml', 'g'}.contains(food?.unit) ? food!.unit : 'g');
     final form = GlobalKey<FormState>();
-    final amount = await showDialog<String>(
+    final amount = await showDialog<(double, String)>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, refresh) => AlertDialog(
@@ -216,23 +396,57 @@ extension _ReceiptImportViews on _PlanningPageState {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${item['name']} · ${item['amount']}'),
+                if (eggs) ...[
+                  gap(8),
+                  const Text('Wie viele Eier sind in einer Packung?'),
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final n in [4, 6, 10, 12, 15, 18])
+                        ChoiceChip(
+                          label: Text('${n}er'),
+                          selected: unit == 'Stück' && value == '$n',
+                          onSelected: (_) => refresh(() {
+                            value = '$n';
+                            unit = 'Stück';
+                            revision++;
+                          }),
+                        ),
+                    ],
+                  ),
+                  if (unit == 'Stück' && (int.tryParse(value) ?? 0) > 0)
+                    Text(
+                      '${formatDecimal(count)} × $value = ${formatDecimal(count * int.parse(value))} Eier',
+                    ),
+                ],
                 gap(10),
                 TextFormField(
-                  autofocus: true,
+                  key: ValueKey(revision),
+                  initialValue: value,
+                  autofocus: !eggs,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   decoration: const InputDecoration(
                     labelText: 'Menge pro Packung',
                   ),
-                  onChanged: (v) => value = v.trim(),
-                  validator: (_) =>
-                      parseQuantity('$value $unit')?.$2 ==
-                          canonicalQuantityUnit(unit)
-                      ? null
-                      : 'Bitte eine positive Zahl eingeben.',
+                  onChanged: (v) => refresh(() => value = v.trim()),
+                  validator: (_) {
+                    final n = double.tryParse(value.replaceAll(',', '.'));
+                    if (n == null ||
+                        n <= 0 ||
+                        !n.isFinite ||
+                        parseQuantity('$value $unit') == null) {
+                      return 'Bitte eine positive Zahl eingeben.';
+                    }
+                    if (unit == 'Stück' && n % 1 != 0) {
+                      return 'Bitte ganze Stücke eingeben.';
+                    }
+                    return null;
+                  },
                 ),
                 DropdownButtonFormField<String>(
+                  key: ValueKey('unit-$revision'),
                   initialValue: unit,
                   decoration: const InputDecoration(labelText: 'Einheit'),
                   items: [
@@ -241,6 +455,16 @@ extension _ReceiptImportViews on _PlanningPageState {
                   ],
                   onChanged: (v) => refresh(() => unit = v!),
                 ),
+                if (hintKey != null)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Beim nächsten Bon vorschlagen'),
+                    subtitle: const Text(
+                      'Privat für diesen Händler und Artikel merken.',
+                    ),
+                    value: remember,
+                    onChanged: (v) => refresh(() => remember = v ?? false),
+                  ),
               ],
             ),
           ),
@@ -253,7 +477,7 @@ extension _ReceiptImportViews on _PlanningPageState {
               onPressed: () {
                 if (!form.currentState!.validate()) return;
                 final size = parseQuantity('$value $unit')!;
-                Navigator.pop(context, quantityLabel(size.$1 * count, size.$2));
+                Navigator.pop(context, size);
               },
               child: const Text('Übernehmen'),
             ),
@@ -261,19 +485,19 @@ extension _ReceiptImportViews on _PlanningPageState {
         ),
       ),
     );
-    if (!mounted || amount == null) return;
-    updateUi(() {
-      item['amount'] = amount;
-      item['quantityMissing'] = false;
-      receiptResolved = false;
-    });
+    return amount == null ? null : (size: amount, remember: remember);
   }
 
-  Widget receiptLink(Map<String, dynamic> item, Map<String, String> catalog) {
+  Widget receiptLink(
+    Map<String, dynamic> item,
+    Map<String, String> catalog,
+    VoidCallback refresh,
+  ) {
     final linked = catalog[item['ingredientId']];
     final candidate = catalog[item['candidate']];
     final family = productFamily(item['name'] as String);
     final pack = pantryAmount(item)?.$2 == 'Packung';
+    final hint = packProposal(item);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -288,8 +512,10 @@ extension _ReceiptImportViews on _PlanningPageState {
           )
         else if (candidate != null)
           TextButton.icon(
-            onPressed: () =>
-                assignReceiptIngredient(item, item['candidate'] as String),
+            onPressed: () {
+              assignReceiptIngredient(item, item['candidate'] as String);
+              refresh();
+            },
             icon: const Icon(Icons.check),
             label: Text('Als $candidate zuordnen?'),
           )
@@ -306,20 +532,66 @@ extension _ReceiptImportViews on _PlanningPageState {
           TextButton.icon(
             icon: const Icon(Icons.undo, size: 18),
             label: Text('Katalogmenge · zurück auf ${item['catalogPacks']}'),
-            onPressed: () => updateUi(() {
-              item['amount'] = item.remove('catalogPacks');
-              receiptResolved = false;
-            }),
+            onPressed: () {
+              updateUi(() {
+                item['amount'] = item.remove('catalogPacks');
+              });
+              refresh();
+            },
           ),
-        if (pack)
+        if (item['manualPacks'] != null)
+          TextButton.icon(
+            icon: const Icon(Icons.undo, size: 18),
+            label: Text(
+              "${item['manualPacks']} × ${item['manualSize']} · ändern",
+            ),
+            onPressed: () {
+              updateUi(() {
+                item['amount'] = item['manualPacks'];
+                item['quantityMissing'] = true;
+                clearReceiptPackDecision(item);
+              });
+              refresh();
+            },
+          ),
+        if (hint != null && needsVolume(item, hint.size.$2))
+          Text(
+            'Manche Rezepte verwenden ml. Falls auf dem Becher eine Füllmenge in ml steht, kannst du sie unter „Packungsgröße ändern“ eintragen.',
+            style: muted,
+          ),
+        if (hint != null)
+          TextButton.icon(
+            icon: Icon(
+              hint.personal ? Icons.history : Icons.scale_outlined,
+              size: 18,
+            ),
+            label: Text(
+              '${hint.personal ? 'Wie zuletzt' : 'Geschätzt'} · ${hint.explanation} übernehmen',
+            ),
+            onPressed: () {
+              updateUi(
+                () => setReceiptSize(item, hint.size, remember: hint.personal),
+              );
+              refresh();
+            },
+          ),
+        if (pack && item['quantityConflict'] != true)
           TextButton.icon(
             icon: const Icon(Icons.scale_outlined, size: 18),
-            onPressed: () => receiptPackSize(item),
-            label: const Text('Packungsinhalt ergänzen'),
+            onPressed: () async {
+              await receiptPackSize(item);
+              refresh();
+            },
+            label: Text(
+              hint == null ? 'Packungsinhalt ergänzen' : 'Packungsgröße ändern',
+            ),
           ),
         if (catalog.isNotEmpty)
           TextButton.icon(
-            onPressed: () => chooseReceiptIngredient(item),
+            onPressed: () async {
+              await chooseReceiptIngredient(item);
+              refresh();
+            },
             icon: const Icon(Icons.link, size: 18),
             label: Text(
               linked == null ? 'Zutat auswählen' : 'Zuordnung ändern',
@@ -344,48 +616,99 @@ extension _ReceiptImportViews on _PlanningPageState {
     fingerprint ??= sha256
         .convert(utf8.encode(text.replaceAll(RegExp(r'\s+'), ' ').trim()))
         .toString();
-    if (receiptAlreadyImported(fingerprint)) {
-      throw const FormatException(
-        'Dieser Bon wurde bereits übernommen. Dein Vorrat wurde nicht verändert.',
-      );
-    }
     final parsed = parseReceipt(text);
     if (parsed.items.isEmpty) {
       throw const FormatException(
         'Keine Artikelzeilen mit Preisen erkannt. Bitte einen lesbaren Bon wählen oder den Bontext einfügen.',
       );
     }
-    final scope = (widget.user?.id, offlineScope);
+    final purchaseDate = receiptPurchaseDate(text, pantryToday);
+    final scanKey = receiptScanKey(text, parsed);
+    // Keep historical IDs for files imported before scan recognition.
+    var previous = scanKey == null ? null : receiptScanIds[scanKey];
+    // Before counter weights were decoded, each of these rows was a pack.
+    // Keep existing duplicate detection for a second scan of an older PDF.
+    if (previous == null &&
+        scanKey != null &&
+        text.toLowerCase().contains('handeingabe')) {
+      final oldText = text.replaceAll(
+        RegExp(
+          r'^[ \t]*Handeingabe\s+E[- ]?Bon[^\r\n]*',
+          multiLine: true,
+          caseSensitive: false,
+        ),
+        '',
+      );
+      previous = receiptScanIds[receiptScanKey(text, parseReceipt(oldText))];
+    }
+    await openReceiptReview(
+      parsed,
+      scanKey: scanKey,
+      id: previous == null || receiptAlreadyImported(fingerprint)
+          ? fingerprint
+          : previous,
+      source: source,
+      day: purchaseDate == null ? null : dateKey(purchaseDate),
+    );
+  }
+
+  Future<void> openReceiptReview(
+    ParsedReceipt parsed, {
+    required String id,
+    required String source,
+    required String? day,
+    String? scanKey,
+    bool archived = false,
+  }) async {
+    if (pantryActionsBlocked || readOnlyPlanning) return;
+    final scope = receiptScope;
     final index = await retailIndex();
     if (!mounted ||
-        scope != (widget.user?.id, offlineScope) ||
-        receiptAlreadyImported(fingerprint)) {
+        receiptScope != scope ||
+        pantryActionsBlocked ||
+        readOnlyPlanning) {
       return;
     }
-    linkReceiptProducts(parsed, index);
+    final stock = stockFromReceipt(id);
+    final acknowledged = jsonEncode(stock);
+    if (stock.isNotEmpty && !await confirmReceiptRepeat(stock)) return;
+    if (!mounted ||
+        receiptScope != scope ||
+        pantryActionsBlocked ||
+        readOnlyPlanning) {
+      return;
+    }
+    final repeat = archived || receiptAlreadyImported(id);
+    linkReceiptProducts(parsed, index, archived: archived);
+    final purchaseDate = day == null ? null : DateTime.tryParse(day);
     updatePlanning(() {
       receiptDraft = parsed.items;
       receiptMerchant = parsed.merchant;
       receiptMarketKey = null;
-      final purchaseDate = receiptPurchaseDate(text, pantryToday);
-      receiptDay = purchaseDate == null ? null : dateKey(purchaseDate);
-      rememberBonPrices = true;
-      receiptRecordExpense = true;
-      receiptExpenseAmount = parsed.items
-          .fold<double>(
-            0,
-            (total, item) => total + (item['price'] as num).toDouble(),
-          )
-          .toStringAsFixed(2)
-          .replaceAll('.', ',');
+      receiptDraftScope = scope;
+      pendingScanKey = scanKey;
+      receiptAcknowledgedStock = acknowledged;
+      receiptReplay = repeat;
+      saveReceiptArticles = !hasArchivedReceipt(id);
+      receiptDay = day;
+      rememberBonPrices = !repeat;
+      receiptRecordExpense = !repeat;
+      receiptExpenseAmount = repeat
+          ? ''
+          : parsed.items
+                .fold<double>(
+                  0,
+                  (total, item) => total + (item['price'] as num).toDouble(),
+                )
+                .toStringAsFixed(2)
+                .replaceAll('.', ',');
       receiptExpenseWeek = mondayOf(purchaseDate ?? week);
       receiptIsDemo = false;
       receiptSource = parsed.merchant == 'Kassenbon'
           ? source
           : '${parsed.merchant} · $source';
-      receiptFingerprint = fingerprint;
-      receiptResolved = false;
-      showAllReceiptItems = false;
+      receiptFingerprint = id;
+      receiptFilter = _ReceiptFilter.all;
       pantryPage = PantryScreen.receipt;
       tab = AppSection.pantry;
     });
@@ -420,6 +743,7 @@ extension _ReceiptImportViews on _PlanningPageState {
         content: SizedBox(
           width: 500,
           child: TextField(
+            key: const ValueKey('receipt-paste-text'),
             onChanged: (value) => text = value,
             minLines: 6,
             maxLines: 12,
@@ -506,7 +830,7 @@ extension _ReceiptImportViews on _PlanningPageState {
       final mappingKey = productMappingKey('EAN', code);
       final known = productMappings[mappingKey];
       final scope = (widget.user?.id, offlineScope);
-      final index = await retailIndex();
+      final index = await retailIndex(barcode: true);
       if (!mounted || scope != (widget.user?.id, offlineScope)) return;
       final approved = index.byBarcode(code);
       final linked = planningIngredientOptions.containsKey(known)

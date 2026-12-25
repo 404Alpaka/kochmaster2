@@ -45,7 +45,7 @@ void main() {
       );
       await tester.tap(find.text('Vorrat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+      await tester.tap(find.byTooltip('Weitere Vorratsoptionen'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Bon importieren'));
       await tester.pumpAndSettle();
@@ -53,21 +53,18 @@ void main() {
       expect(find.textContaining('Web-App verfügbar'), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       if (scenario == 'document') {
-        expect(find.text('Einkauf erkannt.'), findsOneWidget);
+        expect(find.text('Einkauf überprüfen'), findsOneWidget);
         expect(find.text('JOGHURT'), findsOneWidget);
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(
-                  FilledButton,
-                  '1 Produkt zum Vorrat hinzufügen',
-                ),
+                find.widgetWithText(FilledButton, '1 Artikel übernehmen'),
               )
               .onPressed,
-          isNull,
+          isNotNull,
         );
       } else {
-        expect(find.text('Dein Vorrat ist noch leer'), findsOneWidget);
+        expect(find.text('Was hast du zu Hause?'), findsOneWidget);
         if (scenario == 'permission') {
           expect(find.text('Kamerazugriff nicht erlaubt.'), findsOneWidget);
         }

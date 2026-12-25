@@ -84,8 +84,9 @@ Set<String> _varietyGroups(Recipe r) {
   final groups = <String>{};
   if (r.categories.contains('soup') ||
       type == 'soup' ||
-      RegExp(r'suppen?\b').hasMatch('$type $name'))
+      RegExp(r'suppen?\b').hasMatch('$type $name')) {
     groups.add('soup');
+  }
   if (r.categories.contains('casserole') ||
       type == 'casserole' ||
       RegExp(r'(auflauf|aufläufe|gratin)s?\b').hasMatch('$type $name')) {
@@ -93,16 +94,19 @@ Set<String> _varietyGroups(Recipe r) {
   }
   String? staple(String value) {
     if (RegExp(r'kartoffel|\bpotatoes?\b|\bpotato\b').hasMatch(value) &&
-        !value.contains('süßkartoffel'))
+        !value.contains('süßkartoffel')) {
       return 'potato';
+    }
     if (RegExp(
       r'\b(pasta|nudeln?|spaghetti|penne|fusilli|tagliatelle)\b|nudel(auflauf|pfanne|gericht)',
-    ).hasMatch(value))
+    ).hasMatch(value)) {
       return 'pasta';
+    }
     if (RegExp(
       r'\b(rice|risotto|(?:basmati|jasmin|vollkorn|natur)?reis(?:pfanne|topf|gericht)?)\b',
-    ).hasMatch(value))
+    ).hasMatch(value)) {
       return 'rice';
+    }
     return null;
   }
 
@@ -309,6 +313,8 @@ class WeeklyPlanner {
     final pool = {for (final r in catalog) r.id: r}.values.toList()
       ..sort((a, b) => a.id.compareTo(b.id));
     bool usable(Recipe r, int key, bool repeatsAllowed) =>
+        (!r.categories.contains('christmas') ||
+            days[key]!.date.month == DateTime.december) &&
         eligible(
           r,
           days[key]!,

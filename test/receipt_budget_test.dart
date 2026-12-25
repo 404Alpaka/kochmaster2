@@ -47,15 +47,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Vorrat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+      await tester.tap(find.byTooltip('Weitere Vorratsoptionen'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Bontext einfügen'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(TextField),
+        find.byKey(const ValueKey('receipt-paste-text')),
         'REWE\nJOGHURT 1,29 B\nMUELLBEUTEL 1,99 A\nSUMME 3,28',
       );
       await tester.tap(find.text('Artikel erkennen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Importoptionen'));
       await tester.pumpAndSettle();
       final amount = find.widgetWithText(
         TextFormField,
@@ -64,11 +66,11 @@ void main() {
       await reveal(tester, amount);
       expect(tester.widget<TextFormField>(amount).initialValue, '3,28');
       await tester.enterText(amount, '3,00');
-      final confirm = find.text('Auswahl, Mengen und Lagerorte geprüft');
+      final confirm = find.text('Fertig');
       await reveal(tester, confirm);
       await tester.tap(confirm);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('1 Produkt zum Vorrat hinzufügen'));
+      await tester.tap(find.text('1 Artikel übernehmen'));
       await tester.pumpAndSettle();
       final data = jsonDecode(readSession('mise-preferences-guest')!) as Map;
       expect(data['weeklyExpenses'][week], 25);
@@ -80,7 +82,7 @@ void main() {
             .fold<int>(0, (sum, row) => sum + (row['amountCents'] as int)),
         600,
       );
-      expect((data['pantry'] as List).single['name'], 'JOGHURT');
+      expect((data['pantry'] as List).single['name'], 'Joghurt');
       await tester.tap(find.text('Einkauf'));
       await tester.pumpAndSettle();
       expect(find.textContaining('44,00'), findsOneWidget);

@@ -620,7 +620,7 @@ extension _WeekOverview on _PlanningPageState {
     }
     switch (action) {
       case _MealAdjustment.recipe:
-        details(plan[day]!.recipe);
+        details(plan[day]!.recipe, portions: plan[day]!.servings);
       case _MealAdjustment.swap:
         await swapMealFromShopping(day);
       case _MealAdjustment.ingredient:

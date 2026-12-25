@@ -1,4 +1,5 @@
 import '../../../core/quantities.dart';
+import '../../shopping/domain/ingredient_dictionary.dart';
 
 /// The printed line total may exclude coupons applied at checkout.
 String? receiptPriceLabel(Map<String, dynamic> item) {
@@ -15,16 +16,68 @@ String? receiptPriceLabel(Map<String, dynamic> item) {
   return '$label · ${euros(rate)}/${amount.$2 == 'g' ? 'kg' : 'l'}';
 }
 
-/// Receipt text is untrusted data. Only priced article rows are imported;
-/// payment details, footer text and instructions are never executed or stored.
 class ParsedReceipt {
   const ParsedReceipt(this.items, this.merchant);
   final List<Map<String, dynamic>> items;
   final String merchant;
 }
 
+// OCR sometimes breaks the name and the right-aligned price onto two
+// lines. Only recover adjacent article labels followed by a taxed price.
+Iterable<String> _articleLines(List<String> lines) sync* {
+  final lonePrice = RegExp(r'^\d+[.,]\d{2}\s*[ABCD]\*?$', caseSensitive: false);
+  final article = RegExp(
+    r'^[a-zäöüß][a-zäöüß0-9 .!,%/\-]{1,54}$',
+    caseSensitive: false,
+  );
+  final number = RegExp(r'\d+[.,]\d{2}\s*[ABCD]?$', caseSensitive: false);
+  final metadata = RegExp(
+    r'\b(?:eur|datum|kasse|bon|tel|steuer|mwst|rewe markt|kundenkarte|service|iban|uid|ust|nr|karte|zahlung)\b',
+    caseSensitive: false,
+  );
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i].trim();
+    if (i + 1 < lines.length &&
+        article.hasMatch(line) &&
+        !metadata.hasMatch(line) &&
+        !number.hasMatch(line) &&
+        lonePrice.hasMatch(lines[i + 1].trim())) {
+      yield '$line ${lines[++i].trim()}';
+    } else {
+      yield line;
+    }
+  }
+}
+
+String receiptStorage(String name) {
+  if (RegExp(
+    r'\b(?:tk|tiefkuehl|tiefkühl|tiefgefroren|tiefgekühlt|gefroren)\b',
+    caseSensitive: false,
+  ).hasMatch(name)) {
+    return 'Gefrierfach';
+  }
+  if (RegExp(
+    r'\b(?:h[ .-]?milch|haltbare milch|butterkeks\w*|erdnussbutter|kakaobutter|hackfleischgewürz)\b',
+    caseSensitive: false,
+  ).hasMatch(name)) {
+    return 'Trocken';
+  }
+  return foodProduct(name)?.storage ??
+      (_chilled.hasMatch(name) ? 'Kühlschrank' : 'Trocken');
+}
+
+final _chilled = RegExp(
+  r'mascarpone|sahne|hack|thunfischsteak|salami|cacciatora|wurst|käse|kaese|mueritz|bresso|butter|quark|joghurt|yoghurt|milchreis|spinat|rosenkohl|radies|gurke|fleisch|hähnchen|haehnchen|lachs|frisch|paprikapastete|mozzarella|\beier\b|\bfeta\b|\bvollmilch\b',
+  caseSensitive: false,
+);
+
+/// Receipt text is untrusted data. Only priced article rows are imported;
+/// payment details, footer text and instructions are never executed or stored.
 ParsedReceipt parseReceipt(String text) {
-  final lines = text.replaceAll('\r', '').replaceAll('\f', '\n').split('\n');
+  final lines = text
+      .replaceAll(RegExp(r'\r\n?'), '\n')
+      .replaceAll('\f', '\n')
+      .split('\n');
   final merchant =
       RegExp(
         r'\b(rewe|edeka|lidl|aldi|kaufland)\b',
@@ -36,29 +89,29 @@ ParsedReceipt parseReceipt(String text) {
     caseSensitive: false,
   );
   final quantityRow = RegExp(
-    r'^\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|stk\.?|stück|st\.?)\s*[x×*]\s*\d+[.,]\d{2}',
+    r'^\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|stk\.?|stück|st\.?)\s*[x×*]\s*(\d+[.,]\d{2})\b',
     caseSensitive: false,
   );
   final ignored = RegExp(
     r'^(?:summe|gesamt|total|zwischen|geg\.?|gegeben|rückgeld|rueckgeld|betrag|steuer|netto|brutto|rabatt|coupon|bonus|pfand|leergut|retoure|storno|ersparnis|eur\b|bar\b|ec.cash|kartenzahlung)',
     caseSensitive: false,
   );
-  final nonFood = RegExp(
-    r'toipa|toiletten|taschent|muellb|müllb|teelicht|waschmittel|spuelmittel|spülmittel|haushalts|kuechenrolle|küchenrolle|putzmittel',
+  final weighedAtCounter = RegExp(
+    r'^Handeingabe\s+E[- ]?Bon\s+(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l)$',
     caseSensitive: false,
   );
-  final chilled = RegExp(
-    r'mascarpone|sahne|hack|thunfischsteak|salami|cacciatora|wurst|käse|kaese|mueritz|bresso|butter|quark|joghurt|yoghurt|milchreis|spinat|rosenkohl|radies|gurke|fleisch|hähnchen|haehnchen|lachs|frisch',
+  final nonFood = RegExp(
+    r'toipa|toiletten|taschent|muellb|müllb|teelicht|waschmittel|spuelmittel|spülmittel|haushalts|kuechenrolle|küchenrolle|putzmittel|engel metallic|geschenkband|geschenkpapier|farbfangtuch|hygienereiniger|duftkerze|duftglas|maxi duft|finish salz|wc fr\.|nivea dg|zewa w|backpapierz|fireside night|^gt wein allg',
     caseSensitive: false,
   );
   final ambiguous = RegExp(
-    r'^(?:natur|diverse sorten|original|extra ungesalzen|mixed minis|african blue|beste bohne cl\.?)$',
+    r'^(?:natur|diverse sorten|original|extra ungesalzen|mixed minis|african blue|beste bohne cl\.?|alpenmilch(?:\s*\d+\s*g)?|latin grande|weihnachtsmann|weih\..*|weihn\..*|lemon|karamell|caramel|kokos|pittiplat|schwielowseer me|basils paprika|schnittl\.-kugel|gr\. dessert doub|kuerbiskernbr|contessa(?:\s*\d+\s*g)?)$',
     caseSensitive: false,
   );
   final items = <Map<String, dynamic>>[];
   Map<String, dynamic>? previous;
-  for (final raw in lines) {
-    final line = raw.trim();
+  for (final line in _articleLines(lines)) {
+    if (line.isEmpty) continue;
     if (RegExp(
       r'^(?:summe|gesamtbetrag|total)\b',
       caseSensitive: false,
@@ -66,14 +119,45 @@ ParsedReceipt parseReceipt(String text) {
       break;
     }
     final quantity = quantityRow.firstMatch(line);
-    if (quantity != null && previous != null) {
+    final prior = previous;
+    previous = null;
+    final weighed = weighedAtCounter.firstMatch(line);
+    if (weighed != null) {
+      if (prior != null) {
+        final measured = parseQuantity('${weighed[1]} ${weighed[2]}');
+        if (measured != null) {
+          prior['amount'] = quantityLabel(measured.$1, measured.$2);
+          prior['quantityMissing'] = false;
+        } else {
+          prior['quantityConflict'] = true;
+          prior['selected'] = false;
+          prior['reviewNote'] = 'Gewicht auf dem Bon prüfen.';
+        }
+      }
+      continue;
+    }
+    if (quantity != null) {
+      if (prior == null) continue;
       final value = double.tryParse(quantity[1]!.replaceAll(',', '.'));
       if (value != null && value > 0) {
         final unit = quantity[2]!.toLowerCase();
+        final unitPrice = double.tryParse(quantity[3]!.replaceAll(',', '.'));
+        final lineTotal = prior['price'] as double;
+        if (!value.isFinite ||
+            unitPrice == null ||
+            !unitPrice.isFinite ||
+            (unit.startsWith('st') && value % 1 != 0) ||
+            (unitPrice * value - lineTotal).abs() > 0.011) {
+          prior['quantityConflict'] = true;
+          prior['selected'] = false;
+          prior['reviewNote'] =
+              'Menge und Zeilenpreis passen nicht zusammen. Bitte prüfen.';
+          continue;
+        }
         // On receipts, Stk counts purchased packages, not pieces inside a pack.
-        previous['amount'] =
+        prior['amount'] =
             '${quantity[1]!.replaceAll('.', ',')} ${unit.startsWith('st') ? (value == 1 ? 'Packung' : 'Packungen') : unit}';
-        previous['quantityMissing'] = false;
+        prior['quantityMissing'] = false;
       }
       continue;
     }
@@ -82,6 +166,7 @@ ParsedReceipt parseReceipt(String text) {
     final name = match[1]!.trim();
     final price = double.tryParse(match[2]!.replaceAll(',', '.'));
     if (price == null ||
+        !price.isFinite ||
         price <= 0 ||
         name.length < 2 ||
         !RegExp(r'[a-zäöüß]', caseSensitive: false).hasMatch(name)) {
@@ -95,9 +180,10 @@ ParsedReceipt parseReceipt(String text) {
     previous = {
       'name': name,
       'amount': '1 Packung',
-      'location': chilled.hasMatch(name) ? 'Kühlschrank' : 'Trocken',
+      'location': receiptStorage(name),
       'expires': null,
       'selected': !excluded && !unclear,
+      if (unclear) 'unclearLabel': true,
       'quantityMissing': true,
       'reviewNote': excluded
           ? 'Haushaltsartikel – nicht vorausgewählt'

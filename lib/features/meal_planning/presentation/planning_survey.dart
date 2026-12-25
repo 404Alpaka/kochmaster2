@@ -547,7 +547,7 @@ extension _PlanningSurvey on _PlanningPageState {
     if (usePlanningStock) {
       final dictionary = IngredientDictionary(planningIngredientOptions);
       for (final item in pantry) {
-        final amount = pantryAmount(item);
+        final amount = stockQuantity(item);
         if (amount == null || item['unlinked'] == true) continue;
         final id =
             item['ingredientId'] as String? ??
@@ -568,6 +568,15 @@ extension _PlanningSurvey on _PlanningPageState {
     }
     return PlanningResources(
       stock: stock,
+      stockKeys: stock.isEmpty
+          ? const {}
+          : _tabs.stockKeys.read(
+              planningIngredientOptions,
+              () => {
+                for (final entry in planningIngredientOptions.entries)
+                  entry.key: stockIngredientKey(entry.key, entry.value),
+              },
+            ),
       bonRates: planBudget != null && planBudget! > 0
           ? PlanningResources.latestRates(priceHistory)
           : const {},
@@ -645,8 +654,9 @@ extension _PlanningSurvey on _PlanningPageState {
       final monday = DateTime.parse(entry.key);
       final statuses = weeklyReviews[entry.key]?['statuses'] as Map? ?? {};
       for (final meal in entry.value.meals.entries) {
-        if (entry.key == dateKey(week) && replacedDays.contains(meal.key))
+        if (entry.key == dateKey(week) && replacedDays.contains(meal.key)) {
           continue;
+        }
         if (meal.value.preparedMealId != null) continue;
         for (final origin in meal.value.recipe.originIds) {
           result.add(

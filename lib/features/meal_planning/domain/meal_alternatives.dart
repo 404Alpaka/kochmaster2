@@ -3,8 +3,13 @@ import '../../recipes/domain/ingredient_amounts.dart';
 import '../../recipes/domain/ingredient_substitutions.dart';
 import '../../recipes/domain/recipe.dart';
 import 'meal_plan.dart';
+import '../../shopping/domain/ingredient_dictionary.dart';
+import 'receipt_packs.dart';
 
 typedef IngredientKey = (String, String);
+
+IngredientKey _itemKey(IngredientAmount item, String unit) =>
+    (stockIngredientKey(item.ingredientId, item.name), unit);
 
 // Match explicit culinary measures only within the same unit, without
 // converting spoons to ml or inferring the contents of packages or bunches.
@@ -66,7 +71,7 @@ class MealStock {
     void add(IngredientAmount item) {
       final parsed = _stockQuantity(item.quantity, item.unit);
       if (parsed == null) return;
-      final key = (item.ingredientId, parsed.$2);
+      final key = _itemKey(item, parsed.$2);
       amounts[key] = (amounts[key] ?? 0) + parsed.$1;
       known.add(item);
     }
@@ -80,7 +85,7 @@ class MealStock {
       for (final item in mergeIngredientAmounts(items)) {
         final parsed = _stockQuantity(item.quantity, item.unit);
         if (parsed == null) continue;
-        final key = (item.ingredientId, parsed.$2);
+        final key = _itemKey(item, parsed.$2);
         amounts[key] = ((amounts[key] ?? 0) - parsed.$1)
             .clamp(0, double.infinity)
             .toDouble();
@@ -98,7 +103,8 @@ class MealStock {
           continue;
         }
       }
-      final parsed = parseQuantity(item['amount'] as String?);
+      if (item['unlinked'] == true) continue;
+      final parsed = stockQuantity(item);
       final name = item['name'] as String? ?? '';
       final candidates = names[substitutionName(name)];
       final id =
@@ -117,7 +123,7 @@ class MealStock {
 
   double available(IngredientAmount item) {
     final value = _stockQuantity(item.quantity, item.unit);
-    return value == null ? 0 : amounts[(item.ingredientId, value.$2)] ?? 0;
+    return value == null ? 0 : amounts[_itemKey(item, value.$2)] ?? 0;
   }
 
   bool covers(IngredientAmount item) {
@@ -154,7 +160,7 @@ class MealAlternatives {
       bool take(IngredientAmount item) {
         final normalized = _stockQuantity(item.quantity, item.unit);
         if (normalized == null) return false;
-        final key = (item.ingredientId, normalized.$2);
+        final key = _itemKey(item, normalized.$2);
         if ((remaining[key] ?? 0) + 1e-6 < normalized.$1) return false;
         remaining[key] = ((remaining[key] ?? 0) - normalized.$1)
             .clamp(0, double.infinity)

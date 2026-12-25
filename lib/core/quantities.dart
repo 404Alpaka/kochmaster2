@@ -7,7 +7,16 @@ String quantityUnit(String unit) => switch (unit.trim().toLowerCase()) {
   'l' => 'l',
   'ml' => 'ml',
   'stück' || 'stueck' || 'stk' || 'stk.' || 'piece' => 'Stück',
-  'packung' || 'packungen' || 'pck' || 'pck.' || 'pkg' => 'Packung',
+  'packung' ||
+  'packungen' ||
+  'pack' ||
+  'packs' ||
+  'pck' ||
+  'pck.' ||
+  'pckg' ||
+  'pckg.' ||
+  'pkg' ||
+  'pkg.' => 'Packung',
   'dose' || 'dosen' => 'Dose',
   'bund' || 'bunde' => 'Bund',
   'glas' || 'gläser' || 'glaeser' => 'Glas',

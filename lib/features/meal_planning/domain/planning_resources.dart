@@ -24,6 +24,7 @@ class PlanningStock {
 class PlanningResources {
   const PlanningResources({
     this.stock = const [],
+    this.stockKeys = const {},
     this.bonRates = const {},
     this.packSizes = const {},
     this.costPerServing = const {},
@@ -31,6 +32,7 @@ class PlanningResources {
     this.costClass,
   });
   final List<PlanningStock> stock;
+  final Map<String, String> stockKeys;
   final Map<(String, String), MarketRate> bonRates;
   final Map<String, double> packSizes;
 
@@ -189,7 +191,8 @@ class PlanningResources {
         var used = 0.0;
         for (var i = 0; i < lots.length && wanted > 0; i++) {
           final lot = lots[i];
-          if (lot.ingredientId != ingredient.key.$1 ||
+          if ((stockKeys[lot.ingredientId] ?? lot.ingredientId) !=
+                  (stockKeys[ingredient.key.$1] ?? ingredient.key.$1) ||
               planningQuantity(lot.quantity, lot.unit)!.$2 !=
                   ingredient.key.$2) {
             continue;

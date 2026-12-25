@@ -10,6 +10,43 @@ class RetailProductRepository {
   final SupabaseClient client;
   String get _cacheKey => 'retail-products-v1:${client.rest.url}';
 
+  /// Public synonyms only. No receipt text or personal corrections leave the device.
+  Future<Map<String, String>> receiptAliases({bool offline = false}) async {
+    final key = 'receipt-aliases-v1:${client.rest.url}';
+    if (!offline) {
+      try {
+        final aliases = <String, String>{};
+        for (var start = 0; ; start += 500) {
+          final rows = await client.from('receipt_ingredient_aliases')
+              .select('label_key,ingredient_id')
+              .order('label_key')
+              .range(start, start + 499)
+              .timeout(const Duration(seconds: 4));
+          for (final row in rows) {
+            aliases[row['label_key'] as String] = row['ingredient_id'] as String;
+          }
+          if (rows.length < 500) break;
+        }
+        LocalStore.instance.writeLater(key, jsonEncode({
+          'expires': DateTime.now().add(const Duration(days: 7)).millisecondsSinceEpoch,
+          'aliases': aliases,
+        }));
+        return aliases;
+      } on Exception {
+        // Continue with the last complete snapshot or the bundled dictionary.
+      }
+    }
+    try {
+      final data = jsonDecode(LocalStore.instance.read(key) ?? '{}') as Map;
+      if ((data['expires'] as int? ?? 0) > DateTime.now().millisecondsSinceEpoch) {
+        return Map<String, String>.from(data['aliases'] as Map);
+      }
+    } catch (_) {
+      // Corrupt local data must never block a receipt import.
+    }
+    return const {};
+  }
+
   Future<List<RetailProduct>> load({bool review = false}) async {
     final products = <RetailProduct>[];
     for (var offset = 0; ; offset += 500) {

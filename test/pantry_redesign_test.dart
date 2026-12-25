@@ -252,6 +252,9 @@ void main() {
     await account.settleAccount(tester);
     await tester.tap(find.text('Vorrat').last);
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Reis'));
+    await tester.tap(find.text('Reis'));
+    await tester.pumpAndSettle();
     await reveal(tester, find.text('Verbraucht'));
     await tester.tap(find.text('Verbraucht'));
     await account.settleAccount(tester);
@@ -309,6 +312,9 @@ void main() {
           )['amount'],
           '150 g',
         );
+        await reveal(tester, find.text(_frozenName));
+        await tester.tap(find.text(_frozenName));
+        await tester.pumpAndSettle();
         await reveal(tester, find.text('Verbraucht'));
         await tester.tap(find.text('Verbraucht'));
         await tester.pumpAndSettle();
@@ -331,11 +337,11 @@ void main() {
   }
 
   testWidgets(
-    'Empty pantry adds a frozen ingredient through the fixed action',
+    'Empty pantry adds a frozen ingredient through the manual action',
     (tester) async {
       await _open(tester, empty: true);
-      expect(find.text('Dein Vorrat ist noch leer'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('pantry-add-item')));
+      expect(find.text('Was hast du zu Hause?'), findsOneWidget);
+      await tester.tap(find.text('Artikel manuell hinzufügen'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Lebensmittel'),
@@ -391,6 +397,9 @@ void main() {
     await _open(tester);
     await reveal(tester, find.text('Karotten'));
     await tester.tap(find.text('Karotten'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Lebensmittel bearbeiten'));
+    await tester.tap(find.text('Lebensmittel bearbeiten'));
     await tester.pumpAndSettle();
     expect(find.text('Lebensmittel bearbeiten'), findsOneWidget);
     await tester.tap(find.text('Speichern'));

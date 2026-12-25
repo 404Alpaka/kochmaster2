@@ -204,11 +204,12 @@ extension _EverydayShoppingViews on _PlanningPageState {
                   PurchasedShoppingAmount(
                     item: entry.item,
                     quantity: pendingTransfer(entry),
-                    location:
-                        suggestedShoppingCategory(entry.item.name) ==
-                                'Kühlregal' ||
-                            suggestedShoppingCategory(entry.item.name) ==
-                                'Fleisch & Fisch'
+                    location: foodProduct(entry.item.name) != null
+                        ? receiptStorage(entry.item.name)
+                        : suggestedShoppingCategory(entry.item.name) ==
+                                  'Kühlregal' ||
+                              suggestedShoppingCategory(entry.item.name) ==
+                                  'Fleisch & Fisch'
                         ? 'Kühlschrank'
                         : 'Trocken',
                   ),

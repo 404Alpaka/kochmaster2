@@ -35,7 +35,13 @@ class ProductSuggestion {
 /// Häufige Lebensmittel und Haushaltsartikel mit ihrer üblichen Einheit.
 /// Ergänzt die Zutaten aus dem Rezeptkatalog um Dinge, die oft im Vorrat
 /// oder auf der Einkaufsliste stehen, aber selten in Rezepten vorkommen.
-const commonGroceries = <String, String>{
+final commonGroceries = Map<String, String>.unmodifiable({
+  for (final product in foodCatalog.values) product.name: product.unit,
+  // Keep the buying units of established shopping suggestions.
+  ..._shoppingUnits,
+});
+
+const _shoppingUnits = <String, String>{
   // Gemüse & Obst
   'Tomaten': 'g',
   'Cherrytomaten': 'g',
@@ -161,7 +167,10 @@ String? matchingIngredientId(String name, Map<String, String> ingredients) =>
 bool isKnownProduct(String name, {Map<String, String> ingredients = const {}}) {
   final key = _fold(name);
   if (key.isEmpty) return false;
-  if (matchingIngredientId(name, ingredients) != null) return true;
+  if (foodProduct(name) != null ||
+      matchingIngredientId(name, ingredients) != null) {
+    return true;
+  }
   return commonGroceries.keys.any((entry) => _fold(entry) == key);
 }
 
@@ -178,16 +187,18 @@ List<ProductSuggestion> suggestProducts(
 }) {
   final q = _fold(query);
   if (q.isEmpty) return const [];
+  final wordStart = RegExp('(^|[ ,(-])${RegExp.escape(q)}');
   int? rank(String name) {
     final value = _fold(name);
     if (value == q) return 0;
     if (value.startsWith(q)) return 1;
-    if (RegExp('(^|[ ,(-])${RegExp.escape(q)}').hasMatch(value)) return 2;
+    if (wordStart.hasMatch(value)) return 2;
     if (q.length >= 3 && value.contains(q)) return 3;
     return null;
   }
 
   final dictionary = IngredientDictionary(ingredients);
+  final selectedFood = foodProduct(query);
   final suggestion = dictionary.resolve(query) ?? dictionary.suggest(query);
   final ranked = <(int, int, ProductSuggestion)>[];
   final seen = <String>{};
@@ -209,7 +220,15 @@ List<ProductSuggestion> suggestProducts(
     ));
   }
   for (final entry in commonGroceries.entries) {
-    final r = rank(entry.key);
+    final food = foodCatalog[productKey(entry.key)];
+    final r = selectedFood != null && selectedFood.name == entry.key
+        ? 0
+        : rank(entry.key) ??
+              (food != null &&
+                      (_fold(food.category) == q ||
+                          _fold(food.parent ?? '') == q)
+                  ? 4
+                  : null);
     if (r == null || !seen.add(_fold(entry.key))) continue;
     ranked.add((
       r,

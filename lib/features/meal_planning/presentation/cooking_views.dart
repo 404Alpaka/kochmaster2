@@ -86,10 +86,12 @@ extension _CookingViews on _PlanningPageState {
         return;
       }
       var restoredRecipe = progress.recipe;
-      for (final recipe in recipes) {
-        if (recipe.id == progress.recipe.id) {
-          restoredRecipe = recipe;
-          break;
+      if (progress.recipe.sideDishIds == null) {
+        for (final recipe in recipes) {
+          if (recipe.id == progress.recipe.id) {
+            restoredRecipe = recipe;
+            break;
+          }
         }
       }
       final validTimers = <int, CookingTimer>{
@@ -234,6 +236,7 @@ extension _CookingViews on _PlanningPageState {
     final key = '${dateKey(date)}:${recipe.id}';
     if (cookingSession.recipe != null &&
         cookingSession.key == key &&
+        listEquals(cookingSession.recipe!.sideDishIds, recipe.sideDishIds) &&
         !cookingSession.cookedEntries.contains(key)) {
       updateUi(() => cookingSession.page = cookingSession.resumePage);
       unawaited(CookingRuntime.enableKeepScreenOn());
@@ -817,14 +820,22 @@ extension _CookingViews on _PlanningPageState {
       var needed = ingredient.quantity;
       for (final (_, _, item) in lots) {
         if (needed <= 0) break;
-        final parsed = pantryAmount(item);
+        final parsed = stockQuantity(item);
         final id =
             item['ingredientId'] as String? ??
             dictionary.resolve(item['name'] as String);
 
         final name = pantryName(item['name'] as String);
         final matchesIngredient = id != null
-            ? id == ingredient.ingredientId
+            ? id == ingredient.ingredientId ||
+                  stockIngredientKey(
+                        id,
+                        catalog[id] ?? item['name'] as String,
+                      ) ==
+                      stockIngredientKey(
+                        ingredient.ingredientId,
+                        ingredient.name,
+                      )
             : name == pantryName(ingredient.name) &&
                   ingredients
                           .where((i) => pantryName(i.name) == name)
@@ -888,7 +899,7 @@ extension _CookingViews on _PlanningPageState {
             onChanged: (v) => value = v,
             validator: (v) {
               final n = double.tryParse((v ?? '').replaceAll(',', '.'));
-              final available = pantryAmount(use.item)?.$1 ?? 0;
+              final available = stockQuantity(use.item)?.$1 ?? 0;
               return n == null || !n.isFinite || n < 0 || n > available
                   ? 'Bitte 0 bis $available eingeben.'
                   : null;
@@ -1067,7 +1078,7 @@ extension _CookingViews on _PlanningPageState {
               ),
               gap(6),
               Text(
-                'Vorher: ${use.item['amount']} · Danach: ${amountLabel(((pantryAmount(use.item)?.$1 ?? 0) - use.used).clamp(0, double.infinity).toDouble(), use.unit)}',
+                'Vorher: ${use.item['amount']} · Danach: ${amountLabel(((stockQuantity(use.item)?.$1 ?? 0) - use.used).clamp(0, double.infinity).toDouble(), use.unit)}',
                 style: muted,
               ),
               Align(
@@ -1143,9 +1154,9 @@ extension _CookingViews on _PlanningPageState {
               (use.item['expires'] != null &&
                   (daysUntilDue(use.item) ?? -1) < 0) ||
               !pantry.contains(use.item) ||
-              pantryAmount(use.item)?.$2.toLowerCase() !=
+              stockQuantity(use.item)?.$2.toLowerCase() !=
                   use.unit.toLowerCase() ||
-              use.used > (pantryAmount(use.item)?.$1 ?? 0),
+              use.used > (stockQuantity(use.item)?.$1 ?? 0),
         )) {
       updateUi(calculateCookingUses);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1166,7 +1177,7 @@ extension _CookingViews on _PlanningPageState {
       if (cookingSession.deductStock) {
         for (final use in cookingSession.uses) {
           if (use.used <= 0) continue;
-          final remaining = pantryAmount(use.item)!.$1 - use.used;
+          final remaining = stockQuantity(use.item)!.$1 - use.used;
           if (remaining <= 0) {
             pantry.remove(use.item);
           } else {

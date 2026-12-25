@@ -15,7 +15,7 @@ enum PantryCookingFilter {
   bool accepts(PantryRecipeMatch m) => switch (this) {
     all => true,
     ready => m.immediatelyCookable,
-    one => m.missingCount == 1 && m.availableCount > 0,
+    one => m.missingCount == 1 && m.availableCount > 0 && !m.needsPackSize,
     alternatives => m.withAlternatives,
     urgent => m.dueSoon.isNotEmpty,
     nearly => m.missingCount <= 2,
@@ -33,7 +33,7 @@ class PantryCookingIdea {
     PlanningOffers? prices,
   ) {
     if (match.immediatelyCookable) return PantryCookingIdea(match, 0);
-    if (prices == null || !prices.available) {
+    if (match.needsPackSize || prices == null || !prices.available) {
       return PantryCookingIdea(match, null);
     }
     final missing = [

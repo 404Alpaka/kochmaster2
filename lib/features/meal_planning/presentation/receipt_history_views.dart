@@ -20,6 +20,223 @@ extension _ReceiptHistoryViews on _PlanningPageState {
     return 'Zuletzt für diese Zutat bei ${old.merchant} am ${displayDate(DateTime.parse(old.day!))} · ${old.name} · ${old.label}';
   }
 
+  Future<void> showReceiptArchive() async {
+    if (promptGuest(AppSection.pantry)) return;
+    final scope = receiptScope;
+    final entries = receiptArchive
+        .where((entry) => entry.scope == offlineScope)
+        .toList();
+    final known = entries.map((entry) => entry.id).toSet();
+    final prior =
+        receiptExpenses.entries
+            .where(
+              (e) =>
+                  !known.contains(e.key) && importedReceiptIds.contains(e.key),
+            )
+            .map((e) => e.value)
+            .toList()
+          ..sort(
+            (a, b) => b['week'].toString().compareTo(a['week'].toString()),
+          );
+    final catalog = planningIngredientOptions;
+    final canImport = !pantryActionsBlocked && !readOnlyPlanning;
+    final result = await showModalBottomSheet<({ArchivedReceipt? receipt, bool remove})>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (sheet) => FractionallySizedBox(
+        heightFactor: .85,
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Bonhistorie',
+                      style: homeText(25, weight: FontWeight.w700),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(sheet),
+                    tooltip: 'Schließen',
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              Text(
+                activeHouseholdId == null
+                    ? 'Deine Einkäufe im privaten Bereich'
+                    : 'Deine Einkäufe für diesen Haushalt',
+                style: muted,
+              ),
+              gap(14),
+              if (entries.isEmpty)
+                surveyCard(
+                  'Noch keine Artikellisten gespeichert',
+                  'Importiere einen Bon und aktiviere „Artikel in der Bonhistorie speichern“. Ältere Bons musst du dafür einmal erneut einlesen.',
+                  color: AppColors.softGreen,
+                ),
+              for (final entry in entries) ...[
+                Card(
+                  child: ExpansionTile(
+                    leading: Icon(
+                      Icons.receipt_long_outlined,
+                      color: homeGreen,
+                    ),
+                    title: Text(
+                      entry.merchant,
+                      style: homeText(17, weight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      '${entry.day == null ? 'Import vom ' : ''}${displayDate(DateTime.parse(entry.day ?? entry.savedOn))} · ${entry.items.length} Artikel',
+                    ),
+                    childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final row in entry.items)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          title: Text(
+                            catalog[row['ingredientId']] ??
+                                row['name'] as String,
+                          ),
+                          subtitle: Text(row['amount'] as String),
+                        ),
+                      if (receiptExpenses[entry.id]?['amountCents']
+                          case final num cents)
+                        Text(
+                          'Im Budget erfasst · ${formatEuroCents(cents.toInt())}',
+                          style: muted,
+                        ),
+                      gap(12),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.add),
+                        label: const Text('Artikel erneut auswählen'),
+                        onPressed: canImport
+                            ? () => Navigator.pop(sheet, (
+                                receipt: entry,
+                                remove: false,
+                              ))
+                            : null,
+                      ),
+                      TextButton(
+                        onPressed: canImport
+                            ? () => Navigator.pop(sheet, (
+                                receipt: entry,
+                                remove: true,
+                              ))
+                            : null,
+                        child: const Text('Artikelliste löschen'),
+                      ),
+                    ],
+                  ),
+                ),
+                gap(6),
+              ],
+              if (prior.isNotEmpty) ...[
+                gap(12),
+                Text(
+                  'Bons ohne Artikelliste',
+                  style: homeText(18, weight: FontWeight.w700),
+                ),
+                Text(
+                  'Hier ist nur die Budgetbuchung vorhanden. Über den Originalbon kannst du die Artikel erneut einlesen.',
+                  style: muted,
+                ),
+                for (final row in prior)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(row['source']?.toString() ?? 'Kassenbon'),
+                    subtitle: Text(
+                      'Woche ab ${displayDate(DateTime.parse(row['week'] as String))}',
+                    ),
+                    trailing: Text(
+                      formatEuroCents((row['amountCents'] as num).toInt()),
+                    ),
+                  ),
+              ],
+              gap(10),
+              if (canImport)
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      Navigator.pop(sheet, (receipt: null, remove: false)),
+                  icon: const Icon(Icons.file_upload_outlined),
+                  label: const Text('Bon aus Datei importieren'),
+                )
+              else
+                Text(
+                  'Zum Import brauchst du eine Verbindung und Schreibzugriff auf den Vorrat.',
+                  style: muted,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (result == null ||
+        !mounted ||
+        scope != receiptScope ||
+        pantryActionsBlocked ||
+        readOnlyPlanning)
+      return;
+    final entry = result.receipt;
+    if (entry == null) {
+      await importReceiptFile();
+      return;
+    }
+    if (!hasArchivedReceipt(entry.id)) return;
+    if (result.remove) {
+      final remove = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Artikelliste löschen?'),
+          content: const Text(
+            'Der Vorrat, die Ausgaben, deine Bonpreise und der Duplikatschutz bleiben erhalten. Zum erneuten Einlesen brauchst du wieder den Bon.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Abbrechen'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Löschen'),
+            ),
+          ],
+        ),
+      );
+      if (remove != true ||
+          !mounted ||
+          scope != receiptScope ||
+          pantryActionsBlocked ||
+          readOnlyPlanning)
+        return;
+      updateUi(
+        () => receiptArchive.removeWhere(
+          (e) => e.id == entry.id && e.scope == entry.scope,
+        ),
+      );
+      savePreferences();
+      return;
+    }
+    try {
+      await openReceiptReview(
+        entry.draft(),
+        id: entry.id,
+        source: 'Bonhistorie',
+        day: entry.day,
+        archived: true,
+      );
+    } catch (error) {
+      pantryImportError(error);
+    }
+  }
+
   void showPriceHistory() {
     final rows = priceHistory;
     final ingredients = planningIngredientOptions;

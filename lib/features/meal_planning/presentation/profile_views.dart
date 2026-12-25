@@ -771,6 +771,7 @@ extension _ProfileViews on _PlanningPageState {
             'Ausschlüsse & Abneigungen',
             readOnlyPlanning ? null : () => householdGo(HouseholdScreen.rules),
           ),
+          (Icons.receipt_long_outlined, 'Bonhistorie', showReceiptArchive),
           (
             Icons.bar_chart_outlined,
             'Wochenrückblick',

@@ -41,18 +41,20 @@ void main() {
     await account.settleAccount(tester);
     await tester.tap(find.text('Vorrat'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+    await tester.tap(find.byTooltip('Weitere Vorratsoptionen'));
     await tester.pumpAndSettle();
     await reveal(tester, find.text('Bontext einfügen'));
     await tester.tap(find.text('Bontext einfügen'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byType(TextField),
+      find.byKey(const ValueKey('receipt-paste-text')),
       'LIDL\nMINI ROT 1,29 B\nSUMME 1,29',
     );
     await tester.tap(find.text('Artikel erkennen'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('MINI ROT'));
+    await tester.pumpAndSettle();
     expect(find.text('Geprüfte Zutat · Tomaten'), findsOneWidget);
     expect(find.text('Bonpreis 1,29 € · 5,16 €/kg'), findsOneWidget);
     final undo = find.textContaining('Katalogmenge · zurück');
@@ -93,25 +95,19 @@ void main() {
         await account.settleAccount(tester);
         await tester.tap(find.text('Vorrat'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+        await tester.tap(find.byTooltip('Weitere Vorratsoptionen'));
         await tester.pumpAndSettle();
         await reveal(tester, find.text('Bontext einfügen'));
         await tester.tap(find.text('Bontext einfügen'));
         await tester.pumpAndSettle();
         await tester.enterText(
-          find.byType(TextField),
+          find.byKey(const ValueKey('receipt-paste-text')),
           'REWE\nDatum: $purchaseDate\nTOMATEN 250G 1,29 B\nSUMME 1,29',
         );
         await tester.tap(find.text('Artikel erkennen'));
         await tester.pumpAndSettle();
         expect(backend.documents[account.accountA]!['data']['pantry'], isEmpty);
-        await reveal(
-          tester,
-          find.text('Auswahl, Mengen und Lagerorte geprüft'),
-        );
-        await tester.tap(find.text('Auswahl, Mengen und Lagerorte geprüft'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('1 Produkt zum Vorrat hinzufügen'));
+        await tester.tap(find.text('1 Artikel übernehmen'));
         await account.settleAccount(tester);
         final data = backend.documents[account.accountA]!['data'] as Map;
         final stock = shared
@@ -169,34 +165,42 @@ void main() {
       );
       await tester.tap(find.text('Vorrat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Vorrat hinzufügen'));
+      await tester.tap(find.byTooltip('Weitere Vorratsoptionen'));
       await tester.pumpAndSettle();
       await reveal(tester, find.text('Bontext einfügen'));
       await tester.tap(find.text('Bontext einfügen'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(TextField),
+        find.byKey(const ValueKey('receipt-paste-text')),
         'REWE\nJOGHURT 1,29 B\nMILCH 2,18 B\n2 Stk x 1,09\nMUELLBEUTEL 1,99 A\nSUMME 5,46',
       );
       await tester.tap(find.text('Artikel erkennen'));
       await tester.pumpAndSettle();
-      expect(find.text('3 Positionen erkannt · 2 ausgewählt'), findsOneWidget);
-      final add = find.widgetWithText(
-        FilledButton,
-        '2 Produkte zum Vorrat hinzufügen',
-      );
-      expect(tester.widget<FilledButton>(add).onPressed, isNull);
-      await reveal(tester, find.text('Auswahl, Mengen und Lagerorte geprüft'));
-      await tester.tap(find.text('Auswahl, Mengen und Lagerorte geprüft'));
-      await tester.pumpAndSettle();
+      expect(find.text('REWE · 3 Artikel · 2 ausgewählt'), findsOneWidget);
+      final add = find.widgetWithText(FilledButton, '2 Artikel übernehmen');
       expect(tester.widget<FilledButton>(add).onPressed, isNotNull);
-      await tester.tap(add);
+      await tester.tap(find.text('Erkannt'));
       await tester.pumpAndSettle();
-      expect(find.text('JOGHURT'), findsOneWidget);
-      expect(find.text('MILCH'), findsOneWidget);
       expect(find.text('MUELLBEUTEL'), findsNothing);
       expect(find.text('2 Packungen'), findsOneWidget);
-      await tester.tap(find.text('JOGHURT'));
+      await tester.tap(find.byTooltip('Joghurt abwählen'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 Artikel übernehmen'), findsOneWidget);
+      await tester.ensureVisible(find.text('Abgewählt'));
+      await tester.tap(find.text('Abgewählt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Joghurt auswählen'));
+      await tester.pumpAndSettle();
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      expect(find.text('Joghurt'), findsOneWidget);
+      expect(find.text('Milch'), findsOneWidget);
+      expect(find.text('MUELLBEUTEL'), findsNothing);
+      expect(find.text('2 Packungen'), findsOneWidget);
+      await tester.tap(find.text('Joghurt'));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('Lebensmittel bearbeiten'));
+      await tester.tap(find.text('Lebensmittel bearbeiten'));
       await tester.pumpAndSettle();
       expect(find.text('Lebensmittel bearbeiten'), findsOneWidget);
       await tester.tap(find.text('Abbrechen'));
@@ -206,13 +210,13 @@ void main() {
       await tester.tap(find.text('Bontext einfügen'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(TextField),
+        find.byKey(const ValueKey('receipt-paste-text')),
         'REWE\nJOGHURT 1,29 B\nMILCH 2,18 B\n2 Stk x 1,09\nMUELLBEUTEL 1,99 A\nSUMME 5,46',
       );
       await tester.tap(find.text('Artikel erkennen'));
       await tester.pumpAndSettle();
       expect(find.textContaining('bereits übernommen'), findsOneWidget);
-      expect(find.text('JOGHURT'), findsOneWidget);
+      expect(find.text('Joghurt'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },

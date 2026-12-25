@@ -56,7 +56,11 @@ extension _ShoppingViews on _PlanningPageState {
     useStock: shoppingUseStock,
   );
 
-  Future<void> addShoppingItem({IngredientAmount? suggestion}) async {
+  Future<void> addShoppingItem({
+    IngredientAmount? suggestion,
+    bool fromStock = false,
+  }) async {
+    final scope = receiptScope;
     if (promptGuest(AppSection.shopping)) return;
     final form = GlobalKey<FormState>();
     var name = suggestion?.name ?? '';
@@ -107,7 +111,11 @@ extension _ShoppingViews on _PlanningPageState {
                           setDialogState(() => name = value.trim()),
                       validator: (_) => name.isEmpty
                           ? 'Bitte einen Artikel eingeben.'
-                          : isKnownProduct(name, ingredients: ingredientOptions)
+                          : (fromStock && name == suggestion?.name) ||
+                                isKnownProduct(
+                                  name,
+                                  ingredients: ingredientOptions,
+                                )
                           ? null
                           : 'Wähle einen Artikel aus den Vorschlägen.',
                     ),
@@ -187,7 +195,12 @@ extension _ShoppingViews on _PlanningPageState {
         ),
       ),
     );
-    if (accepted != true || !mounted || readOnlyPlanning || saving || loading) {
+    if (accepted != true ||
+        !mounted ||
+        scope != receiptScope ||
+        readOnlyPlanning ||
+        saving ||
+        loading) {
       return;
     }
     final normalized = normalizeQuantity(
@@ -196,7 +209,13 @@ extension _ShoppingViews on _PlanningPageState {
       allowUnknown: true,
     )!;
     final before = shoppingBasketItems;
-    final linked = matchingIngredientId(name, ingredientOptions);
+    final linked =
+        fromStock &&
+            suggestion != null &&
+            name == suggestion.name &&
+            ingredientOptions.containsKey(suggestion.ingredientId)
+        ? suggestion.ingredientId
+        : matchingIngredientId(name, ingredientOptions);
     final extra = mergeIngredientAmounts([
       ...pantryShoppingItems,
       IngredientAmount(
